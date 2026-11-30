@@ -256,7 +256,7 @@ Last line is the summary: `done: mode=apply armed=N failed_repos=M`.
 
 | Alert | Cause | Action |
 |---|---|---|
-| `could not reach gh-token-broker` / `/health failed` | broker container down or recreated mid-run | `docker compose up -d gh-token-broker`; the next tick self-heals |
+| `could not reach gh-token-broker` / `/health failed` | broker container down for longer than the retry budget (6 tries, 10 s apart — a deploy's `--force-recreate` is waited out silently) | `docker compose up -d gh-token-broker`; the next tick self-heals |
 | `merge-queue arm sweep had failures in: <repos>` | a repo's sweep exited non-zero | read the log block for that repo; a single PR GitHub refuses to arm is already non-fatal to the others |
 | `vendor drift: … is now <sha> but AgenticOS vendors <sha>` | grove-sites changed the canonical sweep | re-vendor into `infra/scripts/vendored/` and bump `CANONICAL_SHA256` in the wrapper + `vendored/README.md` |
 | `no longer matches its pin … edited in place` | someone edited the vendored copy | revert the edit, or re-vendor and bump the pin |

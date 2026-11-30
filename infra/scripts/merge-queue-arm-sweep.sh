@@ -54,6 +54,8 @@
 #   ENV_FILE              Discord webhook source  (default /opt/agenticos/.env)
 #   BROKER_KEY_FILE       broker client bearer    (default /opt/agenticos/secrets/gh-broker-client.key)
 #   GH_TOKEN_BROKER_URL   skip docker-inspect resolution and use this URL
+#   BROKER_HEALTH_ATTEMPTS       resolve+/health tries before paging (default 6; 1 = no retry)
+#   BROKER_HEALTH_RETRY_SECONDS  pause between tries (default 10)
 #   SWEEP                 path to the vendored sweep
 #   CANONICAL_SHA256      expected sha256 of the vendored sweep (drift pin)
 #   SKIP_DRIFT_CHECK      1 = skip the cross-repo vendor drift compare
@@ -127,15 +129,41 @@ resolve_broker_url() {
   printf 'http://%s:9099' "${ip}"
 }
 
-BROKER_URL="$(resolve_broker_url || true)"
+# Wait out a broker recreate before paging. `deploy-droplet.yml` runs
+# `docker compose up -d --force-recreate gh-token-broker` on every push to main:
+# for ~15 s the container is first absent (inspect finds nothing), then present
+# but not yet listening. A tick landing there used to page "NOT being armed" for
+# a broker that was healthy again seconds later (2026-11-30: three deploys, one
+# page). Resolution sits INSIDE the loop because a recreated container can come
+# back on a different IP. A broker that is really down still pages, once, after
+# the budget (default 6 tries, 10 s apart) -- well inside one 5-minute cadence.
+BROKER_HEALTH_ATTEMPTS="${BROKER_HEALTH_ATTEMPTS:-6}"
+BROKER_HEALTH_RETRY_SECONDS="${BROKER_HEALTH_RETRY_SECONDS:-10}"
+case "${BROKER_HEALTH_ATTEMPTS}" in ''|*[!0-9]*|0) BROKER_HEALTH_ATTEMPTS=1 ;; esac
+
+BROKER_URL=""
+broker_ok=0
+attempt=1
+while :; do
+  BROKER_URL="$(resolve_broker_url || true)"
+  if [ -n "${BROKER_URL}" ] && curl -fsS -m 10 "${BROKER_URL}/health" >/dev/null 2>&1; then
+    broker_ok=1
+    break
+  fi
+  [ "${attempt}" -lt "${BROKER_HEALTH_ATTEMPTS}" ] || break
+  log "broker not ready (attempt ${attempt}/${BROKER_HEALTH_ATTEMPTS}, url='${BROKER_URL:-unresolved}') — retrying in ${BROKER_HEALTH_RETRY_SECONDS}s"
+  sleep "${BROKER_HEALTH_RETRY_SECONDS}"
+  attempt=$((attempt + 1))
+done
+
 if [ -z "${BROKER_URL}" ]; then
   log "FATAL: could not resolve the ${BROKER_CONTAINER} container IP (is it running?)"
   post_discord ":rotating_light: **${HOSTNAME_SHORT}** merge-queue arm sweep could not reach \`${BROKER_CONTAINER}\` — agent PRs are NOT being armed, so a forgotten PR can wedge the merge queue. Check \`docker ps\` / \`docker compose up -d ${BROKER_CONTAINER}\`."
   exit 1
 fi
-if ! curl -fsS -m 10 "${BROKER_URL}/health" >/dev/null 2>&1; then
-  log "FATAL: broker at ${BROKER_URL} is not answering /health"
-  post_discord ":rotating_light: **${HOSTNAME_SHORT}** merge-queue arm sweep: \`${BROKER_CONTAINER}\` resolved to \`${BROKER_URL}\` but \`/health\` failed — agent PRs are NOT being armed."
+if [ "${broker_ok}" != "1" ]; then
+  log "FATAL: broker at ${BROKER_URL} is not answering /health (after ${attempt} attempts)"
+  post_discord ":rotating_light: **${HOSTNAME_SHORT}** merge-queue arm sweep: \`${BROKER_CONTAINER}\` resolved to \`${BROKER_URL}\` but \`/health\` failed ${attempt}x over ~$(( (attempt - 1) * BROKER_HEALTH_RETRY_SECONDS ))s — agent PRs are NOT being armed."
   exit 1
 fi
 log "mode=${MODE} broker=${BROKER_URL} repos=${TARGET_REPOS}"
