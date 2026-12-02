@@ -50,6 +50,10 @@ cat >"$BIN/docker" <<'STUB'
 # FAKE_DOCKER_DEAD=1 (container gone / not running).
 [ "${FAKE_DOCKER_DEAD:-0}" = "1" ] && exit 1
 [ "${1:-}" = inspect ] || exit 9
+# FAKE_DOCKER_DEAD_FIRST=N: the first N inspects find no container, then it is
+# back -- a `docker compose up -d --force-recreate` seen from outside.
+echo inspect >>"$FAKE_DOCKER_LOG"
+[ "$(wc -l <"$FAKE_DOCKER_LOG")" -le "${FAKE_DOCKER_DEAD_FIRST:-0}" ] && exit 1
 cat <<'J'
 [{"NetworkSettings":{"Networks":{"agenticos_default":{"IPAddress":"172.18.0.9"}}}}]
 J
@@ -71,7 +75,12 @@ for ((i=0;i<${#args[@]};i++)); do
 done
 echo "$url" >>"$FAKE_CURL_LOG"
 case "$url" in
-  */health)  exit 0 ;;
+  */health)
+    # FAKE_HEALTH_FAIL_FIRST=N: the first N probes fail (container up, server
+    # not listening yet), then it answers. FAKE_HEALTH_DEAD=1: never answers.
+    [ "${FAKE_HEALTH_DEAD:-0}" = "1" ] && exit 22
+    [ "$(grep -c '/health$' "$FAKE_CURL_LOG")" -le "${FAKE_HEALTH_FAIL_FIRST:-0}" ] && exit 22
+    exit 0 ;;
   */token\?*) echo '{"token":"ghs_faketoken"}'; exit 0 ;;
   *contents*)
     # The canonical copy. FAKE_REMOTE_FILE decides sync vs drift.
@@ -119,7 +128,7 @@ run_wrapper() { # extra env as KEY=VAL..., then flags after `--`
     [ "$1" = "--" ] && { shift; flags=("$@"); break; }
     envs+=("$1"); shift
   done
-  : >"$WORK/sweep.log"; : >"$WORK/curl.log"; : >"$WORK/discord.log"
+  : >"$WORK/sweep.log"; : >"$WORK/curl.log"; : >"$WORK/discord.log"; : >"$WORK/docker.log"
   set +e
   # The sandbox/agent environment already exports GH_TOKEN_BROKER_URL and
   # GH_BROKER_API_KEY_FILE; leaving them set would make the wrapper skip the
@@ -134,6 +143,8 @@ run_wrapper() { # extra env as KEY=VAL..., then flags after `--`
     CANONICAL_SHA256="$VENDOR_SHA" \
     FAKE_SWEEP_LOG="$WORK/sweep.log" \
     FAKE_CURL_LOG="$WORK/curl.log" \
+    FAKE_DOCKER_LOG="$WORK/docker.log" \
+    BROKER_HEALTH_RETRY_SECONDS=0 \
     FAKE_DISCORD_LOG="$WORK/discord.log" \
     FAKE_REMOTE_FILE="$WORK/remote-in-sync.sh" \
     DRIFT_STATE_FILE="$WORK/drift.state" \
@@ -178,6 +189,35 @@ check "exits 1" "$RC" "1"
 check "no repo swept" "$(wc -l <"$WORK/sweep.log" | tr -d ' ')" "0"
 check "alerted once" "$(wc -l <"$WORK/discord.log" | tr -d ' ')" "1"
 grep -q 'NOT being armed' "$WORK/discord.log" && ok "alert says PRs are not being armed" || bad "alert text unhelpful"
+
+echo "== 4b. a broker that is mid-recreate is waited for, not paged (deploy race)"
+# Deploy Droplet force-recreates gh-token-broker on every push to main. A tick
+# landing in that ~15 s window used to page "NOT being armed" for a broker that
+# was healthy again before anyone could read the alert.
+health_probes() { grep -c '/health$' "$WORK/curl.log" || true; }
+run_wrapper FAKE_HEALTH_FAIL_FIRST=2 TARGET_REPOS="o/a"
+check "health back on 3rd probe: exits 0" "$RC" "0"
+check "repo swept" "$(wc -l <"$WORK/sweep.log" | tr -d ' ')" "1"
+check "no alert" "$(wc -l <"$WORK/discord.log" | tr -d ' ')" "0"
+check "probed exactly 3 times" "$(health_probes)" "3"
+
+run_wrapper FAKE_DOCKER_DEAD_FIRST=2 TARGET_REPOS="o/a"
+check "container back on 3rd inspect: exits 0" "$RC" "0"
+check "repo swept" "$(wc -l <"$WORK/sweep.log" | tr -d ' ')" "1"
+check "no alert" "$(wc -l <"$WORK/discord.log" | tr -d ' ')" "0"
+grep -q 'BROKER=http://172.18.0.9:9099 ' "$WORK/sweep.log" \
+  && ok "IP re-resolved after the recreate" || bad "sweep got: $(cat "$WORK/sweep.log")"
+
+echo "== 4c. a broker that stays down still pages -- once, after the budget"
+run_wrapper FAKE_HEALTH_DEAD=1 BROKER_HEALTH_ATTEMPTS=4 TARGET_REPOS="o/a"
+check "exits 1" "$RC" "1"
+check "no repo swept" "$(wc -l <"$WORK/sweep.log" | tr -d ' ')" "0"
+check "probed BROKER_HEALTH_ATTEMPTS times" "$(health_probes)" "4"
+check "alerted once" "$(wc -l <"$WORK/discord.log" | tr -d ' ')" "1"
+grep -q '/health. failed' "$WORK/discord.log" && ok "alert names /health" || bad "alert: $(cat "$WORK/discord.log")"
+
+run_wrapper FAKE_HEALTH_DEAD=1 BROKER_HEALTH_ATTEMPTS=1 TARGET_REPOS="o/a"
+check "ATTEMPTS=1 restores fail-on-first-miss" "$(health_probes)" "1"
 
 echo "== 5. vendor drift warns but still sweeps — and alerts on transitions only"
 # A second drifted canonical copy: grove-sites@main moving AGAIN while we are
