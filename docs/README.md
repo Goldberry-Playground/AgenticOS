@@ -64,4 +64,4 @@ the Hermes-shaped, Letta-shaped, and Sandcastle-shaped docs. See
 
 - [`information-architecture.md`](information-architecture.md) — IA spec (superseded by Paperclip native UI; retained for vault-server API reference).
 - [`brand.md`](brand.md) — brand voice + visual identity (carries into Paperclip theme override).
-- `phase-{4,5,6}-design-brief.md` — forward-looking briefs, to be re-scoped under Paperclip.
+- `phase-{5,6}-design-brief.md` — forward-looking briefs, to be re-scoped under Paperclip. (The phase 4 brief is in [`archive/`](archive/).)

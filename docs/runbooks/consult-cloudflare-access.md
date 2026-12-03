@@ -1,10 +1,14 @@
 # Runbook — Grove Consult dashboard behind Cloudflare Access (GOL-3577)
 
 `consult.gatheringatthegrove.com` is the internal syntropic-design dashboard
-(grove-sites `apps/consult`, spec: grove-odoo-modules
+(AgriforestryOS `apps/consult`, moved out of grove-sites in Train #6; spec: grove-odoo-modules
 `docs/superpowers/specs/2026-10-22-consult-dashboard-design.md` §D/§E). Staff
 only, Google SSO, same mechanism as Paperclip's board UI
 ([paperclip-cloudflare-access.md](paperclip-cloudflare-access.md)).
+
+**State 2026-12-03:** the host is not live. odoocker's `consult_enabled` is
+still `false`, so there is no `grove-consult-prod` app and the hostname has no
+DNS record; the Verify step below has nothing to answer until that flips.
 
 ## Architecture: two Terraform roots, one host
 

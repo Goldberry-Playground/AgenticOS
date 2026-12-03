@@ -103,7 +103,7 @@ docs/
 ├── archive/                    # superseded designs preserved for history
 ├── brand.md                    # brand voice + visual identity
 ├── information-architecture.md # IA spec for the dashboard
-└── phase-{4,5,6}-design-brief.md  # forward-looking briefs (to be re-scoped per v2+)
+└── phase-{5,6}-design-brief.md # forward-looking briefs (to be re-scoped per v2+; phase 4 is in archive/)
 ```
 
 ## Documentation
@@ -123,7 +123,7 @@ Start with the **[docs index](docs/README.md)** for a status table of every spec
 
 Once v1 is implemented, you'll need:
 
-- DigitalOcean account (Droplet + App Platform — ~$29/mo marginal)
+- DigitalOcean account (Droplet + App Platform — ~$77/mo floor today, see [`infra/README.md`](infra/README.md#cost))
 - ChatGPT Pro/Plus account for Codex OAuth (~$20/mo flat — no per-token billing in this mode)
 - Tailscale account (free tier)
 - Cloudflare account (free tier; Access requires only the free plan)

@@ -199,7 +199,7 @@ cfg=$(jq -nc --arg cid "$CID" --arg sec "$WHSEC" \
      tokenBrokerUrl:"http://gh-token-broker:9099",
      opsWebhookUrl:$ops,
      bridges:[
-       {githubOrg:"EngineeringMoonBear",  githubRepo:"AgenticOS",                paperclipProjectId:$p1, defaultAssigneeAgentId:$fe},
+       {githubOrg:"Goldberry-Playground", githubRepo:"AgenticOS",               paperclipProjectId:$p1, defaultAssigneeAgentId:$fe},
        {githubOrg:"Goldberry-Playground", githubRepo:"odoocker-goldberrygrove", paperclipProjectId:$p2, defaultAssigneeAgentId:$fe}
      ]
    }}')
