@@ -1,12 +1,12 @@
 # Backup & Disaster Recovery — the AgenticOS "brain"
 
 **Audience:** operator (Josh) + future agents. This is the durability plan for
-the farm/business brain. It treats all three persistent stores as **primary**,
+the farm/business brain. It treats all four persistent stores as **primary**,
 not "rebuildable in theory."
 
-## The three stores
+## The four stores
 
-AgenticOS keeps state in three independent places. Losing any one degrades the
+AgenticOS keeps state in four independent places. Losing any one degrades the
 brain; the recovery story differs for each.
 
 | Store | What it holds | Lives in | Backed up by | Faithfully rebuildable? |
@@ -40,7 +40,7 @@ reconstructed exactly. **Back it up.**
 services):
 
 1. **Live volumes** on the Droplet (copy 1).
-2. **`/opt/backups`** on the Droplet — `pg-backup` + (pending) `viking-backup`
+2. **`/opt/backups`** on the Droplet — `pg-backup` + `viking-backup`
    dumps (copy 2, same box).
 3. **Off-box** — two legs, one per artifact class (see §D):
    `/opt/backups` → the Mac via Syncthing, and the Paperclip DB dumps → the
@@ -144,7 +144,7 @@ cannot produce a dump, the newest dump stays stale and
 `paperclip-volume-guard.sh` pages `backup-stale` to Discord within the hour. One
 voice per condition.
 
-### B. OpenViking — pack API ⚠️ (automation pending one live check)
+### B. OpenViking — pack API (backup automated ✅, restore not yet drilled ⚠️)
 
 OpenViking ships a native, app-consistent snapshot API:
 

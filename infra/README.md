@@ -32,7 +32,9 @@ Claude Max subscription; Codex/Ollama are optional) — see
 
 ## Deploys
 
-Two independent surfaces, two deploy paths:
+Two surfaces. The dashboard has one deploy path; the Droplet has several, all
+sharing one lock (full table: [`docs/runbooks/droplet-deploy-lock.md`](../docs/runbooks/droplet-deploy-lock.md)).
+The two you meet first:
 
 - **Dashboard (App Platform)** — auto-deploys on every push to `main`. No action needed.
 - **Droplet services (vault-server)** — auto-deployed by `.github/workflows/deploy-droplet.yml`.
@@ -52,6 +54,13 @@ Two independent surfaces, two deploy paths:
   `/32` on the CI-owned `grove-agent-plane-ci-fw` for the length of the job
   (`.github/actions/agent-plane-fence`, driven by `DO_FIREWALL_TOKEN`: a DO token
   scoped to droplet:read + firewall read/update/create). See `docs/runbooks/ci-ssh-agent-plane-fence.md` (GOL-3412).
+- **Paperclip core server (the fork):** not deployed by a push anywhere. The
+  Droplet builds `paperclip-server` from the `/opt/paperclip` clone of
+  `Goldberry-Playground/Paperclip-AgenticOS`, pinned to an `agenticos-v*` tag
+  (`agenticos-v0.2.2` in `cloud-init/droplet-bootstrap.yaml.tpl`). A fork change
+  reaches the box only when you tag it and dispatch
+  `.github/workflows/deploy-paperclip-server.yml` with that ref; merging to the
+  fork's `master` deploys nothing.
 
 ## Cost
 
