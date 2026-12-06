@@ -115,7 +115,8 @@ silent but still writes its observation line to
 look the same.
 
 Install on an already-running box (as root, via the DO Console or
-`ssh root@<droplet>`):
+`ssh -t agenticos-droplet 'sudo bash ...'`; direct `ssh root@` is refused, root SSH is
+disabled by cloud-init):
 
 ```bash
 bash /opt/agenticos/repo/infra/scripts/install-pid-pressure-guard.sh

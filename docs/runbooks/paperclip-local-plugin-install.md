@@ -52,7 +52,7 @@ and `dist/` are both visible in the container at `/paperclip/plugins/<name>`.
 3. Recreate `paperclip-server` once to re-bind the mounts:
 
    ```sh
-   docker compose up -d paperclip-server
+   docker compose up -d --force-recreate paperclip-server
    ```
 
 4. Install each plugin (instance-admin). From the Paperclip tab's devtools

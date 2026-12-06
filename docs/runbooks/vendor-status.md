@@ -60,7 +60,8 @@ The **systemd timer** needs one root install, because the deploy user's sudo is
 NOPASSWD only for `systemctl`/`ufw` and cannot write `/etc/systemd/system`:
 
 ```bash
-# DO web Console as root, or: ssh root@<agenticos-droplet>
+# DO web Console as root, or with sudo over the deploy session (ssh -t agenticos-droplet 'sudo bash ...');
+# direct ssh root@ is refused (root SSH is disabled by cloud-init)
 bash /opt/agenticos/repo/infra/scripts/install-vendor-status.sh
 ```
 

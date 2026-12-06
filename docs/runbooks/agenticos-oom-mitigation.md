@@ -89,6 +89,10 @@ per the `mem_limit` note above); a hard concurrency cap at *that* layer is a
 Paperclip-platform concern, tracked separately from this repo.
 
 ## Right-sizing (separate decision)
+[2026-12-06: out of date. The box is `s-4vcpu-8gb` since GOL-657 (2026-07-21,
+`infra/terraform/variables.tf` `droplet_size`). Do not set `s-2vcpu-8gb`: that would halve
+the vCPUs. A resize goes through `.github/workflows/resize-droplet.yml`, not a local
+`terraform apply`, and the variable default is aligned afterwards. Original text follows.]
 The box is `s-2vcpu-4gb`. If the mem_limits above prove too tight under real
 concurrency, bump `var.droplet_size` to `s-2vcpu-8gb` (+~$24/mo) and
 `terraform apply` (brief power-off→resize→power-on; disk is NOT resized so it
