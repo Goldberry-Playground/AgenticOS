@@ -273,9 +273,13 @@ gzip step is still being written (these are the multi-GB orphans from GOL-1632).
 the clone is the whole deploy — no re-install, no `daemon-reload`:
 
 ```bash
+# NOTE: a hand reset of this clone replaces every live plugin dist/ with the committed
+# one and does not rebuild (it downgraded github-sync on 2026-09-29). Prefer dispatching
+# the Deploy Host Scripts workflow (gh workflow run deploy-host-scripts.yml), which pairs
+# the reset with scripts/rebuild-plugin-dists.sh.
 ssh agenticos-droplet 'cd /opt/agenticos/repo && git fetch origin && git checkout -B main origin/main'
 # optional: don't wait for the timer
-ssh -t agenticos-droplet 'sudo systemctl start paperclip-backup-offsite.service'
+ssh -t agenticos-droplet 'sudo systemctl start agenticos-paperclip-backup-offsite.service'
 ```
 
 Re-run `install-disk-hygiene.sh` only when a *unit* file changes (schedule,
@@ -372,8 +376,8 @@ sudo chmod 600 /opt/agenticos/.env
 # Confirm without printing the secret: expect two lines, neither an op:// ref.
 grep -c '^SPACES_BACKUP_' /opt/agenticos/.env          # -> 2
 grep -c '^SPACES_BACKUP_.*op://' /opt/agenticos/.env   # -> 0
-sudo systemctl start paperclip-backup-offsite.service
-journalctl -u paperclip-backup-offsite.service -n 30 --no-pager
+sudo systemctl start agenticos-paperclip-backup-offsite.service
+journalctl -u agenticos-paperclip-backup-offsite.service -n 30 --no-pager
 ```
 
 From an operator machine that is not on the box, the same two steps are:
@@ -381,8 +385,8 @@ From an operator machine that is not on the box, the same two steps are:
 ```bash
 # -t so sudo can prompt for deploy's password; `ssh root@` is refused (see
 # infra/README.md → "Getting root on a running box").
-ssh -t agenticos-droplet 'sudo systemctl start paperclip-backup-offsite.service'
-ssh agenticos-droplet 'journalctl -u paperclip-backup-offsite.service -n 30 --no-pager'
+ssh -t agenticos-droplet 'sudo systemctl start agenticos-paperclip-backup-offsite.service'
+ssh agenticos-droplet 'journalctl -u agenticos-paperclip-backup-offsite.service -n 30 --no-pager'
 ```
 
 Or skip the droplet entirely and read the beacon: `--status`, above.
@@ -468,7 +472,7 @@ It tells four states apart that the Discord alerting cannot:
 
 | `--status` says | means | next step |
 | --- | --- | --- |
-| `has never completed a run` (beacon 404) | the unit has never run to completion against this bucket | `ssh -t agenticos-droplet 'sudo systemctl status paperclip-backup-offsite.timer'` |
+| `has never completed a run` (beacon 404) | the unit has never run to completion against this bucket | `ssh -t agenticos-droplet 'sudo systemctl status agenticos-paperclip-backup-offsite.timer'` |
 | `the timer is not firing` | it ran once and stopped — timer disabled, or the box is down | same, plus `systemctl list-timers` |
 | `state="error"` + the message | it is firing and failing; the reason is quoted back | fix the reason, then `sudo systemctl start …` |
 | `off-box shipper is running` | healthy | also read `newest_local_dump_age_min` (below) |

@@ -19,8 +19,8 @@ Plugin: packages/discord-plugin (`agenticos.discord-plugin`)
    `spaces-receipts-key` / `spaces-receipts-secret` in the `AgenticOS Infra`
    1Password item.
 4. **IDs**:
-   - Company: `docker exec -it agenticos-db psql -U paperclip -c "SELECT id, name FROM companies;"`
-   - Penny:   `docker exec -it agenticos-db psql -U paperclip -c "SELECT id, name FROM agents WHERE name ILIKE '%penny%';"`
+   - Company: `docker exec -it agenticos-db psql -U agenticos -d paperclip -c "SELECT id, name FROM companies;"`
+   - Penny:   `docker exec -it agenticos-db psql -U agenticos -d paperclip -c "SELECT id, name FROM agents WHERE name ILIKE '%penny%';"`
    - Josh's Discord user id: right-click avatar → Copy User ID.
 5. **Sync config**: on the Mac (with `op` signed in and SSH tunnel open), set
    the four non-secret env vars and run the sync script:

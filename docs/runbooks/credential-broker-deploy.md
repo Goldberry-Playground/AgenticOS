@@ -30,6 +30,8 @@ ssh agenticos-droplet          # or your access path to droplet 572389418
 
 # 0) Make sure the broker SOURCE is in the live tree — merges to
 #    packages/credential-broker/** do NOT auto-deploy (see "Update / restart").
+#    NOTE 2026-12-06: a hand pull of this clone also replaces every live plugin dist/
+#    without a rebuild. Prefer the Deploy Host Scripts workflow to refresh the clone.
 git -C /opt/agenticos/repo checkout main && git -C /opt/agenticos/repo pull --ff-only
 cp -a /opt/agenticos/repo/packages/credential-broker/. /opt/agenticos/packages/credential-broker/
 

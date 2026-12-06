@@ -304,8 +304,10 @@ Then create an `opencode_local` agent with `model: ollama/<model>` and
 
 ### GitHub — agents push / open PRs via the "AgenticOS Developer" GitHub App
 
-Per-org, repo-scoped installation tokens are minted by a git credential helper from the App
-private key (`GITHUB_APP_PRIVATE_KEY_B64` in `/opt/agenticos/.env`). See
+Per-org, repo-scoped installation tokens are minted by the `gh-token-broker` sidecar from the App
+private key. The key (`GITHUB_APP_PRIVATE_KEY_B64`) lives only in the broker's own file,
+`/opt/agenticos/secrets/gh-app.env` (chmod 600), and must not be in `/opt/agenticos/.env`,
+where every agent subprocess would inherit it (`docker-compose.yml`, gh-token-broker service). See
 [`docs/agent-house-rules.md`](../docs/agent-house-rules.md) and `scripts/agent-git/`.
 
 > **Hermes (`hermes_local`)** is a registered but **optional** adapter — not provisioned by
@@ -397,6 +399,10 @@ DigitalOcean web **Console**, or `sudo` over an interactive `deploy` session
 `ssh root@` is **refused** on this droplet). Then a one-liner does it:
 
 ```bash
+# NOTE: a hand reset of this clone replaces every live plugin dist/ with the committed
+# one and does not rebuild (it downgraded github-sync on 2026-09-29). Prefer dispatching
+# the Deploy Host Scripts workflow (gh workflow run deploy-host-scripts.yml), which pairs
+# the reset with scripts/rebuild-plugin-dists.sh.
 # 1. Refresh the repo clone so the scripts are present (as deploy)
 ssh agenticos-droplet 'cd /opt/agenticos/repo && git fetch origin && git checkout -B main origin/main'
 
@@ -517,6 +523,10 @@ Fresh Droplets get all of this from cloud-init. On an **already-running box**,
 install as root (same access model as the backup timers):
 
 ```bash
+# NOTE: a hand reset of this clone replaces every live plugin dist/ with the committed
+# one and does not rebuild (it downgraded github-sync on 2026-09-29). Prefer dispatching
+# the Deploy Host Scripts workflow (gh workflow run deploy-host-scripts.yml), which pairs
+# the reset with scripts/rebuild-plugin-dists.sh.
 # 1. Refresh the repo clone so the scripts are present (as deploy)
 ssh agenticos-droplet 'cd /opt/agenticos/repo && git fetch origin && git checkout -B main origin/main'
 

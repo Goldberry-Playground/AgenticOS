@@ -430,8 +430,10 @@ fix above eliminates this class**; these two guards remain as defense-in-depth:
 - **Deploy-gate (now a cosmetic notice)** — `scripts/deploy-plugin.sh` compares
   the live installed UUID against `var.github_sync_plugin_id` after a reinstall.
   Since the edge is now key-stable, a rotation no longer severs inbound, so this
-  is a **non-fatal bookkeeping notice by default** (`PLUGIN_ID_GATE=warn`).
-  `PLUGIN_ID_GATE=fail` restores the old hard-fail (e.g. if the App URL is ever
+  is meant to be a non-fatal bookkeeping notice, **but the script default is still
+  `PLUGIN_ID_GATE=fail`** (`scripts/deploy-plugin.sh`): after a reinstall whose UUID differs
+  from the Terraform default the deploy exits red unless you run it with
+  `PLUGIN_ID_GATE=warn`. `PLUGIN_ID_GATE=fail` is the hard-fail (e.g. if the App URL is ever
   intentionally reverted to a UUID path).
 - **Dead-man probe** — `scripts/inbound-deadman-probe.sh`, scheduled daily by
   `.github/workflows/inbound-webhook-deadman.yml`, replays a GitHub App `ping`
