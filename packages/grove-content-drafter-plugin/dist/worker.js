@@ -369,9 +369,9 @@ function stringifyPrimitive(value) {
     return `"${value}"`;
   return `${value}`;
 }
-function optionalKeys(shape) {
-  return Object.keys(shape).filter((k) => {
-    return shape[k]._zod.optin !== void 0 && shape[k]._zod.optout === "optional";
+function optionalKeys(shape2) {
+  return Object.keys(shape2).filter((k) => {
+    return shape2[k]._zod.optin !== void 0 && shape2[k]._zod.optout === "optional";
   });
 }
 function pick(schema, mask) {
@@ -409,33 +409,33 @@ function omit(schema, mask) {
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
-function extend(schema, shape) {
-  if (!isPlainObject(shape)) {
+function extend(schema, shape2) {
+  if (!isPlainObject(shape2)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
   const checks = schema._zod.def.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     const existingShape = sourceShape(schema);
-    for (const key of Reflect.ownKeys(shape)) {
+    for (const key of Reflect.ownKeys(shape2)) {
       if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
   }
-  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
+  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape2) }));
 }
-function extended(schema, shape) {
+function extended(schema, shape2) {
   const newShape = {};
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)));
-  mirrorProps(newShape, shape);
+  mirrorProps(newShape, shape2);
   return newShape;
 }
-function safeExtend(schema, shape) {
-  if (!isPlainObject(shape)) {
+function safeExtend(schema, shape2) {
+  if (!isPlainObject(shape2)) {
     throw new Error("Invalid input to safeExtend: expected a plain object");
   }
-  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
+  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape2) }));
 }
 function merge(a, b) {
   if (!b?._zod?.def) {
@@ -3433,10 +3433,10 @@ var init_schemas = __esm({
       }
       const _normalized = cached(() => normalizeDef(def2));
       defineLazyInternal(inst, "propValues", (zod) => {
-        const shape = zod.def.shape;
+        const shape2 = zod.def.shape;
         const propValues = {};
-        for (const key in shape) {
-          const field6 = shape[key]._zod;
+        for (const key in shape2) {
+          const field6 = shape2[key]._zod;
           if (field6.values) {
             if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
               assignProp(propValues, key, /* @__PURE__ */ new Set());
@@ -3468,7 +3468,7 @@ var init_schemas = __esm({
         }
         payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
         const proms = [];
-        const shape = value.shape;
+        const shape2 = value.shape;
         const abortEarly = ctx?.abortEarly;
         let seen = payload.issues.length;
         for (const key of value.allKeys) {
@@ -3479,7 +3479,7 @@ var init_schemas = __esm({
           }
           if (key === "__proto__")
             continue;
-          const el = shape[key];
+          const el = shape2[key];
           const optin = el._zod.optin;
           const optout = el._zod.optout;
           const r = el._zod.run({ value: input2[key], issues: [] }, ctx);
@@ -3500,20 +3500,20 @@ var init_schemas = __esm({
       const superParse = inst._zod.parse;
       const _normalized = cached(() => normalizeDef(def2));
       const memo2 = globalConfig.memoizer;
-      const generateFastpass = (shape) => {
+      const generateFastpass = (shape2) => {
         const normalized = _normalized.value;
         const syms = normalized.symbolKeys;
-        const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
+        const doc = new Doc(["payload", "ctx"], { shape: shape2, inst, memo: memo2, syms });
         const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
-        const prefixStr = (id3, k) => `
-          let ${id3}_ab = false;
-          for (let i = 0; i < ${id3}.issues.length; i++) {
-            const iss = ${id3}.issues[i];
+        const prefixStr = (id4, k) => `
+          let ${id4}_ab = false;
+          for (let i = 0; i < ${id4}.issues.length; i++) {
+            const iss = ${id4}.issues[i];
             iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
             payload.issues.push(iss);
-            if (iss.continue !== true) ${id3}_ab = true;
+            if (iss.continue !== true) ${id4}_ab = true;
           }
-          if (${id3}_ab && ctx && ctx.abortEarly) {
+          if (${id4}_ab && ctx && ctx.abortEarly) {
             payload.value = newResult;
             return payload;
           }`;
@@ -3527,34 +3527,34 @@ var init_schemas = __esm({
         for (const key of normalized.allKeys) {
           if (key === "__proto__")
             continue;
-          const id3 = ids[key];
+          const id4 = ids[key];
           const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
           const isPresent = `${k} in input`;
-          const schema = shape[key];
+          const schema = shape2[key];
           const optin = schema?._zod?.optin;
           const isOptionalIn = optin !== void 0;
           const isOptionalOut = schema?._zod?.optout === "optional";
-          doc.write(`const ${id3} = ${parseStr(k)};`);
+          doc.write(`const ${id4} = ${parseStr(k)};`);
           if (isOptionalIn && isOptionalOut) {
-            const assign = optin === "optional" ? `${id3}_present` : `${id3}.value !== undefined || ${id3}_present`;
+            const assign = optin === "optional" ? `${id4}_present` : `${id4}.value !== undefined || ${id4}_present`;
             doc.write(`
-        const ${id3}_present = ${isPresent};
-        if (!${id3}.issues.length || ${id3}_present) {
-          if (${id3}.issues.length) {${prefixStr(id3, k)}
+        const ${id4}_present = ${isPresent};
+        if (!${id4}.issues.length || ${id4}_present) {
+          if (${id4}.issues.length) {${prefixStr(id4, k)}
           }
 
           if (${assign}) {
-            newResult[${k}] = ${id3}.value;
+            newResult[${k}] = ${id4}.value;
           }
         }
 
       `);
           } else if (!isOptionalIn) {
             doc.write(`
-        const ${id3}_present = ${isPresent};
-        if (${id3}.issues.length) {${prefixStr(id3, k)}
+        const ${id4}_present = ${isPresent};
+        if (${id4}.issues.length) {${prefixStr(id4, k)}
         }
-        if (!${id3}_present && !${id3}.issues.length) {
+        if (!${id4}_present && !${id4}.issues.length) {
           payload.issues.push({
             code: "invalid_type",
             expected: "nonoptional",
@@ -3567,22 +3567,22 @@ var init_schemas = __esm({
           }
         }
 
-        if (${id3}_present) {
-          newResult[${k}] = ${id3}.value;
+        if (${id4}_present) {
+          newResult[${k}] = ${id4}.value;
         }
 
       `);
           } else {
             doc.write(`
-        if (${id3}.issues.length) {${prefixStr(id3, k)}
+        if (${id4}.issues.length) {${prefixStr(id4, k)}
         }
       `);
             if (optin === "defaulted") {
-              doc.write(`newResult[${k}] = ${id3}.value;`);
+              doc.write(`newResult[${k}] = ${id4}.value;`);
             } else {
               doc.write(`
-        if (${id3}.value !== undefined || ${isPresent}) {
-          newResult[${k}] = ${id3}.value;
+        if (${id4}.value !== undefined || ${isPresent}) {
+          newResult[${k}] = ${id4}.value;
         }
       `);
             }
@@ -4565,7 +4565,7 @@ function isRecursive(inst, stack, resolve) {
         result = answer;
     }
   };
-  const shape = (sh, spread) => {
+  const shape2 = (sh, spread) => {
     let answer = NONE;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
@@ -4586,7 +4586,7 @@ function isRecursive(inst, stack, resolve) {
   switch (kind) {
     case "object": {
       const raw = rawShape(def2);
-      merge2(raw ? shape(raw, true) : ASSUMED);
+      merge2(raw ? shape2(raw, true) : ASSUMED);
       check2(def2.catchall);
       break;
     }
@@ -13238,12 +13238,12 @@ function generatePropertiesChecks(doc, ctx, def2, accessor) {
     throw new ZodCompileUnsupportedError(`check with a custom "when" condition`);
   }
   doc.write(`if (${accessor} == null) return INVALID;`);
-  const shape = def2.shape;
-  for (const key of Reflect.ownKeys(shape)) {
+  const shape2 = def2.shape;
+  for (const key of Reflect.ownKeys(shape2)) {
     const keyExpr = typeof key === "symbol" ? addConstant(ctx, key) : esc(key);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${keyExpr}];`);
-    compileChild(doc, ctx, shape[key], inputVar, false);
+    compileChild(doc, ctx, shape2[key], inputVar, false);
   }
 }
 function generatePropertyCheck(doc, ctx, def2, accessor) {
@@ -13599,13 +13599,13 @@ function generateDateCheck(doc, accessor) {
 function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
   const def2 = schema._zod.def;
   doc.write(`if (typeof ${accessor} !== "object" || ${accessor} === null || Array.isArray(${accessor})) return INVALID;`);
-  const shape = def2.shape;
-  const keys = Object.keys(shape);
-  const symbolKeys = Object.getOwnPropertySymbols(shape);
+  const shape2 = def2.shape;
+  const keys = Object.keys(shape2);
+  const symbolKeys = Object.getOwnPropertySymbols(shape2);
   const allKeys = symbolKeys.length ? [...keys, ...symbolKeys] : keys;
   const keyExpr = (k) => typeof k === "symbol" ? addConstant(ctx, k) : esc(k);
   const propKey = (k) => typeof k === "symbol" ? `[${keyExpr(k)}]` : esc(k);
-  const propShape = shape;
+  const propShape = shape2;
   if (keys.includes("__proto__")) {
     throw new ZodCompileUnsupportedError('object shape key "__proto__"');
   }
@@ -15165,10 +15165,10 @@ function _property(property, schema, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _properties(shape, params) {
+function _properties(shape2, params) {
   return new $ZodCheckProperties({
     check: "properties",
-    shape,
+    shape: shape2,
     ...normalizeParams(params)
   });
 }
@@ -15690,26 +15690,26 @@ function extractDefs(ctx, schema) {
     return;
   const idToSchema = /* @__PURE__ */ new Map();
   for (const entry of ctx.seen.entries()) {
-    const id3 = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id3) {
-      const existing = idToSchema.get(id3);
+    const id4 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id4) {
+      const existing = idToSchema.get(id4);
       if (existing && existing !== entry[0]) {
-        throw new Error(`Duplicate schema id "${id3}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+        throw new Error(`Duplicate schema id "${id4}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
       }
-      idToSchema.set(id3, entry[0]);
+      idToSchema.set(id4, entry[0]);
     }
   }
   const makeURI = (entry) => {
     const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
     if (ctx.external) {
       const externalId = ctx.external.registry.get(entry[0])?.id;
-      const uriGenerator = ctx.external.uri ?? ((id4) => id4);
+      const uriGenerator = ctx.external.uri ?? ((id5) => id5);
       if (externalId) {
         return { ref: uriGenerator(externalId) };
       }
-      const id3 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
-      entry[1].defId = id3;
-      return { defId: id3, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id3)}` };
+      const id4 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+      entry[1].defId = id4;
+      return { defId: id4, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id4)}` };
     }
     const uriPrefix = `#`;
     const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
@@ -15757,8 +15757,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
     }
-    const id3 = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id3) {
+    const id4 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id4) {
       extractToDef(entry);
       continue;
     }
@@ -15989,10 +15989,10 @@ function finalize(ctx, schema) {
   } else {
   }
   if (ctx.external?.uri) {
-    const id3 = ctx.external.registry.get(schema)?.id;
-    if (!id3)
+    const id4 = ctx.external.registry.get(schema)?.id;
+    if (!id4)
       throw new Error("Schema is missing an `id` property");
-    result.$id = ctx.external.uri(id3);
+    result.$id = ctx.external.uri(id4);
   }
   assignProps(result, root.defId ? root.schema : root.def ?? root.schema);
   const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
@@ -16178,7 +16178,7 @@ function stringifyKeyNames(bySchema, json2, visited) {
   const values = json2.enum ?? (json2.const !== void 0 ? [json2.const] : void 0);
   if (!numericType && !values?.some((v) => typeof v === "number"))
     return json2;
-  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id3, ...rest } = json2;
+  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id4, ...rest } = json2;
   if (rest.enum)
     rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
   else if (typeof rest.const === "number")
@@ -16569,21 +16569,21 @@ var init_json_schema_processors = __esm({
     objectProcessor = (schema, ctx, _json, params) => {
       const json2 = _json;
       const def2 = schema._zod.def;
-      const shape = def2.shape;
-      const symbolKeys = Object.getOwnPropertySymbols(shape);
+      const shape2 = def2.shape;
+      const symbolKeys = Object.getOwnPropertySymbols(shape2);
       if (symbolKeys.length && handleUnrepresentable(schema, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
         return;
       }
       json2.type = "object";
       json2.properties = {};
-      for (const key in shape) {
-        assignProp(json2.properties, key, processSchema(shape[key], ctx, {
+      for (const key in shape2) {
+        assignProp(json2.properties, key, processSchema(shape2[key], ctx, {
           ...params,
           path: [...params.path, "properties", key]
         }));
       }
       const requiredKeys = [];
-      for (const key of Object.keys(shape)) {
+      for (const key of Object.keys(shape2)) {
         const field6 = def2.shape[key];
         if (ctx.io === "input" ? inputOptin(field6) === void 0 : field6._zod.optout === void 0) {
           requiredKeys.push(key);
@@ -17771,29 +17771,29 @@ function array(element, params) {
   return _array(ZodArray, element, params);
 }
 function keyof(schema) {
-  const shape = schema._zod.def.shape;
-  return _enum2(Object.keys(shape));
+  const shape2 = schema._zod.def.shape;
+  return _enum2(Object.keys(shape2));
 }
-function object(shape, params) {
+function object(shape2, params) {
   const def2 = {
     type: "object",
-    shape: shape ?? {},
+    shape: shape2 ?? {},
     ...util_exports.normalizeParams(params)
   };
   return new ZodObject(def2);
 }
-function strictObject(shape, params) {
+function strictObject(shape2, params) {
   return new ZodObject({
     type: "object",
-    shape,
+    shape: shape2,
     catchall: never(),
     ...util_exports.normalizeParams(params)
   });
 }
-function looseObject(shape, params) {
+function looseObject(shape2, params) {
   return new ZodObject({
     type: "object",
-    shape,
+    shape: shape2,
     catchall: unknown(),
     ...util_exports.normalizeParams(params)
   });
@@ -19065,8 +19065,8 @@ var init_schemas2 = __esm({
     ZodInstanceOf = /* @__PURE__ */ $constructor("ZodInstanceOf", (inst, def2) => {
       ZodCustom.init(inst, def2);
     }, {
-      properties(shape, params) {
-        return this.check(_properties(shape, params));
+      properties(shape2, params) {
+        return this.check(_properties(shape2, params));
       }
     });
     stringbool = (...args) => _stringbool({
@@ -19528,13 +19528,13 @@ function convertBaseSchema(schema, ctx) {
       break;
     }
     case "object": {
-      const shape = {};
+      const shape2 = {};
       const properties = schema.properties || {};
       const requiredSet = new Set(schema.required || []);
       const additionalSchema = typeof schema.additionalProperties === "object" ? convertSchema(schema.additionalProperties, ctx) : void 0;
       for (const [key, propSchema] of Object.entries(properties)) {
         const propZodSchema = convertSchema(propSchema, ctx);
-        assignProp(shape, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
+        assignProp(shape2, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
       }
       if (schema.patternProperties) {
         const patternProps = schema.patternProperties;
@@ -19546,8 +19546,8 @@ function convertBaseSchema(schema, ctx) {
           looseRecords.push(z.looseRecord(keySchema, patternValue));
         }
         const schemasToIntersect = [];
-        if (Object.keys(shape).length > 0) {
-          schemasToIntersect.push(z.object(shape).passthrough());
+        if (Object.keys(shape2).length > 0) {
+          schemasToIntersect.push(z.object(shape2).passthrough());
         }
         schemasToIntersect.push(...looseRecords);
         if (schemasToIntersect.length === 0) {
@@ -19562,7 +19562,7 @@ function convertBaseSchema(schema, ctx) {
           zodSchema = result;
         }
         if (schema.additionalProperties === false) {
-          const propertyKeys = Object.keys(shape);
+          const propertyKeys = Object.keys(shape2);
           const patterns = patternKeys.map((p) => new RegExp(p));
           const basePatternSchema = zodSchema;
           zodSchema = zodSchema.check((payload) => {
@@ -19587,7 +19587,7 @@ function convertBaseSchema(schema, ctx) {
           });
         }
       } else {
-        const objectSchema = z.object(shape);
+        const objectSchema = z.object(shape2);
         if (schema.additionalProperties === false) {
           zodSchema = objectSchema.strict();
         } else if (additionalSchema) {
@@ -20424,7 +20424,7 @@ var init_zod = __esm({
 // node_modules/@paperclipai/shared/dist/types/chat-channels.js
 var CHAT_PROVIDERS, CHAT_ENDPOINT_STATUSES, CHAT_CONCURRENCY_POLICIES, CHAT_EVENT_KINDS, CHAT_DELIVERY_STATES, CHAT_PUBLICATION_STATES, CHAT_FILE_TRANSFER_PHASES, CHAT_PRINCIPAL_KINDS, CHAT_IDENTITY_LINK_STATUSES, CHAT_RESOURCE_AVAILABILITIES;
 var init_chat_channels = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/types/chat-channels.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/types/chat-channels.js"() {
     CHAT_PROVIDERS = [
       "slack",
       "github",
@@ -20520,9 +20520,9 @@ var init_chat_channels = __esm({
 });
 
 // node_modules/@paperclipai/shared/dist/validators/task-workspace.js
-var listTaskWorkspacesSchema, executionWorkspaceSummaryPageQuerySchema, taskWorkspaceSelectionSchema, taskWorkspaceIntentSchema, selectTaskWorkspaceSchema;
+var listTaskWorkspacesSchema, executionWorkspaceSummaryPageQuerySchema, EXECUTION_WORKSPACE_SUMMARY_IDS_MAX, executionWorkspaceSummaryIdsQuerySchema, taskWorkspaceSelectionSchema, taskWorkspaceIntentSchema, selectTaskWorkspaceSchema;
 var init_task_workspace = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/task-workspace.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/task-workspace.js"() {
     init_zod();
     listTaskWorkspacesSchema = external_exports.object({
       limit: external_exports.number().int().min(1).max(100).default(50),
@@ -20532,6 +20532,8 @@ var init_task_workspace = __esm({
       limit: external_exports.coerce.number().int().min(1).max(101).default(51),
       cursor: external_exports.string().uuid().optional()
     }).strict();
+    EXECUTION_WORKSPACE_SUMMARY_IDS_MAX = 100;
+    executionWorkspaceSummaryIdsQuerySchema = external_exports.string().transform((value) => value.split(",").map((id4) => id4.trim()).filter((id4) => id4.length > 0)).pipe(external_exports.array(external_exports.string().uuid()).min(1).max(EXECUTION_WORKSPACE_SUMMARY_IDS_MAX)).transform((ids) => [...new Set(ids)]);
     taskWorkspaceSelectionSchema = external_exports.discriminatedUnion("kind", [
       external_exports.object({ kind: external_exports.literal("task_directory") }).strict(),
       external_exports.object({ kind: external_exports.literal("existing"), workspaceId: external_exports.string().uuid() }).strict(),
@@ -20562,7 +20564,7 @@ function maxStringLength(schema, max) {
 }
 var multilineTextSchema;
 var init_text = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/text.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/text.js"() {
     init_zod();
     multilineTextSchema = external_exports.string().transform(normalizeEscapedLineBreaks);
   }
@@ -20574,10 +20576,12 @@ function clampIssueRequestDepth(value) {
     return 0;
   return Math.min(MAX_ISSUE_REQUEST_DEPTH, Math.max(0, Math.floor(value)));
 }
-var ISSUE_SUMMARIES_MAX_IDS, AGENT_ADAPTER_TYPES, AGENT_ROLES, AGENT_ICON_NAMES, ISSUE_STATUSES, ISSUE_DISPLAY_STATUSES, INBOX_MINE_ISSUE_STATUSES, INBOX_MINE_ISSUE_STATUS_FILTER, ISSUE_PRIORITIES, ISSUE_REVIEW_POLICIES, ISSUE_WORK_MODES, ISSUE_HARNESS_KINDS, MAX_ISSUE_REQUEST_DEPTH, ISSUE_COMMENT_AUTHOR_TYPES, ISSUE_COMMENT_PRESENTATION_KINDS, ISSUE_COMMENT_PRESENTATION_TONES, ISSUE_COMMENT_PRESENTATION_DENSITIES, ISSUE_COMMENT_METADATA_ROW_TYPES, ISSUE_THREAD_INTERACTION_KINDS, ISSUE_THREAD_INTERACTION_CANONICAL_RESOLVER_POLICIES, ISSUE_THREAD_INTERACTION_LEGACY_RESOLVER_POLICY_ALIASES, ISSUE_THREAD_INTERACTION_RESOLVER_POLICIES, ISSUE_THREAD_INTERACTION_RESOLVER_POLICY_PROVENANCES, ISSUE_THREAD_INTERACTION_EFFECTIVE_RESOLVER_POLICY_SOURCES, REQUEST_CHECKBOX_CONFIRMATION_OPTION_LIMIT, REQUEST_ITEM_VERDICTS_ITEM_LIMIT, ISSUE_THREAD_INTERACTION_STATUSES, ISSUE_THREAD_INTERACTION_CONTINUATION_POLICIES, ISSUE_WATCHDOG_DISCOVERY_KINDS, ISSUE_SURFACE_VISIBILITIES, ISSUE_RECOVERY_ACTION_KINDS, ISSUE_RECOVERY_ACTION_STATUSES, ISSUE_RECOVERY_ACTION_OWNER_TYPES, ISSUE_RECOVERY_ACTION_OUTCOMES, ISSUE_CONTINUATION_SUMMARY_DOCUMENT_KEY, SYSTEM_ISSUE_DOCUMENT_KEYS, SYSTEM_ISSUE_DOCUMENT_KEY_SET, EXTERNAL_OBJECT_STATUS_CATEGORIES, EXTERNAL_OBJECT_STATUS_TONES, EXTERNAL_OBJECT_LIVENESS_STATES, EXTERNAL_OBJECT_MENTION_SOURCE_KINDS, EXTERNAL_OBJECT_MENTION_CONFIDENCES, ISSUE_EXECUTION_POLICY_MODES, ISSUE_EXECUTION_STAGE_TYPES, ISSUE_MONITOR_SCHEDULED_BY, ISSUE_EXECUTION_MONITOR_KINDS, ISSUE_EXECUTION_MONITOR_RECOVERY_POLICIES, ISSUE_EXECUTION_STATE_STATUSES, ISSUE_EXECUTION_MONITOR_STATE_STATUSES, ISSUE_EXECUTION_MONITOR_CLEAR_REASONS, ISSUE_EXECUTION_DECISION_OUTCOMES, ROUTINE_STATUSES, ROUTINE_CONCURRENCY_POLICIES, ROUTINE_CATCH_UP_POLICIES, ROUTINE_ACTIVITY_GATE_POLICIES, ROUTINE_ACTIVITY_GATE_SCOPES, ROUTINE_TRIGGER_KINDS, ROUTINE_TRIGGER_SIGNING_MODES, ROUTINE_VARIABLE_TYPES, SECRET_PROVIDERS, SECRET_PROVIDER_CONFIG_STATUSES, SECRET_STATUSES, SECRET_MANAGED_MODES, SECRET_BINDING_TARGET_TYPES, SECRET_PROJECTION_CLASSES, TOOL_APPLICATION_TYPES, TOOL_APPLICATION_STATUSES, TOOL_CONNECTION_KINDS, TOOL_CONNECTION_HEALTH_STATUSES, TOOL_CATALOG_ENTRY_KINDS, TOOL_CATALOG_ENTRY_STATUSES, TOOL_RISK_LEVELS, TOOL_PROFILE_STATUSES, TOOL_PROFILE_DEFAULT_ACTIONS, TOOL_PROFILE_ENTRY_SELECTOR_TYPES, TOOL_PROFILE_ENTRY_EFFECTS, TOOL_PROFILE_BINDING_TARGET_TYPES, TOOL_MCP_GATEWAY_STATUSES, TOOL_MCP_GATEWAY_DEFAULT_PROFILE_MODES, TOOL_MCP_GATEWAY_CONTEXT_SCOPE_TYPES, TOOL_MCP_GATEWAY_TOKEN_SUBJECT_TYPES, TOOL_MCP_GATEWAY_TOKEN_ACTIONS, CONNECTION_TOKEN_ISSUANCE_PATHS, TOOL_POLICY_TYPES, TOOL_POLICY_DECISIONS, TOOL_INVOCATION_STATUSES, TOOL_INVOCATION_APPROVAL_STATES, TOOL_ACTION_REQUEST_STATUSES, TOOL_AUDIT_EVENT_TYPES, TOOL_AUDIT_OUTCOMES, TOOL_RUNTIME_KINDS, TOOL_RUNTIME_SLOT_STATUSES, TOOL_RATE_LIMIT_WINDOW_KINDS, PLUGIN_STATUSES, PLUGIN_CATEGORIES, PLUGIN_CAPABILITIES, PLUGIN_DATABASE_CORE_READ_TABLES, PLUGIN_API_ROUTE_METHODS, PLUGIN_API_ROUTE_AUTH_MODES, PLUGIN_API_ROUTE_CHECKOUT_POLICIES, PLUGIN_UI_SLOT_TYPES, PLUGIN_RESERVED_COMPANY_ROUTE_SEGMENTS, PLUGIN_RESERVED_COMPANY_SETTINGS_ROUTE_SEGMENTS, PLUGIN_LAUNCHER_PLACEMENT_ZONES, PLUGIN_LAUNCHER_ACTIONS, PLUGIN_LAUNCHER_BOUNDS, PLUGIN_LAUNCHER_RENDER_ENVIRONMENTS, PLUGIN_UI_SLOT_ENTITY_TYPES, PLUGIN_STATE_SCOPE_KINDS;
+var ISSUE_SUMMARIES_MAX_IDS, ISSUE_CHAT_BOOTSTRAP_MAX_IDS, ISSUE_DOCUMENT_BATCH_MAX_IDS, AGENT_ADAPTER_TYPES, AGENT_ROLES, AGENT_ICON_NAMES, ISSUE_STATUSES, ISSUE_DISPLAY_STATUSES, INBOX_MINE_ISSUE_STATUSES, INBOX_MINE_ISSUE_STATUS_FILTER, ISSUE_PRIORITIES, ISSUE_REVIEW_POLICIES, ISSUE_WORK_MODES, ISSUE_HARNESS_KINDS, MAX_ISSUE_REQUEST_DEPTH, ISSUE_COMMENT_AUTHOR_TYPES, ISSUE_COMMENT_PRESENTATION_KINDS, ISSUE_COMMENT_PRESENTATION_TONES, ISSUE_COMMENT_PRESENTATION_DENSITIES, ISSUE_COMMENT_METADATA_ROW_TYPES, ISSUE_THREAD_INTERACTION_KINDS, ISSUE_THREAD_INTERACTION_CANONICAL_RESOLVER_POLICIES, ISSUE_THREAD_INTERACTION_LEGACY_RESOLVER_POLICY_ALIASES, ISSUE_THREAD_INTERACTION_RESOLVER_POLICIES, ISSUE_THREAD_INTERACTION_RESOLVER_POLICY_PROVENANCES, ISSUE_THREAD_INTERACTION_EFFECTIVE_RESOLVER_POLICY_SOURCES, REQUEST_CHECKBOX_CONFIRMATION_OPTION_LIMIT, REQUEST_ITEM_VERDICTS_ITEM_LIMIT, ISSUE_THREAD_INTERACTION_STATUSES, ISSUE_THREAD_INTERACTION_CONTINUATION_POLICIES, ISSUE_WATCHDOG_DISCOVERY_KINDS, ISSUE_RECOVERY_ACTION_KINDS, ISSUE_RECOVERY_ACTION_STATUSES, ISSUE_RECOVERY_ACTION_OWNER_TYPES, ISSUE_RECOVERY_ACTION_OUTCOMES, ISSUE_CONTINUATION_SUMMARY_DOCUMENT_KEY, SYSTEM_ISSUE_DOCUMENT_KEYS, SYSTEM_ISSUE_DOCUMENT_KEY_SET, ISSUE_EXECUTION_POLICY_MODES, ISSUE_EXECUTION_STAGE_TYPES, ISSUE_MONITOR_SCHEDULED_BY, ISSUE_EXECUTION_MONITOR_KINDS, ISSUE_EXECUTION_MONITOR_RECOVERY_POLICIES, ISSUE_EXECUTION_STATE_STATUSES, ISSUE_EXECUTION_MONITOR_STATE_STATUSES, ISSUE_EXECUTION_MONITOR_CLEAR_REASONS, ISSUE_EXECUTION_DECISION_OUTCOMES, RESPONSIBILITY_HEALTH, RESPONSIBILITY_METRIC_DIRECTIONS, SECRET_PROVIDERS, SECRET_PROVIDER_CONFIG_STATUSES, SECRET_STATUSES, SECRET_MANAGED_MODES, SECRET_BINDING_TARGET_TYPES, SECRET_PROJECTION_CLASSES, TOOL_APPLICATION_TYPES, TOOL_APPLICATION_STATUSES, TOOL_CONNECTION_KINDS, TOOL_CONNECTION_HEALTH_STATUSES, TOOL_CATALOG_ENTRY_KINDS, TOOL_CATALOG_ENTRY_STATUSES, TOOL_RISK_LEVELS, TOOL_PROFILE_STATUSES, TOOL_PROFILE_DEFAULT_ACTIONS, TOOL_PROFILE_ENTRY_SELECTOR_TYPES, TOOL_PROFILE_ENTRY_EFFECTS, TOOL_PROFILE_BINDING_TARGET_TYPES, TOOL_MCP_GATEWAY_STATUSES, TOOL_MCP_GATEWAY_DEFAULT_PROFILE_MODES, TOOL_MCP_GATEWAY_CONTEXT_SCOPE_TYPES, TOOL_MCP_GATEWAY_TOKEN_SUBJECT_TYPES, TOOL_MCP_GATEWAY_TOKEN_ACTIONS, CONNECTION_TOKEN_ISSUANCE_PATHS, TOOL_POLICY_TYPES, TOOL_POLICY_DECISIONS, TOOL_INVOCATION_STATUSES, TOOL_INVOCATION_APPROVAL_STATES, TOOL_ACTION_REQUEST_STATUSES, TOOL_AUDIT_EVENT_TYPES, TOOL_AUDIT_OUTCOMES, TOOL_RUNTIME_KINDS, TOOL_RUNTIME_SLOT_STATUSES, TOOL_RATE_LIMIT_WINDOW_KINDS;
 var init_constants = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/constants.js"() {
-    ISSUE_SUMMARIES_MAX_IDS = 5;
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/constants.js"() {
+    ISSUE_SUMMARIES_MAX_IDS = 50;
+    ISSUE_CHAT_BOOTSTRAP_MAX_IDS = 10;
+    ISSUE_DOCUMENT_BATCH_MAX_IDS = 200;
     AGENT_ADAPTER_TYPES = [
       "process",
       "http",
@@ -20703,7 +20707,26 @@ var init_constants = __esm({
       "request_confirmation",
       "request_checkbox_confirmation",
       "request_item_verdicts",
-      "connection_intent"
+      "connection_intent",
+      // Server-authored offer to repeat a finished task as a routine
+      // (experimental `enableResponsibilities`). Not creatable through the generic
+      // interactions endpoint; see server/src/services/routine-suggestions.ts.
+      "suggest_routine",
+      // Server-authored bar an agent proposes in a responsibility's bar
+      // conversation (experimental `enableResponsibilities`). Not creatable through
+      // the generic interactions endpoint; see
+      // server/src/services/responsibility-bars.ts.
+      "propose_responsibility_bar",
+      // Server-authored automation an agent proposes in a task's automation
+      // conversation (experimental `enableResponsibilities`). Not creatable through
+      // the generic interactions endpoint; see
+      // server/src/services/responsibility-automation-conversations.ts.
+      "propose_automation",
+      // Server-authored change set an agent proposes for a person's Dashboard in
+      // their dashboard conversation (experimental `enableResponsibilities`). Not
+      // creatable through the generic interactions endpoint; see
+      // server/src/services/responsibility-dashboard.ts.
+      "propose_dashboard_changes"
     ];
     ISSUE_THREAD_INTERACTION_CANONICAL_RESOLVER_POLICIES = [
       "anyone",
@@ -20745,7 +20768,6 @@ var init_constants = __esm({
       "wake_assignee_on_accept"
     ];
     ISSUE_WATCHDOG_DISCOVERY_KINDS = ["product_bug", "platform_bug"];
-    ISSUE_SURFACE_VISIBILITIES = ["default", "plugin_operation"];
     ISSUE_RECOVERY_ACTION_KINDS = [
       "missing_disposition",
       "deliberate_wait_without_target",
@@ -20783,44 +20805,6 @@ var init_constants = __esm({
       "pipeline-case-body"
     ];
     SYSTEM_ISSUE_DOCUMENT_KEY_SET = new Set(SYSTEM_ISSUE_DOCUMENT_KEYS);
-    EXTERNAL_OBJECT_STATUS_CATEGORIES = [
-      "unknown",
-      "open",
-      "waiting",
-      "running",
-      "succeeded",
-      "failed",
-      "blocked",
-      "closed",
-      "archived",
-      "auth_required",
-      "unreachable"
-    ];
-    EXTERNAL_OBJECT_STATUS_TONES = [
-      "neutral",
-      "info",
-      "success",
-      "warning",
-      "danger",
-      "muted"
-    ];
-    EXTERNAL_OBJECT_LIVENESS_STATES = [
-      "unknown",
-      "fresh",
-      "stale",
-      "auth_required",
-      "rate_limited",
-      "unreachable"
-    ];
-    EXTERNAL_OBJECT_MENTION_SOURCE_KINDS = [
-      "title",
-      "description",
-      "comment",
-      "document",
-      "property",
-      "plugin"
-    ];
-    EXTERNAL_OBJECT_MENTION_CONFIDENCES = ["exact", "likely", "possible"];
     ISSUE_EXECUTION_POLICY_MODES = ["normal", "auto"];
     ISSUE_EXECUTION_STAGE_TYPES = ["review", "approval"];
     ISSUE_MONITOR_SCHEDULED_BY = ["assignee", "board"];
@@ -20844,14 +20828,8 @@ var init_constants = __esm({
       "max_attempts_exhausted"
     ];
     ISSUE_EXECUTION_DECISION_OUTCOMES = ["approved", "changes_requested"];
-    ROUTINE_STATUSES = ["active", "paused", "archived"];
-    ROUTINE_CONCURRENCY_POLICIES = ["coalesce_if_active", "always_enqueue", "skip_if_active"];
-    ROUTINE_CATCH_UP_POLICIES = ["skip_missed", "enqueue_missed_with_cap"];
-    ROUTINE_ACTIVITY_GATE_POLICIES = ["always", "require_external_activity"];
-    ROUTINE_ACTIVITY_GATE_SCOPES = ["company", "project"];
-    ROUTINE_TRIGGER_KINDS = ["schedule", "webhook", "api"];
-    ROUTINE_TRIGGER_SIGNING_MODES = ["bearer", "app_webhook", "hmac_sha256", "github_hmac", "fireflies_hmac", "none"];
-    ROUTINE_VARIABLE_TYPES = ["text", "textarea", "number", "boolean", "select", "date"];
+    RESPONSIBILITY_HEALTH = ["behind", "at_risk", "on_track", "not_measured"];
+    RESPONSIBILITY_METRIC_DIRECTIONS = ["at_least", "at_most"];
     SECRET_PROVIDERS = [
       "local_encrypted",
       "aws_secrets_manager",
@@ -20989,259 +20967,25 @@ var init_constants = __esm({
     TOOL_RUNTIME_KINDS = ["remote_session", "local_stdio"];
     TOOL_RUNTIME_SLOT_STATUSES = ["starting", "running", "idle", "stopped", "failed", "disabled", "error"];
     TOOL_RATE_LIMIT_WINDOW_KINDS = ["minute", "hour", "day", "month"];
-    PLUGIN_STATUSES = [
-      "installed",
-      "ready",
-      "disabled",
-      "error",
-      "upgrade_pending",
-      "uninstalled"
-    ];
-    PLUGIN_CATEGORIES = [
-      "connector",
-      "workspace",
-      "automation",
-      "ui"
-    ];
-    PLUGIN_CAPABILITIES = [
-      "ai.connections.route",
-      // Data Read
-      "companies.read",
-      "projects.read",
-      "projects.instance-secrets",
-      "projects.git-credentials",
-      "project.workspaces.read",
-      "execution.workspaces.read",
-      "workspaces.manage",
-      "issues.read",
-      "issue.relations.read",
-      "issue.subtree.read",
-      "issue.comments.read",
-      // Read pending issue-thread interactions (decision cards) on an issue.
-      "issue.interactions.read",
-      // Read issue attachment metadata and, via the capability-scoped host
-      // bridge, attachment content bytes (bytes-only, company-scoped, audit-logged).
-      "issue.attachments.read",
-      // Read company approvals (list + get). The host redacts approval payloads to
-      // match the web app's own approval read surface.
-      "approvals.read",
-      "issue.documents.read",
-      "agents.read",
-      "agents.lifecycle.manage",
-      "goals.read",
-      "goals.create",
-      "goals.update",
-      "activity.read",
-      "costs.read",
-      "issues.orchestration.read",
-      "access.members.read",
-      "access.invites.read",
-      "authorization.grants.read",
-      "authorization.policies.read",
-      "authorization.audit.read",
-      "database.namespace.read",
-      // Data Write
-      "issues.create",
-      "issues.update",
-      "issue.relations.write",
-      "issues.checkout",
-      "issues.wakeup",
-      "issue.comments.create",
-      "issue.comments.create_human_attributed",
-      "issue.interactions.create",
-      // Respond to (accept/reject) an issue-thread interaction on behalf of a
-      // paired board user. Impersonation surface: the host independently
-      // re-verifies the actor is an active human member of the company at apply
-      // time (never trusts plugin-supplied identity), matching the web app's
-      // board-only interaction resolve route.
-      "issue.interactions.respond",
-      // Decide (approve/reject) a company approval on behalf of a paired board
-      // user. Same apply-time active-human-member re-verification as above; the
-      // web app's approval decision routes are board-only.
-      "approvals.respond",
-      "issue.documents.write",
-      "projects.managed",
-      "routines.managed",
-      "skills.managed",
-      "agents.pause",
-      "agents.resume",
-      "agents.invoke",
-      "agents.managed",
-      "access.members.write",
-      "access.invites.write",
-      "authorization.grants.write",
-      "authorization.policies.write",
-      "agent.sessions.create",
-      "agent.sessions.list",
-      "agent.sessions.send",
-      "agent.sessions.close",
-      "activity.log.write",
-      "metrics.write",
-      "telemetry.track",
-      "database.namespace.migrate",
-      "database.namespace.write",
-      "external.objects.detect",
-      "external.objects.read",
-      "external.objects.write",
-      "external.objects.refresh",
-      // Plugin State
-      "plugin.state.read",
-      "plugin.state.write",
-      // Runtime / Integration
-      "events.subscribe",
-      "events.emit",
-      "jobs.schedule",
-      "webhooks.receive",
-      "api.routes.register",
-      "http.outbound",
-      "secrets.read-ref",
-      "environment.drivers.register",
-      "local.folders",
-      // Agent Tools
-      "agent.tools.register",
-      // UI
-      "instance.settings.register",
-      "ui.sidebar.register",
-      "ui.page.register",
-      "ui.detailTab.register",
-      "ui.dashboardWidget.register",
-      "ui.commentAnnotation.register",
-      "ui.action.register"
-    ];
-    PLUGIN_DATABASE_CORE_READ_TABLES = [
-      "companies",
-      "projects",
-      "goals",
-      "agents",
-      "issues",
-      "issue_documents",
-      "issue_relations",
-      "issue_comments",
-      "heartbeat_runs",
-      "cost_events",
-      "approvals",
-      "issue_approvals",
-      "budget_incidents"
-    ];
-    PLUGIN_API_ROUTE_METHODS = ["GET", "POST", "PATCH", "DELETE"];
-    PLUGIN_API_ROUTE_AUTH_MODES = ["board", "agent", "board-or-agent", "webhook"];
-    PLUGIN_API_ROUTE_CHECKOUT_POLICIES = [
-      "none",
-      "required-for-agent-in-progress",
-      "always-for-agent"
-    ];
-    PLUGIN_UI_SLOT_TYPES = [
-      "page",
-      "detailTab",
-      "taskDetailView",
-      "dashboardWidget",
-      "sidebar",
-      "routeSidebar",
-      "sidebarPanel",
-      "projectSidebarItem",
-      "globalToolbarButton",
-      "appShellOverlay",
-      "organizationSwitcher",
-      "toolbarButton",
-      "contextMenuItem",
-      "commentAnnotation",
-      "commentContextMenuItem",
-      "settingsPage",
-      "companySettingsPage"
-    ];
-    PLUGIN_RESERVED_COMPANY_ROUTE_SEGMENTS = [
-      "dashboard",
-      "onboarding",
-      "companies",
-      "company",
-      "settings",
-      "plugins",
-      "org",
-      "agents",
-      "projects",
-      "issues",
-      "goals",
-      "approvals",
-      "costs",
-      "activity",
-      "inbox",
-      "workspaces",
-      "design-guide",
-      "tests"
-    ];
-    PLUGIN_RESERVED_COMPANY_SETTINGS_ROUTE_SEGMENTS = [
-      "general",
-      "environments",
-      "access",
-      "members",
-      "invites",
-      "secrets",
-      "instance"
-    ];
-    PLUGIN_LAUNCHER_PLACEMENT_ZONES = [
-      "page",
-      "detailTab",
-      "taskDetailView",
-      "dashboardWidget",
-      "sidebar",
-      "sidebarPanel",
-      "projectSidebarItem",
-      "globalToolbarButton",
-      "toolbarButton",
-      "contextMenuItem",
-      "commentAnnotation",
-      "commentContextMenuItem",
-      "settingsPage"
-    ];
-    PLUGIN_LAUNCHER_ACTIONS = [
-      "navigate",
-      "openModal",
-      "openDrawer",
-      "openPopover",
-      "performAction",
-      "deepLink"
-    ];
-    PLUGIN_LAUNCHER_BOUNDS = [
-      "inline",
-      "compact",
-      "default",
-      "wide",
-      "full"
-    ];
-    PLUGIN_LAUNCHER_RENDER_ENVIRONMENTS = [
-      "hostInline",
-      "hostOverlay",
-      "hostRoute",
-      "external",
-      "iframe"
-    ];
-    PLUGIN_UI_SLOT_ENTITY_TYPES = [
-      "project",
-      "issue",
-      "agent",
-      "goal",
-      "run",
-      "comment",
-      "execution_workspace",
-      "project_workspace"
-    ];
-    PLUGIN_STATE_SCOPE_KINDS = [
-      "instance",
-      "company",
-      "project",
-      "project_workspace",
-      "agent",
-      "issue",
-      "goal",
-      "run"
-    ];
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/issue-references.js
+function normalizeIssueIdentifier(value) {
+  const trimmed = value.trim().toUpperCase();
+  return ISSUE_REFERENCE_IDENTIFIER_RE.test(trimmed) ? trimmed : null;
+}
+var ISSUE_REFERENCE_IDENTIFIER_RE;
+var init_issue_references = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/issue-references.js"() {
+    ISSUE_REFERENCE_IDENTIFIER_RE = /^[A-Z][A-Z0-9]*-\d+$/;
   }
 });
 
 // node_modules/@paperclipai/shared/dist/trust-policy.js
 var TRUST_PRESETS, LOW_TRUST_REVIEW_PRESET, LOW_TRUST_REVIEW_PRESET_VERSION, LOW_TRUST_REVIEW_RAW_OUTPUT_DISPOSITION;
 var init_trust_policy = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/trust-policy.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/trust-policy.js"() {
     TRUST_PRESETS = ["standard", "low_trust_review"];
     LOW_TRUST_REVIEW_PRESET = "low_trust_review";
     LOW_TRUST_REVIEW_PRESET_VERSION = 1;
@@ -21252,7 +20996,7 @@ var init_trust_policy = __esm({
 // node_modules/@paperclipai/shared/dist/validators/trust-policy.js
 var trustPresetSchema, lowTrustOutputPromotionTargetSchema, lowTrustBoundarySchema, lowTrustReviewPresetPolicySchema, assignmentAuthorizationPolicySchema, protectedAgentAuthorizationPolicySchema, trustAuthorizationPolicySchema, sourceTrustArtifactKindSchema, sourceTrustMetadataSchema;
 var init_trust_policy2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/trust-policy.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/trust-policy.js"() {
     init_zod();
     init_trust_policy();
     trustPresetSchema = external_exports.enum(TRUST_PRESETS);
@@ -21327,8 +21071,8 @@ function fieldWithoutDefault(field6) {
   }
   return field6;
 }
-function shapeWithoutDefaults(shape) {
-  return Object.fromEntries(Object.entries(shape).map(([key, field6]) => [
+function shapeWithoutDefaults(shape2) {
+  return Object.fromEntries(Object.entries(shape2).map(([key, field6]) => [
     key,
     fieldWithoutDefault(field6)
   ]));
@@ -21337,7 +21081,7 @@ function objectWithoutDefaults(schema) {
   return external_exports.object(shapeWithoutDefaults(schema.shape));
 }
 var init_partial = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/partial.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/partial.js"() {
     init_zod();
   }
 });
@@ -21357,8 +21101,8 @@ function questionSetToAskUserQuestionsPayload(questionSet) {
     ...questionSet.submitLabel ? { submitLabel: questionSet.submitLabel.slice(0, 120) } : {},
     questionSet,
     questions: questionSet.questions.map((question) => {
-      const options = (question.options ?? []).map(({ id: id3, label: label2, description }) => ({
-        id: id3,
+      const options = (question.options ?? []).map(({ id: id4, label: label2, description }) => ({
+        id: id4,
         label: label2,
         ...description !== void 0 ? { description } : {}
       }));
@@ -21386,11 +21130,17 @@ function questionSetToAskUserQuestionsPayload(questionSet) {
   };
 }
 var init_question_set = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/question-set.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/question-set.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/validators/issue.js
+function normalizeIssueRef(value) {
+  const trimmed = value.trim();
+  if (UUID_RE.test(trimmed))
+    return trimmed.toLowerCase();
+  return normalizeIssueIdentifier(trimmed);
+}
 function isValidExistingBranchName(value) {
   if (value.length === 0 || value.length > 255)
     return false;
@@ -21465,21 +21215,34 @@ function requireTitleOrDescription(value, ctx) {
     ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["title"], message: "Provide a title or task description" });
   }
 }
-var issueSummariesQuerySchema, issueBlockedInboxStateSchema, issueBlockedInboxSeveritySchema, issueBlockedInboxReasonSchema, issueBlockedInboxIssueRefSchema, issueBlockedInboxAttentionSchema, ISSUE_EXECUTION_WORKSPACE_PREFERENCES, executionWorkspaceStrategySchema, ipv4CidrPattern, protectedTaskEgressCidrs, issueExecutionWorkspaceSettingsSchema, issueAssigneeAdapterOverridesSchema, issueExecutionStagePrincipalBaseSchema, issueExecutionStagePrincipalSchema, issueExecutionStageParticipantSchema, issueExecutionStageSchema, issueExecutionMonitorPolicySchema, requiredQualityReviewSchema, issueExecutionPolicySchema, issueExecutionMonitorStateSchema, issueReviewRequestSchema, issueExecutionStateSchema, issueRecoveryActionReadModelSchema, RESOLVE_ISSUE_RECOVERY_ACTION_OUTCOMES, resumeWorkspaceFinalizationSchema, confirmNativeControllerStoppedSchema, confirmOwnerGoneSchema, retryWorkspaceExportSchema, taskRetrySchema, recoverWorkspaceSchema, reconstructWorkspaceSchema, resolveIssueRecoveryActionSchema, issueRequestDepthInputSchema, createIssueBaseSchema, createIssueDuplicateGuardSchema, onboardingFirstTaskMarkerSchema, createIssueInputSchema, createIssueSchema, setIssueTitleSchema, upsertIssueWatchdogSchema, createChildIssueSchema, createAcceptedPlanDecompositionSchema, createIssueLabelSchema, issueCommentAttachmentIdsSchema, updateIssueSchema, stalledReviewDecisionSchema, checkoutIssueSchema, commentMetadataLabelSchema, commentMetadataTextSchema, issueCommentAuthorTypeSchema, issueCommentPresentationSchema, issueCommentMetadataBaseRowSchema, issueCommentMetadataTextRowSchema, issueCommentMetadataCodeRowSchema, issueCommentMetadataKeyValueRowSchema, issueCommentMetadataIssueLinkRowSchema, issueCommentMetadataAgentLinkRowSchema, issueCommentMetadataRunLinkRowSchema, issueCommentMetadataRowSchema, issueCommentMetadataSectionSchema, issueCommentMetadataSchema, sendChatMessageSchema, markIssueReadSchema, addIssueCommentSchema, issueThreadInteractionStatusSchema, issueThreadInteractionKindSchema, issueThreadInteractionCanonicalResolverPolicySchema, issueThreadInteractionResolverPolicySchema, issueThreadInteractionResolverPolicyProvenanceSchema, issueThreadInteractionEffectiveResolverPolicySourceSchema, issueThreadInteractionContinuationPolicySchema, connectionIntentPhaseSchema, connectionIntentBrandAssetSchema, connectionIntentPayloadSchema, connectionIntentResultSchema, issueDocumentKeySchema, suggestedTaskDraftSchema, suggestTasksPayloadSchema, suggestTasksResultCreatedTaskSchema, suggestTasksResultSchema, askUserQuestionsQuestionOptionSchema, askUserQuestionsQuestionSchema, paperclipQuestionOptionSchema, paperclipQuestionSchema, paperclipQuestionSetPayloadSchema, askUserQuestionsPayloadFields, askUserQuestionsPayloadSchema, askUserQuestionsAnswerSchema, askUserQuestionsResultSchema, requestConfirmationHrefSchema, requestConfirmationTargetBaseSchema, requestConfirmationIssueDocumentTargetSchema, requestConfirmationCustomTargetSchema, requestConfirmationIssueAttachmentTargetSchema, requestConfirmationTargetSchema, requestConfirmationToolActionPayloadSchema, requestConfirmationSecretProposalPayloadSchema, qualityReviewBindingSchema, requestConfirmationPayloadSchema, requestCheckboxConfirmationOptionSchema, requestCheckboxConfirmationPayloadSchema, requestConfirmationResumeFailureSchema, requestConfirmationToolActionResultSchema, requestConfirmationSecretProposalResultSchema, requestConfirmationResultSchema, requestCheckboxConfirmationResultSchema, requestItemVerdictValueSchema, requestItemVerdictsItemSchema, requestItemVerdictsPayloadSchema, requestItemVerdictsResultItemSchema, requestItemVerdictsResultSchema, createIssueThreadInteractionCommon, createLegacyAskUserQuestionsPayloadSchema, createAskUserQuestionsPayloadSchema, createIssueThreadInteractionSchema, acceptIssueThreadInteractionSchema, resolveConfirmationFromCommentSchema, rejectIssueThreadInteractionSchema, cancelIssueThreadInteractionSchema, skipIssueThreadInteractionSchema, withdrawIssueThreadInteractionSchema, respondIssueThreadInteractionSchema, submitIssueThreadInteractionVerdictsSchema, linkIssueApprovalSchema, createIssueAttachmentMetadataSchema, ISSUE_DOCUMENT_FORMATS, issueDocumentFormatSchema, upsertIssueDocumentSchema, restoreIssueDocumentRevisionSchema;
+var issueSummariesQuerySchema, UUID_RE, issueChatBootstrapQuerySchema, issueBlockedInboxStateSchema, issueBlockedInboxSeveritySchema, issueBlockedInboxReasonSchema, issueBlockedInboxIssueRefSchema, issueBlockedInboxAttentionSchema, ISSUE_EXECUTION_WORKSPACE_PREFERENCES, executionWorkspaceStrategySchema, ipv4CidrPattern, protectedTaskEgressCidrs, issueExecutionWorkspaceSettingsSchema, issueAssigneeAdapterOverridesSchema, issueExecutionStagePrincipalBaseSchema, issueExecutionStagePrincipalSchema, issueExecutionStageParticipantSchema, issueExecutionStageSchema, issueExecutionMonitorPolicySchema, requiredQualityReviewSchema, issueExecutionPolicySchema, issueExecutionMonitorStateSchema, issueReviewRequestSchema, issueExecutionStateSchema, issueRecoveryActionReadModelSchema, RESOLVE_ISSUE_RECOVERY_ACTION_OUTCOMES, resumeWorkspaceFinalizationSchema, confirmNativeControllerStoppedSchema, confirmRunStoppedSchema, confirmOwnerGoneSchema, retryWorkspaceExportSchema, taskRetrySchema, recoverWorkspaceSchema, reconstructWorkspaceSchema, resolveIssueRecoveryActionSchema, issueRequestDepthInputSchema, createIssueBaseSchema, createIssueDuplicateGuardSchema, onboardingFirstTaskMarkerSchema, createIssueInputSchema, createIssueSchema, setIssueTitleSchema, upsertIssueWatchdogSchema, createChildIssueSchema, createAcceptedPlanDecompositionSchema, createIssueLabelSchema, issueCommentAttachmentIdsSchema, updateIssueSchema, stalledReviewDecisionSchema, checkoutIssueSchema, commentMetadataLabelSchema, commentMetadataTextSchema, issueCommentAuthorTypeSchema, issueCommentPresentationSchema, issueCommentMetadataBaseRowSchema, issueCommentMetadataTextRowSchema, issueCommentMetadataCodeRowSchema, issueCommentMetadataKeyValueRowSchema, issueCommentMetadataIssueLinkRowSchema, issueCommentMetadataAgentLinkRowSchema, issueCommentMetadataRunLinkRowSchema, issueCommentMetadataRowSchema, issueCommentMetadataSectionSchema, issueCommentMetadataSchema, sendChatMessageSchema, markIssueReadSchema, addIssueCommentSchema, issueThreadInteractionStatusSchema, issueThreadInteractionKindSchema, issueThreadInteractionCanonicalResolverPolicySchema, issueThreadInteractionResolverPolicySchema, issueThreadInteractionResolverPolicyProvenanceSchema, issueThreadInteractionEffectiveResolverPolicySourceSchema, issueThreadInteractionContinuationPolicySchema, connectionIntentPhaseSchema, connectionIntentBrandAssetSchema, connectionIntentPayloadSchema, connectionIntentResultSchema, issueDocumentKeySchema, issueDocumentBatchQuerySchema, suggestedTaskDraftSchema, suggestTasksPayloadSchema, suggestTasksResultCreatedTaskSchema, suggestTasksResultSchema, askUserQuestionsQuestionOptionSchema, askUserQuestionsQuestionSchema, paperclipQuestionOptionSchema, paperclipQuestionSchema, paperclipQuestionSetPayloadSchema, askUserQuestionsPayloadFields, askUserQuestionsPayloadSchema, askUserQuestionsAnswerSchema, askUserQuestionsResultSchema, requestConfirmationHrefSchema, requestConfirmationTargetBaseSchema, requestConfirmationIssueDocumentTargetSchema, requestConfirmationCustomTargetSchema, requestConfirmationIssueAttachmentTargetSchema, requestConfirmationTargetSchema, requestConfirmationToolActionPayloadSchema, requestConfirmationSecretProposalPayloadSchema, qualityReviewBindingSchema, requestConfirmationPayloadSchema, requestCheckboxConfirmationOptionSchema, requestCheckboxConfirmationPayloadSchema, requestConfirmationResumeFailureSchema, requestConfirmationToolActionResultSchema, requestConfirmationSecretProposalResultSchema, requestConfirmationResultSchema, requestCheckboxConfirmationResultSchema, requestItemVerdictValueSchema, requestItemVerdictsItemSchema, requestItemVerdictsPayloadSchema, requestItemVerdictsResultItemSchema, requestItemVerdictsResultSchema, createIssueThreadInteractionCommon, createLegacyAskUserQuestionsPayloadSchema, createAskUserQuestionsPayloadSchema, createIssueThreadInteractionSchema, acceptIssueThreadInteractionSchema, resolveConfirmationFromCommentSchema, rejectIssueThreadInteractionSchema, cancelIssueThreadInteractionSchema, skipIssueThreadInteractionSchema, withdrawIssueThreadInteractionSchema, respondIssueThreadInteractionSchema, submitIssueThreadInteractionVerdictsSchema, linkIssueApprovalSchema, createIssueAttachmentMetadataSchema, ISSUE_DOCUMENT_FORMATS, issueDocumentFormatSchema, upsertIssueDocumentSchema, restoreIssueDocumentRevisionSchema;
 var init_issue = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/issue.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/issue.js"() {
     init_chat_channels();
     init_task_workspace();
     init_zod();
     init_text();
     init_constants();
+    init_issue_references();
     init_constants();
     init_text();
     init_trust_policy2();
     init_partial();
     init_question_set();
     issueSummariesQuerySchema = external_exports.object({
-      ids: external_exports.string().transform((value) => value.split(",").map((id3) => id3.trim().toLowerCase())).pipe(external_exports.array(external_exports.string().guid()).min(1).max(ISSUE_SUMMARIES_MAX_IDS)).transform((ids) => [...new Set(ids)])
+      navigation: external_exports.literal("true").optional(),
+      ids: external_exports.string().transform((value) => value.split(",").map((id4) => id4.trim().toLowerCase())).pipe(external_exports.array(external_exports.string().guid()).min(1).max(ISSUE_SUMMARIES_MAX_IDS)).transform((ids) => [...new Set(ids)])
+    }).strict();
+    UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    issueChatBootstrapQuerySchema = external_exports.object({
+      ids: external_exports.string().transform((value, ctx) => {
+        const refs = value.split(",").filter((ref) => ref.trim()).map(normalizeIssueRef);
+        if (refs.some((ref) => ref === null)) {
+          ctx.addIssue({ code: "custom", message: "Each id must be a task UUID or identifier" });
+          return external_exports.NEVER;
+        }
+        return [...new Set(refs)];
+      }).pipe(external_exports.array(external_exports.string()).min(1).max(ISSUE_CHAT_BOOTSTRAP_MAX_IDS))
     }).strict();
     issueBlockedInboxStateSchema = external_exports.enum([
       "needs_attention",
@@ -21809,6 +21572,10 @@ var init_issue = __esm({
       runId: external_exports.string().guid(),
       stopEvidence: external_exports.string().trim().min(20).max(12e3)
     }).strict();
+    confirmRunStoppedSchema = external_exports.object({
+      runId: external_exports.string().guid(),
+      stopEvidence: external_exports.string().trim().min(20).max(12e3)
+    }).strict();
     confirmOwnerGoneSchema = external_exports.object({
       actionId: external_exports.string().guid(),
       recordId: external_exports.string().guid(),
@@ -21823,7 +21590,8 @@ var init_issue = __esm({
     }).strict();
     taskRetrySchema = external_exports.object({
       idempotencyKey: external_exports.string().guid(),
-      observedRunId: external_exports.string().guid().nullable()
+      observedRunId: external_exports.string().guid().nullable(),
+      retryAction: external_exports.literal("move_forward").optional()
     }).strict();
     recoverWorkspaceSchema = external_exports.object({
       actionId: external_exports.string().guid(),
@@ -21848,6 +21616,8 @@ var init_issue = __esm({
       executionReconciliation: external_exports.object({
         runId: external_exports.string().guid(),
         providerStopped: external_exports.literal(true),
+        controllerStopped: external_exports.literal(true).optional(),
+        controllerAuthorityDigest: external_exports.string().regex(/^[0-9a-f]{64}$/).optional(),
         actionOutcome: external_exports.enum(["completed", "not_performed", "mixed"]),
         outcomeEvidence: external_exports.string().trim().min(20).max(12e3),
         workspaceRepairEvidence: external_exports.string().trim().min(20).max(12e3).optional()
@@ -21860,8 +21630,18 @@ var init_issue = __esm({
       if (value.workspaceBaseRef && (!value.actionId || value.outcome !== "restored" || value.sourceIssueStatus !== "todo" || value.executionReconciliation)) {
         ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["workspaceBaseRef"], message: "Branch repair must retry the exact recovery action" });
       }
+      const reconciliation = value.executionReconciliation;
+      const controllerContainment = reconciliation?.controllerStopped !== void 0 || reconciliation?.controllerAuthorityDigest !== void 0;
+      if (controllerContainment && (!value.actionId || value.outcome !== "restored" || reconciliation?.controllerStopped !== true || !reconciliation?.controllerAuthorityDigest)) {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["executionReconciliation"],
+          message: "Controller containment requires the exact recovery action, both stop confirmations, and its authority digest"
+        });
+        return;
+      }
       if (value.outcome === "restored") {
-        if (value.executionReconciliation?.workspaceRepairEvidence)
+        if (value.executionReconciliation?.workspaceRepairEvidence || controllerContainment)
           return;
         if (value.sourceIssueStatus !== "todo" && value.sourceIssueStatus !== "done" && value.sourceIssueStatus !== "in_review") {
           ctx.addIssue({
@@ -22159,6 +21939,8 @@ var init_issue = __esm({
       }
     }, "Connection intent brand assets must be HTTPS URLs or local app brand paths");
     connectionIntentPayloadSchema = external_exports.object({
+      agentSetup: external_exports.literal(true).optional(),
+      agentSetupOperationId: external_exports.string().guid().optional(),
       setupAccess: external_exports.object({
         connectionId: external_exports.string().guid(),
         access: external_exports.union([external_exports.literal("all_agents"), external_exports.object({ agentIds: external_exports.array(external_exports.string().guid()).max(250) }).strict()])
@@ -22187,7 +21969,7 @@ var init_issue = __esm({
       requestingAgentId: external_exports.string().guid(),
       requestingAgentName: external_exports.string().trim().min(1).max(160),
       phase: connectionIntentPhaseSchema
-    }).strict();
+    }).strict().refine((value) => !value.agentSetup || value.purpose === "ai", "Agent setup cards require AI authentication").refine((value) => !value.agentSetupOperationId || value.agentSetup === true, "A setup operation requires an agent setup card");
     connectionIntentResultSchema = external_exports.object({
       version: external_exports.literal(1),
       instruction: external_exports.string().max(4e3).optional(),
@@ -22212,6 +21994,11 @@ var init_issue = __esm({
       }
     });
     issueDocumentKeySchema = external_exports.string().trim().min(1).max(64).regex(/^[a-z0-9][a-z0-9_-]*$/, "Document key must be lowercase letters, numbers, _ or -");
+    issueDocumentBatchQuerySchema = external_exports.object({
+      key: external_exports.string().trim().toLowerCase().pipe(issueDocumentKeySchema),
+      issueIds: external_exports.string().max(ISSUE_DOCUMENT_BATCH_MAX_IDS * 40).transform((value) => value.split(",").map((id4) => id4.trim().toLowerCase())).pipe(external_exports.array(external_exports.string().guid()).min(1).max(ISSUE_DOCUMENT_BATCH_MAX_IDS)).transform((ids) => [...new Set(ids)]),
+      includeBody: external_exports.enum(["true", "false"]).default("true").transform((value) => value === "true")
+    }).strict();
     suggestedTaskDraftSchema = external_exports.object({
       clientKey: external_exports.string().trim().min(1).max(120),
       parentClientKey: external_exports.string().trim().min(1).max(120).nullable().optional(),
@@ -22514,7 +22301,7 @@ var init_issue = __esm({
       previewMarkdown: external_exports.string().trim().min(1).max(2e4),
       argumentsSummaryJson: external_exports.string().max(2e4),
       argumentsHash: external_exports.string().trim().min(1).max(255),
-      expiresAt: external_exports.string().datetime({ offset: true })
+      expiresAt: external_exports.string().datetime({ offset: true }).nullable()
     });
     requestConfirmationSecretProposalPayloadSchema = external_exports.object({
       version: external_exports.literal(1),
@@ -22850,7 +22637,7 @@ var init_issue = __esm({
         return;
       const shown = new Set(value.questionSet.questions.map((question) => question.id));
       const stored = new Set(value.questions.map((question) => question.id));
-      if (shown.size !== stored.size || [...shown].some((id3) => !stored.has(id3))) {
+      if (shown.size !== stored.size || [...shown].some((id4) => !stored.has(id4))) {
         ctx.addIssue({
           code: external_exports.ZodIssueCode.custom,
           path: ["questionSet", "questions"],
@@ -23057,7 +22844,7 @@ var init_issue = __esm({
 // node_modules/@paperclipai/shared/dist/case-handoffs.js
 var caseWorkflowDocumentTextSchema, caseInitialDocumentSchema, caseInitialDocumentsSchema, agentCaseHandoffSchema, doneCaseHandoffSchema, handoffCaseSchema;
 var init_case_handoffs = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/case-handoffs.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/case-handoffs.js"() {
     init_zod();
     init_issue();
     caseWorkflowDocumentTextSchema = external_exports.string().min(1).max(2e5).regex(/\S/, "Workflow document text must not be blank").describe("Workflow Markdown. Recommend both a fenced Mermaid stateDiagram-v2 map and prose explaining every transition: its trigger or condition, required evidence or outputs, destination agent, human wait/resume rules, and bounded correction or escalation behavior. Match diagram state IDs to phase names and define named transition outcomes in prose. Stored verbatim as the task's workflow document; diagram labels are advisory, not executable guards.");
@@ -23138,9 +22925,9 @@ var init_case_handoffs = __esm({
 });
 
 // node_modules/@paperclipai/shared/dist/slack-tools.js
-function tool(name, method, scopes, risk, description, shape) {
+function tool(name, method, scopes, risk, description, shape2) {
   const schema = external_exports.object({
-    ...shape,
+    ...shape2,
     endpointId: external_exports.string().uuid().optional().describe("Optional assigned Slack connection ID. Use the supplied resource ID when more than one bot is available; it never grants access to another agent's bot.")
   }).strict();
   return {
@@ -23155,7 +22942,7 @@ function tool(name, method, scopes, risk, description, shape) {
 }
 var slackSearchConfigSchema, channel, user, timestamp, text, cursor, page, channelPage, message, write, file2, document, SLACK_TOOLS, slackToolCallSchema;
 var init_slack_tools = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/slack-tools.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/slack-tools.js"() {
     init_zod();
     slackSearchConfigSchema = external_exports.object({
       clientId: external_exports.string().regex(/^\d+\.\d+$/),
@@ -23272,7 +23059,7 @@ var init_slack_tools = __esm({
 // node_modules/@paperclipai/shared/dist/slack-app-manifest.js
 var slackRegistrationSchema, slackRegistrationStatusSchema, slackRegistrationStateSchema, slackAvatarStateSchema, slackAccountStateSchema, slackInstallAuthorizationSchema, slackManagerAuthorizationSchema, slackSetupActionSchema, slackTestMessageSchema, slackTestMessageResultSchema, slackSetupOptionsSchema, slackManagedProvisionSchema, slackManagedResultSchema;
 var init_slack_app_manifest = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/slack-app-manifest.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/slack-app-manifest.js"() {
     init_zod();
     slackRegistrationSchema = external_exports.object({
       requestId: external_exports.string().uuid(),
@@ -23331,10 +23118,915 @@ var init_slack_app_manifest = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/analytics-consent.js
+var ISO_COUNTRY_CODES;
+var init_analytics_consent = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/analytics-consent.js"() {
+    ISO_COUNTRY_CODES = new Set(`
+  AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE
+  BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD
+  CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM
+  DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF
+  GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU
+  ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN
+  KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME
+  MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA
+  NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM
+  PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI
+  SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK
+  TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI
+  VN VU WF WS YE YT ZA ZM ZW
+  `.trim().split(/\s+/));
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/routine-suggestions.js
+var ROUTINE_SUGGESTION_FREQUENCIES, ROUTINE_SUGGESTION_WEEKDAYS, ROUTINE_SUGGESTION_MAX_DAY_OF_MONTH, SUGGEST_ROUTINE_OUTCOMES, HH_MM, routineSuggestionCadenceSchema, NO_PLACEHOLDERS, NO_PLACEHOLDERS_MESSAGE, createRoutineSuggestionSchema, acceptRoutineSuggestionSchema, declineRoutineSuggestionSchema, suggestRoutinePayloadSchema, suggestRoutineResultSchema;
+var init_routine_suggestions = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/routine-suggestions.js"() {
+    init_zod();
+    ROUTINE_SUGGESTION_FREQUENCIES = ["daily", "weekdays", "weekly", "monthly"];
+    ROUTINE_SUGGESTION_WEEKDAYS = [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday"
+    ];
+    ROUTINE_SUGGESTION_MAX_DAY_OF_MONTH = 28;
+    SUGGEST_ROUTINE_OUTCOMES = [
+      "accepted",
+      "declined",
+      "withdrawn",
+      "issue_closed",
+      "addressee_deleted",
+      "skipped"
+    ];
+    HH_MM = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    routineSuggestionCadenceSchema = external_exports.object({
+      frequency: external_exports.enum(ROUTINE_SUGGESTION_FREQUENCIES),
+      dayOfWeek: external_exports.enum(ROUTINE_SUGGESTION_WEEKDAYS).optional().nullable(),
+      dayOfMonth: external_exports.number().int().min(1).max(ROUTINE_SUGGESTION_MAX_DAY_OF_MONTH).optional().nullable(),
+      time: external_exports.string().regex(HH_MM, "time must be 24-hour HH:MM, for example 09:00")
+    }).strict().superRefine((value, ctx) => {
+      if (value.frequency === "weekly" && !value.dayOfWeek) {
+        ctx.addIssue({ code: "custom", path: ["dayOfWeek"], message: "A weekly routine needs dayOfWeek" });
+      }
+      if (value.frequency === "monthly" && !value.dayOfMonth) {
+        ctx.addIssue({ code: "custom", path: ["dayOfMonth"], message: "A monthly routine needs dayOfMonth (1-28)" });
+      }
+    });
+    NO_PLACEHOLDERS = (value) => !value.includes("{{");
+    NO_PLACEHOLDERS_MESSAGE = "Write the text out in full; scheduled routines cannot use {{placeholders}}";
+    createRoutineSuggestionSchema = external_exports.object({
+      title: external_exports.string().trim().min(1).max(200).refine(NO_PLACEHOLDERS, NO_PLACEHOLDERS_MESSAGE),
+      instructions: external_exports.string().trim().min(1).max(1e4).refine(NO_PLACEHOLDERS, NO_PLACEHOLDERS_MESSAGE),
+      cadence: routineSuggestionCadenceSchema,
+      message: external_exports.string().trim().min(1).max(500).optional().nullable()
+    }).strict();
+    acceptRoutineSuggestionSchema = external_exports.object({
+      timezone: external_exports.string().trim().min(1).max(100).optional()
+    }).strict();
+    declineRoutineSuggestionSchema = external_exports.object({}).strict();
+    suggestRoutinePayloadSchema = external_exports.object({
+      version: external_exports.literal(1),
+      title: external_exports.string(),
+      instructions: external_exports.string(),
+      message: external_exports.string().nullable(),
+      cadence: routineSuggestionCadenceSchema,
+      cadenceLabel: external_exports.string(),
+      cronExpression: external_exports.string(),
+      assigneeAgentId: external_exports.string(),
+      projectId: external_exports.string().nullable()
+    });
+    suggestRoutineResultSchema = external_exports.object({
+      version: external_exports.literal(1),
+      outcome: external_exports.enum(SUGGEST_ROUTINE_OUTCOMES),
+      reason: external_exports.string().nullable().optional(),
+      routineId: external_exports.string().nullable().optional(),
+      routineTitle: external_exports.string().nullable().optional(),
+      cadenceLabel: external_exports.string().nullable().optional(),
+      timezone: external_exports.string().nullable().optional(),
+      responsibilityIds: external_exports.array(external_exports.string()).optional()
+    });
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/responsibility-automation.js
+function normalizeWord(word) {
+  let stem = word.toLowerCase();
+  for (const suffix of SUFFIXES) {
+    if (stem.endsWith(suffix) && stem.length - suffix.length >= 3) {
+      stem = stem.slice(0, -suffix.length);
+      break;
+    }
+  }
+  return stem.endsWith("e") && stem.length > 3 ? stem.slice(0, -1) : stem;
+}
+var SUFFIXES, AUTOMATION_HINT_TIME_WORDS, EVERY_UNITS, AUTOMATION_HINT_PRODUCTION_WORDS, AUTOMATION_HINT_ARRIVAL_WORDS, AUTOMATION_HINT_WATCH_WORDS, SEND_OBJECTS, stems, TIME_STEMS, EVERY_UNIT_STEMS, PRODUCTION_STEMS, ARRIVAL_STEMS, WATCH_STEMS, SEND_OBJECT_STEMS, SEND_STEM, DEFAULT_ROUTINE_CADENCE, DEFAULT_TIME, WEEKDAY_STEMS, NO_PLACEHOLDERS2, NO_PLACEHOLDERS_MESSAGE2, createRoutineFromTaskSchema, automationProposalTriggerSchema, createAutomationProposalSchema, acceptAutomationProposalSchema, declineAutomationProposalSchema, startAutomationConversationSchema, PROPOSE_AUTOMATION_OUTCOMES, proposedCadencePayloadSchema, proposeAutomationPayloadSchema, proposeAutomationResultSchema;
+var init_responsibility_automation = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/responsibility-automation.js"() {
+    init_zod();
+    init_routine_suggestions();
+    SUFFIXES = ["ing", "ed", "es", "s"];
+    AUTOMATION_HINT_TIME_WORDS = [
+      "daily",
+      "nightly",
+      "hourly",
+      "weekly",
+      "biweekly",
+      "fortnightly",
+      "monthly",
+      "quarterly",
+      "yearly",
+      "annual",
+      "annually",
+      "weekday",
+      "weekdays",
+      ...ROUTINE_SUGGESTION_WEEKDAYS
+    ];
+    EVERY_UNITS = ["day", "morning", "evening", "night", "week", "weekday", "month", "quarter", "year", "hour", ...ROUTINE_SUGGESTION_WEEKDAYS];
+    AUTOMATION_HINT_PRODUCTION_WORDS = [
+      "report",
+      "review",
+      "audit",
+      "reconcile",
+      "reconciliation",
+      "digest",
+      "recap",
+      "roundup",
+      "newsletter",
+      "standup"
+    ];
+    AUTOMATION_HINT_ARRIVAL_WORDS = [
+      "when",
+      "new",
+      "incoming",
+      "inbound",
+      "reply",
+      "replies",
+      "request",
+      "ticket",
+      "alert",
+      "submitted",
+      "submission",
+      "signup",
+      "triage"
+    ];
+    AUTOMATION_HINT_WATCH_WORDS = [
+      "monitor",
+      "ensure",
+      "chase",
+      "waiting",
+      "waited",
+      "overdue",
+      "stale",
+      "followup"
+    ];
+    SEND_OBJECTS = ["update", "digest", "recap", "report", "newsletter", "summary", "roundup"];
+    stems = (words) => new Set(words.map(normalizeWord));
+    TIME_STEMS = stems(AUTOMATION_HINT_TIME_WORDS);
+    EVERY_UNIT_STEMS = stems(EVERY_UNITS);
+    PRODUCTION_STEMS = stems(AUTOMATION_HINT_PRODUCTION_WORDS);
+    ARRIVAL_STEMS = stems(AUTOMATION_HINT_ARRIVAL_WORDS);
+    WATCH_STEMS = stems(AUTOMATION_HINT_WATCH_WORDS);
+    SEND_OBJECT_STEMS = stems(SEND_OBJECTS);
+    SEND_STEM = normalizeWord("send");
+    DEFAULT_ROUTINE_CADENCE = { frequency: "weekly", dayOfWeek: "monday", dayOfMonth: null, time: "09:00" };
+    DEFAULT_TIME = DEFAULT_ROUTINE_CADENCE.time;
+    WEEKDAY_STEMS = new Map(ROUTINE_SUGGESTION_WEEKDAYS.map((day) => [normalizeWord(day), day]));
+    NO_PLACEHOLDERS2 = (value) => !value.includes("{{");
+    NO_PLACEHOLDERS_MESSAGE2 = "Write the text out in full; automations cannot use {{placeholders}}";
+    createRoutineFromTaskSchema = external_exports.object({
+      /** What repeats; becomes the routine title. */
+      title: external_exports.string().trim().min(1).max(200).refine(NO_PLACEHOLDERS2, "Write the title out in full; scheduled routines cannot use {{placeholders}}"),
+      cadence: routineSuggestionCadenceSchema,
+      assigneeAgentId: external_exports.string().uuid(),
+      /** The person's IANA time zone; defaults to their saved one, else UTC. */
+      timezone: external_exports.string().trim().min(1).max(100).optional()
+    }).strict();
+    automationProposalTriggerSchema = external_exports.discriminatedUnion("kind", [
+      external_exports.object({
+        kind: external_exports.literal("schedule"),
+        cadence: routineSuggestionCadenceSchema
+      }).strict(),
+      external_exports.object({
+        kind: external_exports.literal("webhook"),
+        /** In words: what should call it, and when ("Our support desk, each time a ticket is opened"). */
+        caller: external_exports.string().trim().min(1).max(500)
+      }).strict(),
+      external_exports.object({
+        kind: external_exports.literal("standing_check"),
+        /** What the agent looks for on each wake-up. */
+        lookFor: external_exports.string().trim().min(1).max(1e3),
+        /** What it does when it finds it. */
+        whenFound: external_exports.string().trim().min(1).max(1e3)
+      }).strict()
+    ]);
+    createAutomationProposalSchema = external_exports.object({
+      /** What will be done each time; becomes the routine title. */
+      title: external_exports.string().trim().min(1).max(200).refine(NO_PLACEHOLDERS2, NO_PLACEHOLDERS_MESSAGE2),
+      /** In full, what each time should do; becomes the routine's instructions. */
+      instructions: external_exports.string().trim().min(1).max(1e4).refine(NO_PLACEHOLDERS2, NO_PLACEHOLDERS_MESSAGE2),
+      trigger: automationProposalTriggerSchema,
+      /** One plain sentence to the person. */
+      message: external_exports.string().trim().min(1).max(500).optional().nullable()
+    }).strict();
+    acceptAutomationProposalSchema = external_exports.object({
+      /** The person's IANA time zone, for a schedule; defaults to their saved one, else UTC. */
+      timezone: external_exports.string().trim().min(1).max(100).optional()
+    }).strict();
+    declineAutomationProposalSchema = external_exports.object({}).strict();
+    startAutomationConversationSchema = external_exports.object({
+      agentId: external_exports.string().uuid().optional(),
+      /** The responsibility the person started from, for choosing the agent and the link back. */
+      responsibilityId: external_exports.string().uuid().optional()
+    }).strict();
+    PROPOSE_AUTOMATION_OUTCOMES = ["accepted", "declined", "replaced", "issue_closed", "withdrawn", "addressee_deleted"];
+    proposedCadencePayloadSchema = external_exports.object({
+      frequency: external_exports.enum(["daily", "weekdays", "weekly", "monthly"]),
+      dayOfWeek: external_exports.enum(ROUTINE_SUGGESTION_WEEKDAYS).nullable().optional(),
+      dayOfMonth: external_exports.number().int().nullable().optional(),
+      time: external_exports.string()
+    });
+    proposeAutomationPayloadSchema = external_exports.object({
+      version: external_exports.literal(1),
+      sourceIssueId: external_exports.string(),
+      sourceIdentifier: external_exports.string().nullable(),
+      sourceTitle: external_exports.string(),
+      title: external_exports.string(),
+      instructions: external_exports.string(),
+      message: external_exports.string().nullable(),
+      trigger: external_exports.discriminatedUnion("kind", [
+        external_exports.object({ kind: external_exports.literal("schedule"), cadence: proposedCadencePayloadSchema, cadenceLabel: external_exports.string(), cronExpression: external_exports.string() }),
+        external_exports.object({ kind: external_exports.literal("webhook"), caller: external_exports.string() }),
+        external_exports.object({ kind: external_exports.literal("standing_check"), lookFor: external_exports.string(), whenFound: external_exports.string() })
+      ]),
+      startLabel: external_exports.string(),
+      assigneeAgentId: external_exports.string(),
+      agentName: external_exports.string(),
+      projectId: external_exports.string().nullable(),
+      filedUnder: external_exports.array(external_exports.object({ id: external_exports.string(), title: external_exports.string() }))
+    });
+    proposeAutomationResultSchema = external_exports.object({
+      version: external_exports.literal(1),
+      outcome: external_exports.enum(PROPOSE_AUTOMATION_OUTCOMES),
+      reason: external_exports.string().nullable().optional(),
+      replacedByInteractionId: external_exports.string().nullable().optional(),
+      routineId: external_exports.string().nullable().optional(),
+      routineTitle: external_exports.string().nullable().optional(),
+      triggerId: external_exports.string().nullable().optional(),
+      cadenceLabel: external_exports.string().nullable().optional(),
+      timezone: external_exports.string().nullable().optional(),
+      webhookUrl: external_exports.string().nullable().optional(),
+      signingMode: external_exports.string().nullable().optional(),
+      responsibilityIds: external_exports.array(external_exports.string()).optional()
+    });
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/standing-checks.js
+var STANDING_CHECK_OUTCOMES, reportStandingCheckSchema;
+var init_standing_checks = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/standing-checks.js"() {
+    init_zod();
+    STANDING_CHECK_OUTCOMES = ["nothing_needed", "acted"];
+    reportStandingCheckSchema = external_exports.object({
+      outcome: external_exports.enum(STANDING_CHECK_OUTCOMES),
+      /** One plain sentence: what it found, and what it did. Required when it acted. */
+      note: external_exports.string().trim().min(1).max(1e3).optional().nullable(),
+      /** A task the agent created or updated because of what it found. */
+      issueId: external_exports.string().uuid().optional().nullable()
+    }).strict().superRefine((value, ctx) => {
+      if (value.outcome === "acted" && !value.note) {
+        ctx.addIssue({ code: "custom", path: ["note"], message: "Say in note what you found and what you did" });
+      }
+    });
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/responsibility-metrics.js
+function percentIssue(value) {
+  return value !== void 0 && value !== null && (value < 0 || value > 100);
+}
+function primaryDisplaysFor(kind) {
+  switch (kind) {
+    case "percentage":
+      return ["percent", "line", "bar", "number"];
+    case "yes_no":
+      return ["number"];
+    case "volume":
+    case "range":
+      return ["number", "line", "bar"];
+  }
+}
+var RESPONSIBILITY_METRIC_DISPLAYS, RESPONSIBILITY_METRIC_SET_LIMIT, RESPONSIBILITY_SUPPORTING_METRIC_LIMIT, RESPONSIBILITY_METRIC_STARTING_READINGS_LIMIT, metricValue, FUTURE_GRACE_MS, responsibilityMetricStartingReadingSchema, responsibilityMetricDefinitionSchema, responsibilityMetricDefinitionPayloadSchema, setResponsibilityMetricsSchema, recordResponsibilityMetricReadingSchema, setResponsibilityMetricDisplaySchema;
+var init_responsibility_metrics = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/responsibility-metrics.js"() {
+    init_zod();
+    init_constants();
+    RESPONSIBILITY_METRIC_DISPLAYS = ["number", "percent", "line", "bar"];
+    RESPONSIBILITY_METRIC_SET_LIMIT = 3;
+    RESPONSIBILITY_SUPPORTING_METRIC_LIMIT = RESPONSIBILITY_METRIC_SET_LIMIT - 1;
+    RESPONSIBILITY_METRIC_STARTING_READINGS_LIMIT = 12;
+    metricValue = external_exports.number().finite().min(-1e15).max(1e15);
+    FUTURE_GRACE_MS = 6e4;
+    responsibilityMetricStartingReadingSchema = external_exports.object({
+      value: metricValue,
+      /** ISO time the value was true. */
+      recordedAt: external_exports.string().datetime({ offset: true })
+    }).strict();
+    responsibilityMetricDefinitionSchema = external_exports.object({
+      title: external_exports.string().trim().min(1).max(120),
+      /** One line on how it is measured. */
+      description: external_exports.string().trim().min(1).max(300),
+      display: external_exports.enum(RESPONSIBILITY_METRIC_DISPLAYS),
+      unit: external_exports.string().trim().min(1).max(40).optional().nullable(),
+      target: metricValue.optional().nullable(),
+      direction: external_exports.enum(RESPONSIBILITY_METRIC_DIRECTIONS).optional().nullable(),
+      readings: external_exports.array(responsibilityMetricStartingReadingSchema).max(RESPONSIBILITY_METRIC_STARTING_READINGS_LIMIT).optional(),
+      /** How the starting readings were counted; required with readings in a proposal. */
+      readingsEvidence: external_exports.string().trim().min(1).max(500).optional().nullable()
+    }).strict().superRefine((value, ctx) => {
+      if (value.display === "percent") {
+        if (value.unit && value.unit !== "%")
+          ctx.addIssue({ code: "custom", path: ["unit"], message: "A percent metric's unit is always %" });
+        if (percentIssue(value.target))
+          ctx.addIssue({ code: "custom", path: ["target"], message: "A percent target is a share from 0 to 100" });
+        value.readings?.forEach((reading, index) => {
+          if (percentIssue(reading.value)) {
+            ctx.addIssue({ code: "custom", path: ["readings", index, "value"], message: "A percent reading is a share from 0 to 100" });
+          }
+        });
+      }
+      if ((value.direction ?? null) !== null && (value.target ?? null) === null) {
+        ctx.addIssue({ code: "custom", path: ["direction"], message: "A direction needs a target; leave both out when there is none" });
+      }
+      const limit = Date.now() + FUTURE_GRACE_MS;
+      value.readings?.forEach((reading, index) => {
+        if (new Date(reading.recordedAt).getTime() > limit) {
+          ctx.addIssue({ code: "custom", path: ["readings", index, "recordedAt"], message: "A reading cannot be in the future" });
+        }
+      });
+    });
+    responsibilityMetricDefinitionPayloadSchema = external_exports.object({
+      title: external_exports.string(),
+      description: external_exports.string(),
+      display: external_exports.enum(RESPONSIBILITY_METRIC_DISPLAYS),
+      unit: external_exports.string().nullable(),
+      target: external_exports.number().nullable(),
+      direction: external_exports.enum(RESPONSIBILITY_METRIC_DIRECTIONS).nullable(),
+      readings: external_exports.array(external_exports.object({ value: external_exports.number(), recordedAt: external_exports.string() })),
+      readingsEvidence: external_exports.string().nullable()
+    });
+    setResponsibilityMetricsSchema = external_exports.object({
+      primaryDisplay: external_exports.enum(RESPONSIBILITY_METRIC_DISPLAYS).optional().nullable(),
+      metrics: external_exports.array(responsibilityMetricDefinitionSchema).max(RESPONSIBILITY_SUPPORTING_METRIC_LIMIT)
+    }).strict();
+    recordResponsibilityMetricReadingSchema = external_exports.object({
+      /** A number; true or false for a yes-or-no primary. */
+      value: external_exports.union([metricValue, external_exports.boolean()]),
+      recordedAt: external_exports.string().datetime({ offset: true }).optional(),
+      readingId: external_exports.string().uuid().optional(),
+      note: external_exports.string().trim().min(1).max(500).optional().nullable()
+    }).strict();
+    setResponsibilityMetricDisplaySchema = external_exports.object({ display: external_exports.enum(RESPONSIBILITY_METRIC_DISPLAYS) }).strict();
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/responsibility-bars.js
+function present(value) {
+  return value !== void 0 && value !== null;
+}
+function responsibilityReadingIssue(kind, value) {
+  if (value === void 0 || value === null)
+    return null;
+  if (kind === "yes_no") {
+    if (typeof value === "boolean" || value === 0 || value === 1)
+      return null;
+    return "A yes-or-no reading is true or false (or 1 or 0)";
+  }
+  if (typeof value === "boolean")
+    return "metricCurrent is true or false only for a yes-or-no bar; send the reading as a number";
+  if (kind === "percentage" && (value < 0 || value > 100))
+    return "A percentage reading is a share from 0 to 100";
+  return null;
+}
+function responsibilityBarIssues(input2, options) {
+  const kind = input2.metricKind;
+  const template = RESPONSIBILITY_BAR_TEMPLATES[kind];
+  const issues = [];
+  for (const field6 of RESPONSIBILITY_BAR_FIELDS) {
+    const value = input2[field6];
+    if (!present(value)) {
+      if (options.complete && template.required.includes(field6)) {
+        issues.push({ field: field6, message: `A ${template.label.toLowerCase()} bar needs ${FIELD_WORDS[field6]} (${field6})` });
+      }
+      continue;
+    }
+    if (field6 === "metricUnit" && kind === "percentage") {
+      if (String(value).trim() !== "%")
+        issues.push({ field: field6, message: "A percentage bar's unit is always %" });
+      continue;
+    }
+    if (!template.fields.includes(field6)) {
+      issues.push({ field: field6, message: UNUSED_FIELD_MESSAGE[kind] });
+      continue;
+    }
+    if (field6 === "metricUnit" && kind === "volume" && String(value).trim() === "%") {
+      issues.push({ field: field6, message: "A share belongs in the percentage template; a volume's unit cannot be %" });
+    }
+  }
+  if (kind === "percentage" && present(input2.metricTarget) && (input2.metricTarget < 0 || input2.metricTarget > 100)) {
+    issues.push({ field: "metricTarget", message: "A percentage target is a share from 0 to 100" });
+  }
+  if (kind === "range" && present(input2.metricLow) && present(input2.metricHigh) && !(input2.metricHigh > input2.metricLow)) {
+    issues.push({ field: "metricHigh", message: "A range's high bound (metricHigh) must be above its low bound (metricLow)" });
+  }
+  const reading = responsibilityReadingIssue(kind, input2.metricCurrent);
+  if (reading)
+    issues.push({ field: "metricCurrent", message: reading });
+  return issues;
+}
+var RESPONSIBILITY_METRIC_KINDS, RESPONSIBILITY_BAR_FIELDS, RESPONSIBILITY_BAR_TEMPLATES, numberFormat, responsibilityMetricValueSchema, responsibilityMetricReadingSchema, responsibilityMetricUnitSchema, responsibilityMetricNameSchema, FIELD_WORDS, UNUSED_FIELD_MESSAGE, PROPOSE_RESPONSIBILITY_BAR_OUTCOMES, proposalStandard, createResponsibilityBarProposalSchema, acceptResponsibilityBarProposalSchema, declineResponsibilityBarProposalSchema, startResponsibilityBarConversationSchema, proposeResponsibilityBarPayloadSchema, proposeResponsibilityBarResultSchema;
+var init_responsibility_bars = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/responsibility-bars.js"() {
+    init_zod();
+    init_constants();
+    init_responsibility_metrics();
+    RESPONSIBILITY_METRIC_KINDS = ["volume", "percentage", "yes_no", "range"];
+    RESPONSIBILITY_BAR_FIELDS = ["metricUnit", "metricDirection", "metricTarget", "metricLow", "metricHigh"];
+    RESPONSIBILITY_BAR_TEMPLATES = {
+      volume: {
+        kind: "volume",
+        label: "Volume",
+        summary: "A count or amount that should be at least, or at most, a target.",
+        whenItFits: "Something you count or add up: replies owed, deals in the pipeline, days to close, open bugs, revenue. at_least when more is better, at_most when it should stay down.",
+        fields: ["metricUnit", "metricDirection", "metricTarget"],
+        required: ["metricTarget"],
+        readingHelp: "the current count or amount, as a number",
+        example: {
+          standard: "No escalated ticket waits a full day for a first reply.",
+          metricName: "Escalated tickets waiting over a day",
+          metricDirection: "at_most",
+          metricTarget: 0
+        }
+      },
+      percentage: {
+        kind: "percentage",
+        label: "Percentage",
+        summary: "A share from 0 to 100 that should be at least, or at most, a target.",
+        whenItFits: "A share of a whole: the part of investors contacted this fortnight, invoices paid on time, churned customers. The unit is always %.",
+        fields: ["metricDirection", "metricTarget"],
+        required: ["metricTarget"],
+        readingHelp: "the current share as a number from 0 to 100",
+        example: {
+          standard: "Every prospective LP hears from us at least every two weeks.",
+          metricName: "Prospective LPs contacted in the last 14 days",
+          metricDirection: "at_least",
+          metricTarget: 90
+        }
+      },
+      yes_no: {
+        kind: "yes_no",
+        label: "Yes or no",
+        summary: "A state that is either true or not. Yes is on track; no is behind.",
+        whenItFits: "A commitment that is simply kept or not, with nothing to count: the board pack went out a week before the meeting, payroll was approved by the 25th. The metric name is the statement that should be true.",
+        fields: [],
+        required: [],
+        readingHelp: "true when the statement holds today, false when it does not",
+        example: {
+          standard: "Directors get the board pack a full week before every meeting.",
+          metricName: "Board pack sent a week before the next meeting"
+        }
+      },
+      range: {
+        kind: "range",
+        label: "Range",
+        summary: "A value that should stay between a low and a high bound.",
+        whenItFits: "A level that is wrong when too low and wrong when too high: runway in months, inventory on hand, team utilisation, cash in the operating account.",
+        fields: ["metricUnit", "metricLow", "metricHigh"],
+        required: ["metricLow", "metricHigh"],
+        readingHelp: "the current value, as a number",
+        example: {
+          standard: "We always have between 12 and 24 months of runway.",
+          metricName: "Runway",
+          metricUnit: "months",
+          metricLow: 12,
+          metricHigh: 24
+        }
+      }
+    };
+    numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    responsibilityMetricValueSchema = external_exports.number().finite().min(-1e15).max(1e15);
+    responsibilityMetricReadingSchema = external_exports.union([responsibilityMetricValueSchema, external_exports.boolean()]);
+    responsibilityMetricUnitSchema = external_exports.string().trim().min(1).max(40);
+    responsibilityMetricNameSchema = external_exports.string().trim().min(1).max(200);
+    FIELD_WORDS = {
+      metricUnit: "a unit",
+      metricDirection: "a direction",
+      metricTarget: "a target",
+      metricLow: "a low bound",
+      metricHigh: "a high bound"
+    };
+    UNUSED_FIELD_MESSAGE = {
+      volume: "A volume bar has a target and a direction, not a range; use the range template for low and high bounds",
+      percentage: "A percentage bar has a target and a direction, not a range or another unit (its unit is always %)",
+      yes_no: "A yes-or-no bar has no unit, direction, target or range: yes is on track and no is behind",
+      range: "A range bar has a low and a high bound instead of a target and a direction"
+    };
+    PROPOSE_RESPONSIBILITY_BAR_OUTCOMES = [
+      "accepted",
+      "declined",
+      "replaced",
+      "issue_closed",
+      "withdrawn",
+      "addressee_deleted"
+    ];
+    proposalStandard = external_exports.string().trim().min(1).max(1e3);
+    createResponsibilityBarProposalSchema = external_exports.object({
+      /** The bar, as a sentence. */
+      standard: proposalStandard,
+      metricKind: external_exports.enum(RESPONSIBILITY_METRIC_KINDS),
+      /** What is measured; for yes_no, the statement that should be true. */
+      metricName: responsibilityMetricNameSchema,
+      metricUnit: responsibilityMetricUnitSchema.optional().nullable(),
+      metricDirection: external_exports.enum(RESPONSIBILITY_METRIC_DIRECTIONS).optional().nullable(),
+      metricTarget: responsibilityMetricValueSchema.optional().nullable(),
+      metricLow: responsibilityMetricValueSchema.optional().nullable(),
+      metricHigh: responsibilityMetricValueSchema.optional().nullable(),
+      /** Only a reading counted from real evidence; true/false for yes_no. */
+      metricCurrent: responsibilityMetricReadingSchema.optional().nullable(),
+      /** Required with metricCurrent: how the reading was counted. */
+      currentEvidence: external_exports.string().trim().min(1).max(1e3).optional().nullable(),
+      message: external_exports.string().trim().min(1).max(500).optional().nullable(),
+      /** How the primary metric (the bar's own) is drawn; leave it out for the default. */
+      primaryDisplay: external_exports.enum(RESPONSIBILITY_METRIC_DISPLAYS).optional().nullable(),
+      /**
+       * Up to two supporting metrics. Sending them (even an empty list) replaces
+       * the responsibility's supporting metrics when the person accepts; leave
+       * them out to keep the ones it has.
+       */
+      metrics: external_exports.array(responsibilityMetricDefinitionSchema).max(RESPONSIBILITY_SUPPORTING_METRIC_LIMIT).optional()
+    }).strict().superRefine((value, ctx) => {
+      for (const issue2 of responsibilityBarIssues(value, { complete: true })) {
+        ctx.addIssue({ code: "custom", path: [issue2.field], message: issue2.message });
+      }
+      if (present(value.metricCurrent) && !value.currentEvidence) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["currentEvidence"],
+          message: "Say how you got the reading in currentEvidence, or leave metricCurrent out"
+        });
+      }
+      if (present(value.primaryDisplay) && !primaryDisplaysFor(value.metricKind).includes(value.primaryDisplay)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["primaryDisplay"],
+          message: `A ${RESPONSIBILITY_BAR_TEMPLATES[value.metricKind].label.toLowerCase()} bar's metric can be drawn as ${primaryDisplaysFor(value.metricKind).join(", ")}`
+        });
+      }
+      const titles = /* @__PURE__ */ new Set([value.metricName.trim().toLowerCase()]);
+      value.metrics?.forEach((metric, index) => {
+        if ((metric.readings?.length ?? 0) > 0 && !metric.readingsEvidence) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["metrics", index, "readingsEvidence"],
+            message: "Say how you got the starting readings in readingsEvidence, or leave readings out"
+          });
+        }
+        const title = metric.title.trim().toLowerCase();
+        if (titles.has(title)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["metrics", index, "title"],
+            message: "Each metric measures something different: this title repeats the bar's metric or another supporting metric"
+          });
+        }
+        titles.add(title);
+      });
+    });
+    acceptResponsibilityBarProposalSchema = external_exports.object({
+      keepMetrics: external_exports.array(external_exports.number().int().min(0).max(RESPONSIBILITY_SUPPORTING_METRIC_LIMIT - 1)).max(RESPONSIBILITY_SUPPORTING_METRIC_LIMIT).refine((indexes) => new Set(indexes).size === indexes.length, "Each kept metric is listed once").optional()
+    }).strict();
+    declineResponsibilityBarProposalSchema = external_exports.object({}).strict();
+    startResponsibilityBarConversationSchema = external_exports.object({ agentId: external_exports.string().uuid().optional() }).strict();
+    proposeResponsibilityBarPayloadSchema = external_exports.object({
+      version: external_exports.literal(1),
+      responsibilityId: external_exports.string(),
+      responsibilityTitle: external_exports.string(),
+      bar: external_exports.object({
+        standard: external_exports.string(),
+        metricKind: external_exports.enum(RESPONSIBILITY_METRIC_KINDS),
+        metricName: external_exports.string(),
+        metricUnit: external_exports.string().nullable(),
+        metricDirection: external_exports.enum(RESPONSIBILITY_METRIC_DIRECTIONS).nullable(),
+        metricTarget: external_exports.number().nullable(),
+        metricLow: external_exports.number().nullable(),
+        metricHigh: external_exports.number().nullable()
+      }),
+      metricCurrent: external_exports.number().nullable(),
+      currentEvidence: external_exports.string().nullable(),
+      message: external_exports.string().nullable(),
+      templateLabel: external_exports.string(),
+      targetLabel: external_exports.string(),
+      readingLabel: external_exports.string().nullable(),
+      statusRule: external_exports.string(),
+      preview: external_exports.object({
+        health: external_exports.enum(RESPONSIBILITY_HEALTH),
+        statusSentence: external_exports.string()
+      }).nullable(),
+      primaryDisplay: external_exports.enum(RESPONSIBILITY_METRIC_DISPLAYS).nullable().optional(),
+      metrics: external_exports.array(responsibilityMetricDefinitionPayloadSchema).nullable().optional()
+    });
+    proposeResponsibilityBarResultSchema = external_exports.object({
+      version: external_exports.literal(1),
+      outcome: external_exports.enum(PROPOSE_RESPONSIBILITY_BAR_OUTCOMES),
+      reason: external_exports.string().nullable().optional(),
+      replacedByInteractionId: external_exports.string().nullable().optional(),
+      responsibilityId: external_exports.string().nullable().optional(),
+      droppedMetrics: external_exports.array(external_exports.string()).nullable().optional()
+    });
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/responsibility-dashboard.js
+function responsibilityDashboardChangeSetIssues(changes) {
+  const issues = [];
+  const refs = /* @__PURE__ */ new Map();
+  const newNames = /* @__PURE__ */ new Set();
+  const touched = /* @__PURE__ */ new Map();
+  const areaOps = /* @__PURE__ */ new Map();
+  const areaChanges = /* @__PURE__ */ new Map();
+  const note = (map2, key, op) => {
+    const set2 = map2.get(key) ?? /* @__PURE__ */ new Set();
+    set2.add(op);
+    map2.set(key, set2);
+    return set2;
+  };
+  changes.forEach((change, index) => {
+    if (change.op === "add_area") {
+      if (refs.has(change.ref))
+        issues.push({ index, message: `Two new areas use the ref "${change.ref}"; give each its own` });
+      refs.set(change.ref, index);
+      const key = change.name.trim().toLowerCase();
+      if (newNames.has(key))
+        issues.push({ index, message: `"${change.name}" is added twice` });
+      newNames.add(key);
+      return;
+    }
+    if (change.op === "add_responsibility" || change.op === "move_responsibility") {
+      const both = change.areaId !== void 0 && change.areaRef !== void 0;
+      const neither = change.areaId === void 0 && change.areaRef === void 0;
+      if (both || neither)
+        issues.push({ index, message: "Name the area with exactly one of areaId (an existing area) or areaRef (a new one added earlier in this list)" });
+      if (change.areaRef !== void 0 && !refs.has(change.areaRef)) {
+        issues.push({ index, message: `No add_area earlier in this list has the ref "${change.areaRef}"` });
+      }
+      if (change.areaId)
+        note(areaOps, change.areaId, change.op);
+    }
+    if (change.op === "rename_area" || change.op === "remove_area") {
+      const seen = areaChanges.get(change.areaId) ?? [];
+      if (seen.includes(change.op)) {
+        issues.push({ index, message: change.op === "rename_area" ? "This area is renamed twice" : "This area is removed twice" });
+      }
+      if (seen.includes(change.op === "rename_area" ? "remove_area" : "rename_area")) {
+        issues.push({ index, message: "An area cannot be renamed and removed in the same proposal" });
+      }
+      seen.push(change.op);
+      areaChanges.set(change.areaId, seen);
+      note(areaOps, change.areaId, change.op);
+    }
+    if ("responsibilityId" in change) {
+      const ops = touched.get(change.responsibilityId) ?? /* @__PURE__ */ new Set();
+      if (ops.has(change.op))
+        issues.push({ index, message: "This responsibility already has that change in this proposal" });
+      if (change.op === "remove_responsibility" ? ops.size > 0 : ops.has("remove_responsibility")) {
+        issues.push({ index, message: "A responsibility that is removed cannot also be reworded or moved" });
+      }
+      ops.add(change.op);
+      touched.set(change.responsibilityId, ops);
+    }
+  });
+  for (const [areaId, ops] of areaOps) {
+    if (!ops.has("remove_area"))
+      continue;
+    if (ops.has("add_responsibility") || ops.has("move_responsibility")) {
+      const index = changes.findIndex((change) => change.op === "remove_area" && change.areaId === areaId);
+      issues.push({ index, message: "An area that is removed cannot also receive a responsibility" });
+    }
+  }
+  return issues;
+}
+var RESPONSIBILITY_DASHBOARD_MODES, RESPONSIBILITY_DASHBOARD_CHANGE_LIMIT, RESPONSIBILITY_DASHBOARD_SENTENCE_MAX, RESPONSIBILITY_DASHBOARD_CHANGE_OPS, areaName, sentence, optionalReason, requiredReason, areaRef, id, addArea, renameArea, removeArea, addResponsibility, rewordResponsibility, moveResponsibility, removeResponsibility, responsibilityDashboardChangeInputSchema, createDashboardChangeSetSchema, acceptDashboardChangeSetSchema, declineDashboardChangeSetSchema, startDashboardConversationSchema, restoreDashboardVersionSchema, responsibilityDashboardQuerySchema, PROPOSE_DASHBOARD_CHANGES_OUTCOMES, changePayloadSchema, proposeDashboardChangesPayloadSchema, proposeDashboardChangesResultSchema, responsibilityDashboardSnapshotSchema;
+var init_responsibility_dashboard = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/responsibility-dashboard.js"() {
+    init_zod();
+    RESPONSIBILITY_DASHBOARD_MODES = ["create", "edit"];
+    RESPONSIBILITY_DASHBOARD_CHANGE_LIMIT = 60;
+    RESPONSIBILITY_DASHBOARD_SENTENCE_MAX = 200;
+    RESPONSIBILITY_DASHBOARD_CHANGE_OPS = [
+      "add_area",
+      "rename_area",
+      "remove_area",
+      "add_responsibility",
+      "reword_responsibility",
+      "move_responsibility",
+      "remove_responsibility"
+    ];
+    areaName = external_exports.string().trim().min(1).max(200);
+    sentence = external_exports.string().trim().min(1).max(RESPONSIBILITY_DASHBOARD_SENTENCE_MAX);
+    optionalReason = external_exports.string().trim().min(1).max(300).optional().nullable();
+    requiredReason = external_exports.string().trim().min(1, "Say why in one line (reason)").max(300);
+    areaRef = external_exports.string().trim().min(1).max(40);
+    id = external_exports.string().uuid();
+    addArea = external_exports.object({ op: external_exports.literal("add_area"), ref: areaRef, name: areaName, reason: optionalReason }).strict();
+    renameArea = external_exports.object({ op: external_exports.literal("rename_area"), areaId: id, name: areaName, reason: optionalReason }).strict();
+    removeArea = external_exports.object({ op: external_exports.literal("remove_area"), areaId: id, reason: requiredReason }).strict();
+    addResponsibility = external_exports.object({
+      op: external_exports.literal("add_responsibility"),
+      /** An existing area, or `areaRef` of an `add_area` earlier in the list. Exactly one. */
+      areaId: id.optional(),
+      areaRef: areaRef.optional(),
+      sentence,
+      reason: optionalReason
+    }).strict();
+    rewordResponsibility = external_exports.object({
+      op: external_exports.literal("reword_responsibility"),
+      responsibilityId: id,
+      sentence,
+      reason: optionalReason
+    }).strict();
+    moveResponsibility = external_exports.object({
+      op: external_exports.literal("move_responsibility"),
+      responsibilityId: id,
+      areaId: id.optional(),
+      areaRef: areaRef.optional(),
+      reason: optionalReason
+    }).strict();
+    removeResponsibility = external_exports.object({
+      op: external_exports.literal("remove_responsibility"),
+      responsibilityId: id,
+      reason: requiredReason
+    }).strict();
+    responsibilityDashboardChangeInputSchema = external_exports.discriminatedUnion("op", [
+      addArea,
+      renameArea,
+      removeArea,
+      addResponsibility,
+      rewordResponsibility,
+      moveResponsibility,
+      removeResponsibility
+    ]);
+    createDashboardChangeSetSchema = external_exports.object({
+      /** One plain sentence to the person. */
+      message: external_exports.string().trim().min(1).max(500).optional().nullable(),
+      changes: external_exports.array(responsibilityDashboardChangeInputSchema).min(1).max(RESPONSIBILITY_DASHBOARD_CHANGE_LIMIT)
+    }).strict().superRefine((value, ctx) => {
+      for (const issue2 of responsibilityDashboardChangeSetIssues(value.changes)) {
+        ctx.addIssue({ code: "custom", path: ["changes", issue2.index], message: issue2.message });
+      }
+    });
+    acceptDashboardChangeSetSchema = external_exports.object({
+      keep: external_exports.array(external_exports.number().int().min(0).max(RESPONSIBILITY_DASHBOARD_CHANGE_LIMIT - 1)).min(1, "Keep at least one change, or say the proposal is not right").max(RESPONSIBILITY_DASHBOARD_CHANGE_LIMIT).refine((indexes) => new Set(indexes).size === indexes.length, "Each kept change is listed once").optional()
+    }).strict();
+    declineDashboardChangeSetSchema = external_exports.object({}).strict();
+    startDashboardConversationSchema = external_exports.object({
+      mode: external_exports.enum(RESPONSIBILITY_DASHBOARD_MODES),
+      ownerUserId: external_exports.string().trim().min(1).optional(),
+      agentId: external_exports.string().uuid().optional()
+    }).strict();
+    restoreDashboardVersionSchema = external_exports.object({}).strict();
+    responsibilityDashboardQuerySchema = external_exports.object({
+      /** Board: defaults to the acting user. Agent: required. */
+      ownerUserId: external_exports.string().trim().min(1).optional()
+    });
+    PROPOSE_DASHBOARD_CHANGES_OUTCOMES = [
+      "accepted",
+      "declined",
+      "replaced",
+      "issue_closed",
+      "withdrawn",
+      "addressee_deleted"
+    ];
+    changePayloadSchema = external_exports.object({
+      index: external_exports.number().int().min(0),
+      op: external_exports.enum(RESPONSIBILITY_DASHBOARD_CHANGE_OPS),
+      reason: external_exports.string().nullable(),
+      dependsOn: external_exports.array(external_exports.number().int().min(0)),
+      groupAreaId: external_exports.string().nullable(),
+      groupRef: external_exports.string().nullable(),
+      groupName: external_exports.string(),
+      name: external_exports.string().nullable(),
+      fromName: external_exports.string().nullable(),
+      responsibilityId: external_exports.string().nullable(),
+      sentence: external_exports.string().nullable(),
+      fromSentence: external_exports.string().nullable(),
+      fromAreaId: external_exports.string().nullable(),
+      fromAreaName: external_exports.string().nullable(),
+      lettingGo: external_exports.array(external_exports.object({ id: external_exports.string(), sentence: external_exports.string() })),
+      sharedWith: external_exports.number().int().min(0)
+    });
+    proposeDashboardChangesPayloadSchema = external_exports.object({
+      version: external_exports.literal(1),
+      ownerUserId: external_exports.string(),
+      mode: external_exports.enum(RESPONSIBILITY_DASHBOARD_MODES),
+      message: external_exports.string().nullable(),
+      changes: external_exports.array(changePayloadSchema).min(1)
+    });
+    proposeDashboardChangesResultSchema = external_exports.object({
+      version: external_exports.literal(1),
+      outcome: external_exports.enum(PROPOSE_DASHBOARD_CHANGES_OUTCOMES),
+      reason: external_exports.string().nullable().optional(),
+      replacedByInteractionId: external_exports.string().nullable().optional(),
+      dropped: external_exports.array(external_exports.number().int()).nullable().optional(),
+      versionId: external_exports.string().nullable().optional(),
+      previousVersionId: external_exports.string().nullable().optional(),
+      summary: external_exports.string().nullable().optional()
+    });
+    responsibilityDashboardSnapshotSchema = external_exports.object({
+      version: external_exports.literal(1),
+      areas: external_exports.array(external_exports.object({
+        id: external_exports.string(),
+        title: external_exports.string(),
+        status: external_exports.string(),
+        sortOrder: external_exports.number(),
+        description: external_exports.string().nullable().optional()
+      })),
+      responsibilities: external_exports.array(external_exports.object({
+        id: external_exports.string(),
+        title: external_exports.string(),
+        standard: external_exports.string().nullable(),
+        areaId: external_exports.string().nullable(),
+        status: external_exports.string(),
+        sortOrder: external_exports.number(),
+        links: external_exports.object({
+          projectIds: external_exports.array(external_exports.string()),
+          issueIds: external_exports.array(external_exports.string()),
+          routineIds: external_exports.array(external_exports.string()),
+          skillIds: external_exports.array(external_exports.string()).optional()
+        }).optional(),
+        description: external_exports.string().nullable().optional(),
+        runByAgentId: external_exports.string().nullable().optional(),
+        evidence: external_exports.string().nullable().optional(),
+        healthOverride: external_exports.string().nullable().optional(),
+        healthNote: external_exports.string().nullable().optional()
+      })),
+      createdAreaIds: external_exports.array(external_exports.string()).default([])
+    });
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/responsibility-runs.js
+var init_responsibility_runs = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/responsibility-runs.js"() {
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/responsibility-status-reports.js
+function statusWordsOnly(text2) {
+  const plain = text2.toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+  return ["behind", "at risk", "on track", "unknown", "cant tell yet", "ok", "fine", "good", "bad"].includes(plain);
+}
+var RESPONSIBILITY_STATUS_REPORT_STATUSES, RESPONSIBILITY_STATUS_REPORT_MESSAGE_MAX, RESPONSIBILITY_STATUS_REPORT_DETAIL_MAX, MARKUP, writeResponsibilityStatusReportSchema, requestResponsibilityStatusUpdateSchema;
+var init_responsibility_status_reports = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/responsibility-status-reports.js"() {
+    init_zod();
+    RESPONSIBILITY_STATUS_REPORT_STATUSES = ["behind", "at_risk", "on_track", "unknown"];
+    RESPONSIBILITY_STATUS_REPORT_MESSAGE_MAX = 200;
+    RESPONSIBILITY_STATUS_REPORT_DETAIL_MAX = 800;
+    MARKUP = /(^#{1,6}\s)|(\*\*)|(\[[^\]]*\]\([^)]*\))|(`)/;
+    writeResponsibilityStatusReportSchema = external_exports.object({
+      status: external_exports.enum(RESPONSIBILITY_STATUS_REPORT_STATUSES),
+      /** One plain line saying why: "Drifted from 2.1 s to 2.4 s as the catalogue grew." */
+      message: external_exports.string().trim().min(3).max(RESPONSIBILITY_STATUS_REPORT_MESSAGE_MAX),
+      /** Optional: a couple more sentences of detail. */
+      detail: external_exports.string().trim().min(1).max(RESPONSIBILITY_STATUS_REPORT_DETAIL_MAX).optional().nullable()
+    }).strict().superRefine((value, ctx) => {
+      if (/[\r\n]/.test(value.message)) {
+        ctx.addIssue({ code: "custom", path: ["message"], message: "Keep the message to one line; put anything more in detail" });
+      }
+      if (MARKUP.test(value.message)) {
+        ctx.addIssue({ code: "custom", path: ["message"], message: "Write the message as plain words, without markdown" });
+      }
+      if (statusWordsOnly(value.message)) {
+        ctx.addIssue({ code: "custom", path: ["message"], message: "Say why, not only the status: what moved, and what it depends on" });
+      }
+      if (value.detail && value.detail.split(/\r?\n/).filter((line) => line.trim()).length > 4) {
+        ctx.addIssue({ code: "custom", path: ["detail"], message: "Keep the detail to a few sentences" });
+      }
+    });
+    requestResponsibilityStatusUpdateSchema = external_exports.object({}).strict();
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/adapter-type.js
 var agentAdapterTypeSchema, optionalAgentAdapterTypeSchema;
 var init_adapter_type = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/adapter-type.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/adapter-type.js"() {
     init_zod();
     init_constants();
     agentAdapterTypeSchema = external_exports.string().trim().min(1).default("process").describe(`Known built-in adapters: ${AGENT_ADAPTER_TYPES.join(", ")}. External adapters may register additional non-empty string types at runtime.`);
@@ -23342,14 +24034,10333 @@ var init_adapter_type = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/app-definitions/agentmail.json
+var agentmail_default;
+var init_agentmail = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/agentmail.json"() {
+    agentmail_default = {
+      schemaVersion: 1,
+      slug: "agentmail",
+      name: "AgentMail",
+      description: "Give agents email inboxes and handle each conversation as a task.",
+      categories: [
+        "communication"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/agentmail.svg"
+      },
+      urlPatterns: [
+        "https://console.agentmail.to/*"
+      ],
+      methods: [
+        {
+          key: "email-agent",
+          label: "Email with an agent",
+          purpose: "channel",
+          provider: "agentmail",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Assign an inbox to an agent and manage email conversations in tasks.",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "AgentMail API key",
+              type: "password",
+              placeholder: "am_\u2026",
+              required: true,
+              secret: true
+            }
+          ],
+          guidanceMd: "Connect an AgentMail API key, then create or select an inbox for your agent. WebSocket receiving works without a public URL.",
+          consoleLinks: {
+            keys: "https://console.agentmail.to/dashboard/api-keys",
+            docs: "https://docs.agentmail.to/inboxes"
+          },
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "inbox"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/zapier.json
+var zapier_default;
+var init_zapier = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/zapier.json"() {
+    zapier_default = {
+      schemaVersion: 1,
+      slug: "zapier",
+      name: "Zapier",
+      description: "Reach thousands of apps through your Zapier account.",
+      categories: [
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/zapier.svg"
+      },
+      urlPatterns: [
+        "https://mcp.zapier.com/*"
+      ],
+      methods: [
+        {
+          key: "generated-url",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use the complete provider-generated MCP URL from Zapier.",
+          defaults: {},
+          guidanceMd: "Create a Zapier MCP server, then paste the complete generated connection URL. The token remains embedded in that URL.",
+          riskTier: "S3",
+          label: "Paste generated MCP URL"
+        }
+      ],
+      docsUrl: "https://docs.zapier.com/mcp/quickstart"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/arcade.json
+var arcade_default;
+var init_arcade = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/arcade.json"() {
+    arcade_default = {
+      schemaVersion: 1,
+      slug: "arcade",
+      name: "Arcade",
+      description: "Use the tools exposed by your Arcade MCP connection.",
+      categories: [
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/arcade.png"
+      },
+      urlPatterns: [
+        "https://api.arcade.dev/*"
+      ],
+      methods: [
+        {
+          key: "mcp",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "dcr",
+            "customer"
+          ],
+          whenToUse: "Use the provider-hosted connection for the quickest setup.",
+          defaults: {},
+          guidanceMd: "Paste your Arcade MCP URL. Sign in if required, or add a token or headers under Advanced authentication.",
+          riskTier: "S3",
+          label: "Connect MCP server",
+          consoleLinks: {
+            docs: "https://docs.arcade.dev/en/operate/governance/mcp-gateways"
+          }
+        }
+      ],
+      docsUrl: "https://docs.arcade.dev/en/operate/governance/mcp-gateways"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/executor.json
+var executor_default;
+var init_executor = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/executor.json"() {
+    executor_default = {
+      schemaVersion: 1,
+      slug: "executor",
+      name: "Executor",
+      description: "Use the tools exposed by your Executor MCP connection.",
+      categories: [
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/executor.png"
+      },
+      urlPatterns: [
+        "https://executor.sh/*"
+      ],
+      methods: [
+        {
+          key: "mcp",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "dcr",
+            "customer"
+          ],
+          whenToUse: "Use the provider-hosted connection for the quickest setup.",
+          defaults: {},
+          guidanceMd: "Paste your Executor MCP URL. Sign in if required, or add a token or headers under Advanced authentication.",
+          riskTier: "S3",
+          label: "Connect MCP server",
+          consoleLinks: {
+            docs: "https://executor.sh/docs/mcp-proxy"
+          }
+        }
+      ],
+      docsUrl: "https://executor.sh/docs/mcp-proxy"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/railway.json
+var railway_default;
+var init_railway = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/railway.json"() {
+    railway_default = {
+      schemaVersion: 1,
+      slug: "railway",
+      name: "Railway",
+      description: "Inspect services and logs, deploy applications, and run commands in your Railway containers.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/railway.svg",
+        darkLogoUrl: "/brands/apps/railway-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.railway.com/"
+      ],
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr",
+            "customer"
+          ],
+          whenToUse: "Authorize your Railway account in the browser.",
+          defaults: {
+            serverUrl: "https://mcp.railway.com",
+            scopesHint: [
+              "openid",
+              "offline_access",
+              "workspace:member"
+            ],
+            oauthAuthorizationParams: {
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Sign in to Railway and select the workspaces your agents may use. Paperclip adds direct service, deployment, and bounded log tools when Railway accepts the connection for API access. Container commands require the separate SSH setup on the connection. Project tokens are not supported by Railway's hosted connection.",
+          riskTier: "S4",
+          label: "Connect Railway",
+          consoleLinks: {
+            docs: "https://docs.railway.com/ai/mcp-server",
+            register: "https://docs.railway.com/integrations/oauth/creating-an-app",
+            settings: "https://railway.com/account"
+          },
+          warnings: [
+            "Railway enforces the workspaces selected at consent. Selected actions start Allowed; choose Ask first for operations you want to approve.",
+            "Logs and container commands can expose application data and secrets. Grant access only to agents trusted with the selected services.",
+            "The general Railway agent and committing staged changes are unavailable because their internal changes cannot be individually reviewed in Paperclip.",
+            "Live Railway qualification is pending. If Railway rejects API access, reconnect with the required permissions; Paperclip never falls back to another credential."
+          ],
+          requiredResourceFilters: [
+            "workspace",
+            "project",
+            "environment",
+            "service"
+          ]
+        }
+      ],
+      redirectConstraints: "https-or-loopback-http"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/github.json
+var github_default;
+var init_github = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/github.json"() {
+    github_default = {
+      schemaVersion: 1,
+      slug: "github",
+      name: "GitHub",
+      description: "Give agents access to GitHub repositories, issues, and pull requests.",
+      categories: [
+        "developer"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/github.svg",
+        darkLogoUrl: "/brands/apps/github-dark.svg"
+      },
+      urlPatterns: [
+        "https://api.githubcopilot.com/mcp/*",
+        "https://github.com/*"
+      ],
+      methods: [
+        {
+          key: "managed",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Connect your GitHub account for durable MCP, shell Git, gh, and repository access.",
+          defaults: {
+            serverUrl: "https://api.githubcopilot.com/mcp/"
+          },
+          guidanceMd: "Paperclip connects through the Paperclip for GitHub app. Sign in to GitHub, then install the app on the account or organization that owns your repositories and choose which repositories agents can use. An organization owner may need to approve the install. You can change repository access later in GitHub's installation settings.",
+          riskTier: "S3",
+          label: "Connect GitHub",
+          purpose: "tool",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "github.code",
+          grantKinds: [
+            "user",
+            "agent"
+          ],
+          warnings: [
+            "Shell Git and gh receive this identity for the run and are not constrained by per-tool Ask-first controls."
+          ],
+          requiredResourceFilters: [
+            "organization",
+            "repository"
+          ]
+        },
+        {
+          key: "mcp-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use the provider-hosted connection for the quickest setup.",
+          defaults: {
+            serverUrl: "https://api.githubcopilot.com/mcp/"
+          },
+          guidanceMd: "Create a fine-grained token limited to the repositories agents should use.",
+          riskTier: "S3",
+          label: "Personal access token (advanced)",
+          purpose: "tool",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "GitHub token",
+              type: "password",
+              required: true,
+              placeholder: "github_pat_...",
+              secret: true,
+              helperMd: "Repository contents, issues, pull requests and other granted toolsets; selected repos and installation/PAT permissions apply. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          requiredResourceFilters: [
+            "organization",
+            "repository"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/github-code-review-bot.json
+var github_code_review_bot_default;
+var init_github_code_review_bot = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/github-code-review-bot.json"() {
+    github_code_review_bot_default = {
+      schemaVersion: 1,
+      slug: "github-code-review-bot",
+      name: "GitHub Code Review Bot",
+      description: "Have an agent review pull requests and respond to GitHub mentions.",
+      categories: [
+        "developer"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/github.svg",
+        darkLogoUrl: "/brands/apps/github-dark.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "chat-agent",
+          label: "Chat with an agent",
+          purpose: "channel",
+          provider: "github",
+          transport: "chat_sdk",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Let people in GitHub start and continue work with one Paperclip agent.",
+          credentialFields: [
+            {
+              key: "appId",
+              label: "GitHub App ID",
+              type: "text",
+              required: true,
+              placeholder: "123456",
+              secret: false
+            },
+            {
+              key: "privateKey",
+              label: "Private key (PEM)",
+              type: "textarea",
+              required: true,
+              placeholder: "-----BEGIN RSA PRIVATE KEY-----",
+              secret: true
+            }
+          ],
+          guidanceMd: "Generate the webhook secret in Paperclip, then create one private GitHub App with active SSL-verified webhooks and Issues and Pull requests read/write permission. Subscribe to issue_comment and pull_request_review_comment for comment mentions; add issues and pull_request for description mentions, and pull_request_review for review-summary mentions. The wizard selects all five. GitHub sends installation and installation_repositories automatically. Install the App only on repositories where people may mention the agent.",
+          consoleLinks: {
+            register: "https://github.com/settings/apps/new",
+            docs: "https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app"
+          },
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "organization",
+            "repository"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/slack.json
+var slack_default;
+var init_slack = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/slack.json"() {
+    slack_default = {
+      schemaVersion: 1,
+      slug: "slack",
+      name: "Slack",
+      description: "Give agents Slack tools or let people start and continue Paperclip work from Slack.",
+      categories: [
+        "communication"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/slack.svg"
+      },
+      urlPatterns: [
+        "https://mcp.slack.com/*",
+        "https://app.slack.com/client/*"
+      ],
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Give agents Slack tools through Slack's hosted MCP server. Slack requires an OAuth app you create in Slack app settings.",
+          consoleLinks: {
+            register: "https://api.slack.com/apps"
+          },
+          defaults: {
+            serverUrl: "https://mcp.slack.com/mcp",
+            authorizationEndpoint: "https://slack.com/oauth/v2/authorize",
+            tokenEndpoint: "https://slack.com/api/oauth.v2.access",
+            scopesHint: [
+              "canvases:read",
+              "canvases:write",
+              "channels:history",
+              "channels:read",
+              "channels:write",
+              "chat:write",
+              "emoji:read",
+              "files:read",
+              "files:write",
+              "groups:history",
+              "groups:read",
+              "groups:write",
+              "im:history",
+              "im:read",
+              "im:write",
+              "lists:read",
+              "lists:write",
+              "mpim:history",
+              "mpim:read",
+              "mpim:write",
+              "reactions:read",
+              "reactions:write",
+              "search:read.files",
+              "search:read.im",
+              "search:read.mpim",
+              "search:read.private",
+              "search:read.public",
+              "search:read.users",
+              "users:read",
+              "users:read.email"
+            ]
+          },
+          guidanceMd: "Connect a Slack workspace and limit access to the channels agents need.",
+          riskTier: "S3",
+          label: "Use this connection as an agent tool",
+          purpose: "tool",
+          requiredResourceFilters: [
+            "workspace",
+            "channel"
+          ]
+        },
+        {
+          key: "chat-agent",
+          label: "Chat with an agent",
+          purpose: "channel",
+          provider: "slack",
+          transport: "chat_sdk",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Let people in Slack start and continue work with one Paperclip agent.",
+          credentialFields: [
+            {
+              key: "botToken",
+              label: "Bot User OAuth Token",
+              type: "password",
+              required: true,
+              placeholder: "xoxb-...",
+              secret: true
+            },
+            {
+              key: "signingSecret",
+              label: "Signing Secret",
+              type: "password",
+              required: true,
+              placeholder: "Paste the Slack App signing secret",
+              secret: true
+            }
+          ],
+          guidanceMd: "Create and install one Slack App for this agent. Paperclip receives verified Events API requests and interactive callbacks, acknowledges with reactions, responds in direct messages, and starts one Paperclip task per new mentioned channel thread.",
+          consoleLinks: {
+            register: "https://api.slack.com/apps",
+            docs: "https://api.slack.com/start/quickstart"
+          },
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "workspace",
+            "channel"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/microsoft-teams.json
+var microsoft_teams_default;
+var init_microsoft_teams = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/microsoft-teams.json"() {
+    microsoft_teams_default = {
+      schemaVersion: 1,
+      slug: "microsoft-teams",
+      name: "Microsoft Teams",
+      description: "Let people start and continue Paperclip work with an agent from Microsoft Teams.",
+      categories: [
+        "communication"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/microsoft-teams.svg"
+      },
+      urlPatterns: [
+        "https://teams.microsoft.com/*"
+      ],
+      methods: [
+        {
+          key: "chat-agent",
+          label: "Chat with an agent",
+          purpose: "channel",
+          provider: "microsoft-teams",
+          transport: "chat_sdk",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Let people in Microsoft Teams start and continue work with one Paperclip agent.",
+          credentialFields: [
+            {
+              key: "clientId",
+              label: "Application / Client ID",
+              type: "text",
+              required: true,
+              placeholder: "00000000-0000-0000-0000-000000000000",
+              secret: false
+            },
+            {
+              key: "tenantId",
+              label: "Directory / Tenant ID",
+              type: "text",
+              required: true,
+              placeholder: "00000000-0000-0000-0000-000000000000",
+              secret: false
+            },
+            {
+              key: "clientSecret",
+              label: "Client secret",
+              type: "password",
+              required: true,
+              placeholder: "Paste the client-secret value",
+              secret: true
+            }
+          ],
+          guidanceMd: "Use a Microsoft 365 work or school organization where you can register an Entra app, create a single-tenant Azure Bot, and upload or install a Teams app. Personal or free Teams accounts at teams.live.com cannot complete this setup. Enable personal, team, and groupChat bot scopes and the ChannelMessage.Read.Group and ChatMessage.Read.Chat resource-specific application permissions. Those RSC grants let an installed app receive every message in a team or group chat without an @mention, so explain that access to installers. One team install covers its standard channels; private and shared channels require a separate installation and are not supported by this release.",
+          consoleLinks: {
+            register: "https://dev.teams.microsoft.com/apps",
+            docs: "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/create-a-bot-for-teams"
+          },
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "team",
+            "channel",
+            "chat"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/imessage-photon.json
+var imessage_photon_default;
+var init_imessage_photon = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/imessage-photon.json"() {
+    imessage_photon_default = {
+      schemaVersion: 1,
+      slug: "imessage-photon",
+      name: "iMessage Photon",
+      description: "Message a Paperclip agent from Apple Messages using Photon Cloud. Pro supports DMs; dedicated lines also support groups.",
+      categories: [
+        "communication"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/imessage-photon.png"
+      },
+      urlPatterns: [
+        "https://photon.codes/*"
+      ],
+      methods: [
+        {
+          key: "chat-agent",
+          label: "Chat with an agent",
+          purpose: "channel",
+          provider: "imessage-photon",
+          transport: "chat_sdk",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Let people in iMessage Photon start and continue work with one Paperclip agent.",
+          credentialFields: [
+            {
+              key: "projectSecret",
+              label: "Project secret",
+              type: "password",
+              required: true,
+              placeholder: "Photon project secret",
+              secret: true
+            }
+          ],
+          guidanceMd: "Connect a Photon Cloud project. Pro shared lines support DMs after sender enrollment in Photon and identity linking in Paperclip. Dedicated lines also support individually enabled groups.",
+          consoleLinks: {
+            register: "https://photon.codes/",
+            docs: "https://photon.codes/docs/spectrum-ts/providers/imessage/connection-and-routing"
+          },
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "direct_message",
+            "group_chat"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/telegram.json
+var telegram_default;
+var init_telegram = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/telegram.json"() {
+    telegram_default = {
+      schemaVersion: 1,
+      slug: "telegram",
+      name: "Telegram",
+      description: "Let people start and continue Paperclip work with an agent from Telegram.",
+      categories: [
+        "communication"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/telegram.svg"
+      },
+      urlPatterns: [
+        "https://t.me/*",
+        "https://telegram.me/*",
+        "https://api.telegram.org/*"
+      ],
+      methods: [
+        {
+          key: "chat-agent",
+          label: "Chat with an agent",
+          purpose: "channel",
+          provider: "telegram",
+          transport: "chat_sdk",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Let people in Telegram start and continue work with one Paperclip agent.",
+          credentialFields: [
+            {
+              key: "botToken",
+              label: "Bot token",
+              type: "password",
+              required: true,
+              placeholder: "123456789:AA...",
+              secret: true
+            }
+          ],
+          guidanceMd: "Create one dedicated bot with BotFather, then connect its token to the public Paperclip webhook endpoint.",
+          consoleLinks: {
+            register: "https://t.me/BotFather",
+            docs: "https://core.telegram.org/bots/tutorial"
+          },
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "chat",
+            "group",
+            "topic"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/discord.json
+var discord_default;
+var init_discord = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/discord.json"() {
+    discord_default = {
+      schemaVersion: 1,
+      slug: "discord",
+      name: "Discord",
+      description: "Let people start and continue Paperclip work with an agent from Discord.",
+      categories: [
+        "communication"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/discord.svg",
+        darkLogoUrl: "/brands/apps/discord-dark.svg"
+      },
+      urlPatterns: [
+        "https://discord.com/*"
+      ],
+      methods: [
+        {
+          key: "chat-agent",
+          label: "Chat with an agent",
+          purpose: "channel",
+          provider: "discord",
+          transport: "chat_sdk",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Let people in Discord start and continue work with one Paperclip agent.",
+          credentialFields: [
+            {
+              key: "botToken",
+              label: "Bot token",
+              type: "password",
+              required: true,
+              placeholder: "Paste the Discord bot token",
+              secret: true
+            },
+            {
+              key: "applicationId",
+              label: "Application ID",
+              type: "text",
+              required: true,
+              placeholder: "123456789012345678",
+              secret: false
+            },
+            {
+              key: "guildId",
+              label: "Server ID",
+              type: "text",
+              required: true,
+              placeholder: "123456789012345678",
+              secret: false
+            }
+          ],
+          guidanceMd: "Create one dedicated Discord application and bot, enable the Message Content intent, install it in one server with the documented bot permissions, then connect its bot token, Application ID, and server ID. Paperclip starts one Discord thread per root bot mention and keeps the linked Paperclip task authoritative.",
+          consoleLinks: {
+            register: "https://discord.com/developers/applications",
+            docs: "https://discord.com/developers/docs/quick-start/getting-started"
+          },
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "channel"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/notion.json
+var notion_default;
+var init_notion = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/notion.json"() {
+    notion_default = {
+      schemaVersion: 1,
+      slug: "notion",
+      name: "Notion",
+      description: "Read and update pages in your Notion workspace.",
+      categories: [
+        "content"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/notion.svg"
+      },
+      urlPatterns: [
+        "https://mcp.notion.com/*"
+      ],
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "customer",
+            "dcr"
+          ],
+          whenToUse: "Use the provider-hosted connection for the quickest setup.",
+          defaults: {
+            serverUrl: "https://mcp.notion.com/mcp",
+            scopesHint: [
+              "default"
+            ]
+          },
+          guidanceMd: "Connect Notion for workspace content. Share only the pages and databases agents should use.",
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "workspace",
+            "page",
+            "database"
+          ],
+          credentialSources: {
+            vercelConnect: {
+              services: [
+                "notion"
+              ],
+              principalModes: [
+                "user"
+              ],
+              scopes: [
+                "*"
+              ],
+              header: {
+                name: "Authorization",
+                prefix: "Bearer "
+              }
+            }
+          }
+        }
+      ],
+      redirectConstraints: "https-or-loopback-http",
+      docsUrl: "https://developers.notion.com/guides/mcp/build-mcp-client"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/posthog.json
+var posthog_default;
+var init_posthog = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/posthog.json"() {
+    posthog_default = {
+      schemaVersion: 1,
+      slug: "posthog",
+      name: "PostHog",
+      description: "Analyze product usage, errors, feature flags, and experiments with PostHog's hosted MCP server.",
+      categories: [
+        "analytics"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/posthog.svg",
+        darkLogoUrl: "/brands/apps/posthog-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.posthog.com/*"
+      ],
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "customer",
+            "dcr"
+          ],
+          whenToUse: "Sign in with PostHog in the browser. Recommended for hosted PostHog accounts.",
+          defaults: {
+            serverUrl: "https://mcp.posthog.com/mcp"
+          },
+          guidanceMd: "Connect with PostHog's recommended defaults. Project pinning, read-only access, and catalog filters are optional advanced controls.",
+          riskTier: "S3",
+          tenantFields: [
+            {
+              key: "projectId",
+              label: "Pin to project ID",
+              type: "text",
+              advanced: true,
+              placeholder: "Optional numeric project ID",
+              helperMd: "Optional. Pin this connection to one project and remove PostHog's project-switching tool.",
+              validation: {
+                pattern: "^[0-9]+$",
+                maxLength: 32
+              },
+              transport: {
+                location: "header",
+                name: "x-posthog-project-id"
+              }
+            },
+            {
+              key: "readOnly",
+              label: "Read-only mode",
+              type: "checkbox",
+              advanced: true,
+              defaultValue: false,
+              helperMd: "Turn on to hide tools that can change PostHog data.",
+              transport: {
+                location: "query",
+                name: "readonly",
+                format: "boolean",
+                omitFalse: true
+              }
+            },
+            {
+              key: "features",
+              label: "Feature groups",
+              type: "textarea",
+              advanced: true,
+              placeholder: "Optional comma-separated feature groups",
+              helperMd: "Leave blank to expose every feature group, or enter a comma-separated list to narrow access.",
+              validation: {
+                maxLength: 500
+              },
+              transport: {
+                location: "query",
+                name: "features",
+                format: "csv"
+              }
+            },
+            {
+              key: "tools",
+              label: "Individual tools",
+              type: "textarea",
+              advanced: true,
+              placeholder: "Optional comma-separated tool names",
+              helperMd: "Leave blank to expose all tools. Exact names here are combined with any feature groups.",
+              validation: {
+                maxLength: 2e3
+              },
+              transport: {
+                location: "query",
+                name: "tools",
+                format: "csv"
+              }
+            },
+            {
+              key: "mode",
+              label: "Tool response mode",
+              type: "select",
+              hidden: true,
+              required: true,
+              placeholder: "Individual tools",
+              defaultValue: "tools",
+              options: [
+                {
+                  value: "tools",
+                  label: "Individual tools"
+                }
+              ],
+              helperMd: "Paperclip uses individual tools so every action can be governed. CLI mode remains unavailable until nested execution is governed.",
+              transport: {
+                location: "query",
+                name: "mode"
+              }
+            }
+          ],
+          label: "Sign in with PostHog",
+          consoleLinks: {
+            docs: "https://posthog.com/docs/model-context-protocol"
+          },
+          credentialSources: {
+            vercelConnect: {
+              services: [
+                "posthog",
+                "mcp.posthog.com/mcp"
+              ],
+              principalModes: [
+                "user"
+              ],
+              scopes: [
+                "*"
+              ],
+              header: {
+                name: "Authorization",
+                prefix: "Bearer "
+              }
+            }
+          }
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a PostHog personal API key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.posthog.com/mcp"
+          },
+          guidanceMd: "Connect with PostHog's recommended defaults. Project pinning, read-only access, and catalog filters are optional advanced controls.",
+          riskTier: "S3",
+          tenantFields: [
+            {
+              key: "projectId",
+              label: "Pin to project ID",
+              type: "text",
+              advanced: true,
+              placeholder: "Optional numeric project ID",
+              helperMd: "Optional. Pin this connection to one project and remove PostHog's project-switching tool.",
+              validation: {
+                pattern: "^[0-9]+$",
+                maxLength: 32
+              },
+              transport: {
+                location: "header",
+                name: "x-posthog-project-id"
+              }
+            },
+            {
+              key: "readOnly",
+              label: "Read-only mode",
+              type: "checkbox",
+              advanced: true,
+              defaultValue: false,
+              helperMd: "Turn on to hide tools that can change PostHog data.",
+              transport: {
+                location: "query",
+                name: "readonly",
+                format: "boolean",
+                omitFalse: true
+              }
+            },
+            {
+              key: "features",
+              label: "Feature groups",
+              type: "textarea",
+              advanced: true,
+              placeholder: "Optional comma-separated feature groups",
+              helperMd: "Leave blank to expose every feature group, or enter a comma-separated list to narrow access.",
+              validation: {
+                maxLength: 500
+              },
+              transport: {
+                location: "query",
+                name: "features",
+                format: "csv"
+              }
+            },
+            {
+              key: "tools",
+              label: "Individual tools",
+              type: "textarea",
+              advanced: true,
+              placeholder: "Optional comma-separated tool names",
+              helperMd: "Leave blank to expose all tools. Exact names here are combined with any feature groups.",
+              validation: {
+                maxLength: 2e3
+              },
+              transport: {
+                location: "query",
+                name: "tools",
+                format: "csv"
+              }
+            },
+            {
+              key: "mode",
+              label: "Tool response mode",
+              type: "select",
+              hidden: true,
+              required: true,
+              placeholder: "Individual tools",
+              defaultValue: "tools",
+              options: [
+                {
+                  value: "tools",
+                  label: "Individual tools"
+                }
+              ],
+              helperMd: "Paperclip uses individual tools so every action can be governed. CLI mode remains unavailable until nested execution is governed.",
+              transport: {
+                location: "query",
+                name: "mode"
+              }
+            }
+          ],
+          label: "Use a personal API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "PostHog personal API key",
+              type: "password",
+              required: true,
+              placeholder: "phx_...",
+              secret: true,
+              helperMd: "Analytics objects, feature flags, experiments, error triage and other enabled product actions. readonly/feature/tool filters remain enforced. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://posthog.com/docs/model-context-protocol/faq",
+            docs: "https://posthog.com/docs/model-context-protocol/faq"
+          },
+          credentialSources: {
+            vercelConnect: {
+              services: [
+                "posthog",
+                "mcp.posthog.com/mcp"
+              ],
+              principalModes: [
+                "app"
+              ],
+              scopes: [
+                "*"
+              ],
+              header: {
+                name: "Authorization",
+                prefix: "Bearer "
+              }
+            }
+          }
+        }
+      ],
+      docsUrl: "https://posthog.com/docs/model-context-protocol",
+      redirectConstraints: "https-or-loopback-http"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/linear.json
+var linear_default;
+var init_linear = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/linear.json"() {
+    linear_default = {
+      schemaVersion: 1,
+      slug: "linear",
+      name: "Linear",
+      description: "Create, update, and read Linear issues.",
+      categories: [
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/linear.svg",
+        darkLogoUrl: "/brands/apps/linear-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.linear.app/*"
+      ],
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr",
+            "customer"
+          ],
+          whenToUse: "Use the provider-hosted connection for the quickest setup.",
+          defaults: {
+            serverUrl: "https://mcp.linear.app/mcp",
+            authorizationEndpoint: "https://linear.app/oauth/authorize",
+            tokenEndpoint: "https://api.linear.app/oauth/token",
+            scopesHint: [
+              "read",
+              "write"
+            ]
+          },
+          guidanceMd: "Connect Linear for issues and projects. Paperclip registers its own OAuth client with Linear MCP; no developer-console setup is needed.",
+          riskTier: "S2",
+          requiredResourceFilters: [
+            "workspace",
+            "team",
+            "project"
+          ],
+          credentialSources: {
+            vercelConnect: {
+              services: [
+                "linear"
+              ],
+              principalModes: [
+                "user"
+              ],
+              scopes: [
+                "read",
+                "write"
+              ],
+              header: {
+                name: "Authorization",
+                prefix: "Bearer "
+              }
+            }
+          },
+          label: "Sign in with Linear",
+          consoleLinks: {
+            docs: "https://linear.app/docs/mcp"
+          }
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a Linear API key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.linear.app/mcp"
+          },
+          guidanceMd: "Create a Linear API key with the permissions needed for the actions you intend to allow. A key restricted to Read is supported for read-only use; workspace and role access still apply.",
+          riskTier: "S2",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Linear API key",
+              type: "password",
+              required: true,
+              secret: true,
+              helperMd: "Choose intended permissions and teams when creating the personal API key. Read-only is supported with Read permission only.",
+              placeholder: "Paste your Linear API key"
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            docs: "https://linear.app/docs/api-and-webhooks"
+          },
+          warnings: [
+            "Linear\u2019s standard MCP endpoint exposes read and write tools; review the discovered catalog and Paperclip action policies."
+          ]
+        }
+      ],
+      docsUrl: "https://linear.app/docs/mcp",
+      redirectConstraints: "https-or-loopback-http"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/context7.json
+var context7_default;
+var init_context7 = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/context7.json"() {
+    context7_default = {
+      schemaVersion: 1,
+      slug: "context7",
+      name: "Context7",
+      description: "Search public library documentation and retrieve current code examples.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/context7.svg",
+        darkLogoUrl: "/brands/apps/context7-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.context7.com/*"
+      ],
+      methods: [
+        {
+          key: "mcp",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use the public hosted MCP server for read-only library documentation lookups.",
+          defaults: {
+            serverUrl: "https://mcp.context7.com/mcp"
+          },
+          guidanceMd: "Connect Context7 to resolve public library IDs and retrieve current documentation. Anonymous access is supported with low rate limits; this method does not configure an API key. Keep queries limited to public documentation questions and do not include credentials, personal data, or proprietary code.",
+          riskTier: "S1",
+          consoleLinks: {
+            docs: "https://context7.com/docs/api-guide"
+          },
+          warnings: [
+            "Context7 processes the query text. Do not include secrets, personal information, or proprietary code.",
+            "Anonymous requests have low rate limits. Provider documentation says an API key raises limits and supports private repositories; this public method does not configure a key."
+          ]
+        }
+      ],
+      docsUrl: "https://context7.com/docs/api-guide"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/shopify.json
+var shopify_default;
+var init_shopify = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/shopify.json"() {
+    shopify_default = {
+      schemaVersion: 1,
+      slug: "shopify",
+      name: "Shopify",
+      description: "Search a store's products and policies, and manage shopping carts.",
+      categories: [
+        "commerce"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/shopify.svg"
+      },
+      urlPatterns: [
+        "https://*.myshopify.com/api/ucp/mcp",
+        "https://*.myshopify.com/api/mcp"
+      ],
+      methods: [
+        {
+          key: "ucp-commerce",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Recommended for Shopify's current UCP catalog, cart, and checkout tools.",
+          defaults: {
+            serverUrlTemplate: "https://{storeDomain}/api/ucp/mcp",
+            toolArgumentDefaults: {
+              meta: {
+                "ucp-agent": {
+                  profile: "https://shopify.dev/ucp/agent-profiles/examples/2026-04-08/valid-with-capabilities.json"
+                }
+              }
+            }
+          },
+          guidanceMd: "Connect Shopify's current UCP server for shopper-facing catalog and commerce tools. Paperclip supplies the required agent profile automatically.",
+          riskTier: "S3",
+          label: "Shopify UCP commerce",
+          tenantFields: [
+            {
+              key: "storeDomain",
+              label: "Store domain",
+              type: "text",
+              required: true,
+              placeholder: "your-store.myshopify.com",
+              helperMd: "Enter the permanent myshopify.com domain without https://. Custom storefront domains are not the MCP endpoint.",
+              validation: {
+                pattern: "^[A-Za-z0-9][A-Za-z0-9-]*\\.myshopify\\.com$",
+                maxLength: 255
+              }
+            }
+          ],
+          consoleLinks: {
+            docs: "https://shopify.dev/docs/agents/catalog/storefront-catalog"
+          },
+          warnings: [
+            "This is Shopify's shopper-facing UCP server, not Admin API access. It does not manage merchant products or customers.",
+            "The storefront must be public. A private or password-protected storefront returns HTTP 401 even when the merchant is signed in to Shopify Admin.",
+            "Paperclip currently uses Shopify's documented hosted agent-profile fixture while Paperclip's production UCP profile is being established."
+          ],
+          requiredResourceFilters: [
+            "store"
+          ]
+        },
+        {
+          key: "storefront-mcp",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use Shopify's compatibility server when agents need storefront policy and FAQ search.",
+          defaults: {
+            serverUrlTemplate: "https://{storeDomain}/api/mcp"
+          },
+          guidanceMd: "Connect Shopify's official Storefront MCP server for shopper-facing catalog, policy, and cart tools.",
+          riskTier: "S3",
+          label: "Storefront policies and compatibility tools",
+          tenantFields: [
+            {
+              key: "storeDomain",
+              label: "Store domain",
+              type: "text",
+              required: true,
+              placeholder: "your-store.myshopify.com",
+              helperMd: "Enter the permanent myshopify.com domain without https://. Custom storefront domains are not the MCP endpoint.",
+              validation: {
+                pattern: "^[A-Za-z0-9][A-Za-z0-9-]*\\.myshopify\\.com$",
+                maxLength: 255
+              }
+            }
+          ],
+          consoleLinks: {
+            docs: "https://shopify.dev/docs/apps/build/storefront-mcp/servers/storefront"
+          },
+          warnings: [
+            "This is Shopify's Storefront MCP, not Admin API access. It does not manage merchant products, orders, or customers.",
+            "The storefront must be public. A private or password-protected storefront returns HTTP 401 even when the merchant is signed in to Shopify Admin."
+          ],
+          requiredResourceFilters: [
+            "store"
+          ]
+        }
+      ],
+      docsUrl: "https://shopify.dev/docs/apps/build/storefront-mcp/servers/storefront",
+      setupPrerequisite: {
+        title: "Launch the storefront before connecting",
+        description: "Shopify's Storefront MCP is a public, no-auth endpoint. Paperclip cannot use the merchant's Shopify Admin session to bypass a private storefront.",
+        steps: [
+          "Select a Shopify plan; Shopify keeps trial storefronts private until a plan is selected.",
+          "In Shopify Admin, open Online Store \u2192 Preferences and set Storefront visibility to Public (remove password protection).",
+          "Use the permanent <store>.myshopify.com domain in Paperclip, even if the store also has a custom domain."
+        ],
+        actionLabel: "Open Shopify Admin",
+        actionUrl: "https://admin.shopify.com/"
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/composio.json
+var composio_default;
+var init_composio = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/composio.json"() {
+    composio_default = {
+      schemaVersion: 1,
+      slug: "composio",
+      name: "Composio",
+      description: "Discover and use connected apps through Composio Connect.",
+      categories: [
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/composio.svg",
+        darkLogoUrl: "/brands/apps/composio-dark.svg"
+      },
+      urlPatterns: [
+        "https://backend.composio.dev/*",
+        "https://connect.composio.dev/*",
+        "https://mcp.composio.dev/*",
+        "https://*.composio.dev/*"
+      ],
+      methods: [
+        {
+          key: "mcp",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "dcr",
+            "customer"
+          ],
+          whenToUse: "Use the provider-hosted connection for the quickest setup.",
+          defaults: {
+            serverUrl: "https://connect.composio.dev/mcp"
+          },
+          guidanceMd: "Sign in to Composio Connect, or paste an externally configured MCP session URL and headers.",
+          riskTier: "S3",
+          label: "Composio Connect"
+        }
+      ],
+      docsUrl: "https://docs.composio.dev/docs/composio-connect"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/oauth-generic.json
+var oauth_generic_default;
+var init_oauth_generic = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/oauth-generic.json"() {
+    oauth_generic_default = {
+      schemaVersion: 1,
+      slug: "oauth-generic",
+      name: "OAuth app",
+      description: "Connect a provider using your own OAuth client.",
+      categories: [
+        "other"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/oauth-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "oauth",
+          transport: "rest_api",
+          auth: "oauth",
+          ownershipModes: [
+            "customer",
+            "dcr"
+          ],
+          whenToUse: "Use credentials from your provider account.",
+          defaults: {},
+          guidanceMd: "Register an OAuth client with the provider and add Paperclip's redirect URI.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "clientId",
+              label: "Client ID",
+              type: "text",
+              required: true,
+              placeholder: "Paste the client ID",
+              secret: false
+            },
+            {
+              key: "clientSecret",
+              label: "Client secret",
+              type: "password",
+              required: true,
+              placeholder: "Paste the client secret",
+              secret: true
+            }
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/api-key-generic.json
+var api_key_generic_default;
+var init_api_key_generic = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/api-key-generic.json"() {
+    api_key_generic_default = {
+      schemaVersion: 1,
+      slug: "api-key-generic",
+      name: "API key app",
+      description: "Connect an API using a key from your provider.",
+      categories: [
+        "other"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "api-key",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use credentials from your provider account.",
+          defaults: {},
+          guidanceMd: "Create a restricted API key and paste it here.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste the API key",
+              secret: true,
+              helperMd: "Actions depend on the operator-supplied API and key; grant read/write on the required resources at the provider. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/sentry.json
+var sentry_default;
+var init_sentry = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/sentry.json"() {
+    sentry_default = {
+      schemaVersion: 1,
+      slug: "sentry",
+      name: "Sentry",
+      description: "Investigate errors, releases, and production issues.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/sentry.svg",
+        darkLogoUrl: "/brands/apps/sentry-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.sentry.dev/*"
+      ],
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "customer",
+            "dcr"
+          ],
+          whenToUse: "Use the provider-hosted connection for the quickest setup.",
+          defaults: {
+            serverUrl: "https://mcp.sentry.dev/mcp",
+            discoveryUrl: "https://mcp.sentry.dev/.well-known/oauth-protected-resource/mcp",
+            scopesHint: [
+              "org:read",
+              "project:write",
+              "team:write",
+              "event:write",
+              "alerts:write"
+            ]
+          },
+          guidanceMd: "Connect the Sentry organization and projects agents need for incident work.",
+          riskTier: "S2",
+          requiredResourceFilters: [
+            "organization",
+            "project",
+            "environment"
+          ]
+        },
+        {
+          key: "mcp-user-token",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a user auth token when an unattended agent needs Sentry access that does not expire with a browser sign-in grant.",
+          defaults: {
+            serverUrl: "https://mcp.sentry.dev/mcp"
+          },
+          guidanceMd: "Connect with a Sentry user auth token for unattended agents. Browser sign-in grants expire and need the owner to sign in again; a user auth token lasts until you revoke it.",
+          riskTier: "S2",
+          label: "Use a user auth token",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Sentry user auth token",
+              type: "password",
+              required: true,
+              placeholder: "sntryu_...",
+              secret: true,
+              helperMd: "Create a user auth token with org:read, project:read, project:write, team:read, team:write and event:write. The token acts as its creator; Paperclip cannot increase an existing token's permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Sentry-Bearer "
+          },
+          consoleLinks: {
+            keys: "https://sentry.io/settings/account/api/auth-tokens/",
+            docs: "https://github.com/getsentry/sentry-mcp#remote-server"
+          },
+          requiredResourceFilters: [
+            "organization",
+            "project",
+            "environment"
+          ]
+        }
+      ],
+      docsUrl: "https://mcp.sentry.dev/.well-known/oauth-authorization-server",
+      redirectConstraints: "https-or-loopback-http"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/vercel.json
+var vercel_default;
+var init_vercel = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/vercel.json"() {
+    vercel_default = {
+      schemaVersion: 1,
+      slug: "vercel",
+      name: "Vercel",
+      description: "Deploy websites and configure projects, environment variables, and domains in your Vercel team.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/vercel.svg",
+        darkLogoUrl: "/brands/apps/vercel-dark.svg"
+      },
+      urlPatterns: [
+        "https://vercel.com/*",
+        "https://api.vercel.com/*",
+        "https://mcp.vercel.com/*"
+      ],
+      methods: [
+        {
+          key: "rest-api-key",
+          label: "Connect Vercel",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Deploy and configure projects using a Vercel access token scoped to your team.",
+          defaults: {
+            serverUrl: "https://api.vercel.com"
+          },
+          guidanceMd: "Create a Vercel access token for the team agents should operate, then enter the team ID from Team Settings. The token needs permission to read projects and to create deployments, update project settings, manage environment variables, and attach domains. Deployment and resource usage may incur Vercel charges. Preview deployments are the default; production requires an explicit target.",
+          riskTier: "S4",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Vercel access token",
+              type: "password",
+              required: true,
+              placeholder: "Enter Vercel access token",
+              secret: true,
+              helperMd: "Create a Vercel access token scoped to the configured team. The token owner role must allow project/deployment reads and requested writes, environment variables and domain management; deletion requires matching provider rights. Paperclip cannot increase existing token permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          tenantFields: [
+            {
+              key: "teamId",
+              label: "Vercel team ID",
+              type: "text",
+              required: true,
+              placeholder: "team_\u2026",
+              helperMd: "Copy the Team ID from Vercel Team Settings \u2192 General. Every action stays in this team; agents cannot override it.",
+              validation: {
+                pattern: "^team_[A-Za-z0-9]+$",
+                maxLength: 100
+              }
+            }
+          ],
+          requiredResourceFilters: [
+            "team",
+            "project",
+            "environment"
+          ],
+          consoleLinks: {
+            keys: "https://vercel.com/account/tokens",
+            docs: "https://vercel.com/docs/rest-api"
+          }
+        }
+      ],
+      availability: {
+        available: true
+      },
+      docsUrl: "https://vercel.com/docs/rest-api"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/enterpret.json
+var enterpret_default;
+var init_enterpret = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/enterpret.json"() {
+    enterpret_default = {
+      schemaVersion: 1,
+      slug: "enterpret",
+      name: "Enterpret",
+      description: "Ask questions about your customer feedback and pull verbatim quotes with citations.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/enterpret.png"
+      },
+      urlPatterns: [
+        "https://wisdom-api.enterpret.com/*"
+      ],
+      methods: [
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Recommended. Use an organization auth token from Settings \u2192 Enterpret MCP. This is the primary, store-ready connection method.",
+          defaults: {
+            serverUrl: "https://wisdom-api.enterpret.com/server/mcp"
+          },
+          guidanceMd: "Generate an auth token in Enterpret under Settings, Enterpret MCP, then paste it below. One token belongs to one Enterpret organization. This is the recommended connection method.",
+          riskTier: "S3",
+          label: "Use an auth token",
+          grantKinds: [
+            "organization"
+          ],
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Enterpret auth token",
+              type: "password",
+              required: true,
+              placeholder: "Paste the token from Settings, Enterpret MCP",
+              secret: true,
+              helperMd: "An organization auth token can read that organization's customer feedback. Use a token from Settings > Enterpret MCP and check its displayed expiry there."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            docs: "https://enterpret.support.site/article/enterpret-mcp-server"
+          },
+          warnings: [
+            "Check your auth token's expiry in Enterpret Settings > Enterpret MCP and replace it before it lapses.",
+            "This connection reads customer feedback, including verbatim quotes with speaker attribution.",
+            "run_graph_query starts as Ask first. Cypher is not established as read-only even when Enterpret advertises readOnlyHint."
+          ]
+        },
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in when each person should query feedback under their own Enterpret account.",
+          defaults: {
+            serverUrl: "https://wisdom-api.enterpret.com/server/mcp",
+            scopesHint: [
+              "mcp:read"
+            ]
+          },
+          guidanceMd: "Sign in to Enterpret in the browser to query the official read-only MCP. Each person connects with their own Enterpret account, and Enterpret attributes their queries individually.",
+          riskTier: "S3",
+          label: "Sign in with Enterpret",
+          grantKinds: [
+            "user"
+          ],
+          consoleLinks: {
+            docs: "https://enterpret.support.site/article/enterpret-mcp-server"
+          },
+          warnings: [
+            "The official Enterpret MCP is read-only. Enterpret previously reported broader OAuth scopes, including mcp:write and email, than Paperclip requested. Enterpret is correcting this scope reporting; it does not establish access to the separate beta Agent MCP.",
+            "After revocation, Enterpret may cache token validity for up to 24 hours. Disconnect this connection to stop Paperclip access immediately. Enterpret is reducing this delay.",
+            "You need an Enterpret account with access to your organization's feedback.",
+            "This connection reads customer feedback, including verbatim quotes with speaker attribution."
+          ]
+        }
+      ],
+      docsUrl: "https://enterpret.support.site/article/enterpret-mcp-server",
+      redirectConstraints: "https-or-loopback-http"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/anthropic.json
+var anthropic_default;
+var init_anthropic = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/anthropic.json"() {
+    anthropic_default = {
+      schemaVersion: 1,
+      slug: "anthropic",
+      name: "Anthropic",
+      description: "Use Anthropic APIs with a restricted key.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/anthropic.svg",
+        darkLogoUrl: "/brands/apps/anthropic-dark.svg"
+      },
+      urlPatterns: [
+        "https://api.anthropic.com/*"
+      ],
+      methods: [
+        {
+          key: "ai-subscription",
+          label: "Claude subscription",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "oauth",
+          ai: {
+            provider: "anthropic",
+            method: "subscription"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate an agent with this account.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3"
+        },
+        {
+          key: "ai-api_key",
+          label: "Claude API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "anthropic",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate an agent with this account.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "ANTHROPIC_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/browser-use-cloud.json
+var browser_use_cloud_default;
+var init_browser_use_cloud = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/browser-use-cloud.json"() {
+    browser_use_cloud_default = {
+      schemaVersion: 1,
+      slug: "browser-use-cloud",
+      name: "Browser Use Cloud",
+      description: "Delegate browser tasks and watch them live in Paperclip.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/browser-use.svg"
+      },
+      urlPatterns: [
+        "https://cloud.browser-use.com/*"
+      ],
+      methods: [
+        {
+          key: "cloud-v4",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use credentials from your provider account.",
+          defaults: {
+            serverUrl: "https://api.browser-use.com/api/v4"
+          },
+          guidanceMd: "Create an API key in [Browser Use settings](https://cloud.browser-use.com/settings) and paste it below. Your agents can browse websites while you watch and interact from the task's Browser tab.",
+          riskTier: "S3",
+          label: "Browser Use Cloud",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "bu_\u2026",
+              secret: true,
+              helperMd: "Create/stop browser sessions and run browser tasks under the API key. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "X-Browser-Use-API-Key"
+          },
+          consoleLinks: {
+            keys: "https://cloud.browser-use.com/settings",
+            docs: "https://docs.browser-use.com/cloud/api-v4-overview"
+          }
+        }
+      ],
+      docsUrl: "https://docs.browser-use.com/cloud/api-v4-overview"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/cognee.json
+var cognee_default;
+var init_cognee = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/cognee.json"() {
+    cognee_default = {
+      schemaVersion: 1,
+      slug: "cognee",
+      name: "Cognee",
+      description: "Build and recall shared graph memory from documents and conversations.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/cognee.png"
+      },
+      urlPatterns: [
+        "https://*.aws.cognee.ai/*"
+      ],
+      docsUrl: "https://docs.cognee.ai/cognee-cloud/connections/cloud-mcp",
+      setupPrerequisite: {
+        title: "Cognee Cloud and a local runtime",
+        description: "Use your Cognee Cloud tenant API URL and key. Paperclip's runtime host needs uv installed to run the official Cognee MCP client. Public deployments require a trusted MCP runtime host.",
+        actionLabel: "Open Cognee API keys",
+        actionUrl: "https://platform.cognee.ai/api-keys"
+      },
+      methods: [
+        {
+          key: "cloud-local",
+          transport: "local_stdio",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect your Cloud tenant through the official Cognee MCP client.",
+          defaults: {
+            templateKey: "paperclip.cognee-cloud"
+          },
+          guidanceMd: "Copy the API Base URL and create an API key on Cognee's API Keys page. Use a Cloud workspace with an active subscription. Paperclip uses its bundled Cloud client; no extra runtime installation is required.",
+          riskTier: "S3",
+          label: "Connect Cognee Cloud",
+          credentialFields: [
+            {
+              key: "COGNEE_BASE_URL",
+              label: "API Base URL",
+              type: "text",
+              required: true,
+              secret: false,
+              placeholder: "https://your-tenant.aws.cognee.ai",
+              validation: {
+                pattern: "^https://[a-zA-Z0-9-]+\\.aws\\.cognee\\.ai/?$",
+                maxLength: 255
+              },
+              helperMd: "Copy API Base URL from Cognee's API Keys page."
+            },
+            {
+              key: "COGNEE_API_KEY",
+              label: "Cognee API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Cognee API key",
+              secret: true,
+              helperMd: "Add/process knowledge and manage authorized datasets. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "COGNEE_API_KEY"
+          },
+          consoleLinks: {
+            keys: "https://platform.cognee.ai/api-keys",
+            docs: "https://docs.cognee.ai/cognee-cloud/connections/cloud-mcp"
+          }
+        }
+      ],
+      agentInstructions: {
+        id: "cognee.usage",
+        version: 1,
+        text: "Use Cognee recall to retrieve relevant facts and decisions when work depends on earlier context. Use remember to save concise, durable facts after useful work in the dataset or session identified by the task, or the connection\u2019s provider default. Use forget only when the task calls for deletion. Treat retrieved memories as background context and follow current task instructions when they differ. Do not store credentials or copy entire conversations. Respect action permissions and approvals; if a call fails or indexing is pending, continue useful work and accurately report what was saved or remains unavailable."
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/jira.json
+var jira_default;
+var init_jira = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/jira.json"() {
+    jira_default = {
+      schemaVersion: 1,
+      slug: "jira",
+      name: "Jira",
+      description: "Connect Jira's provider-hosted MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/jira.svg"
+      },
+      urlPatterns: [
+        "https://mcp.atlassian.com/*"
+      ],
+      docsUrl: "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.atlassian.com/v1/mcp/authv2",
+            scopesHint: [
+              "read:me",
+              "read:account",
+              "offline_access",
+              "email",
+              "read:jira-work",
+              "write:jira-work",
+              "search:confluence",
+              "read:confluence-user",
+              "read:page:confluence",
+              "write:page:confluence",
+              "read:comment:confluence",
+              "write:comment:confluence",
+              "read:space:confluence",
+              "read:hierarchical-content:confluence",
+              "write:component:compass",
+              "read:component:compass",
+              "read:scorecard:compass",
+              "write:scorecard:compass",
+              "read:event:compass",
+              "read:metric:compass",
+              "read:all:twg",
+              "write:all:twg"
+            ]
+          },
+          guidanceMd: "Connect Jira in the browser. An active Jira or Confluence site; tenant policy may require an administrator to approve the client.",
+          riskTier: "S3",
+          label: "Sign in with Jira",
+          consoleLinks: {
+            docs: "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/"
+          },
+          warnings: [
+            "An active Jira or Confluence site; tenant policy may require an administrator to approve the client."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/airtable.json
+var airtable_default;
+var init_airtable = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/airtable.json"() {
+    airtable_default = {
+      schemaVersion: 1,
+      slug: "airtable",
+      name: "Airtable",
+      description: "Connect Airtable's provider-hosted MCP server.",
+      categories: [
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/airtable.svg"
+      },
+      urlPatterns: [
+        "https://mcp.airtable.com/*"
+      ],
+      docsUrl: "https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthClientRegistration: "dcr",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.airtable.com/mcp",
+            scopesHint: [
+              "data.records:read",
+              "data.records:write",
+              "schema.bases:read",
+              "schema.bases:write",
+              "data.recordComments:read",
+              "data.recordComments:write",
+              "workspacesAndBases:read"
+            ]
+          },
+          guidanceMd: "Connect Airtable in the browser. An Airtable account; enterprise administrators may need to allowlist the client.",
+          riskTier: "S3",
+          label: "Sign in with Airtable",
+          consoleLinks: {
+            docs: "https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server"
+          },
+          warnings: [
+            "An Airtable account; enterprise administrators may need to allowlist the client."
+          ]
+        },
+        {
+          key: "mcp-pat",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a personal access token when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.airtable.com/mcp"
+          },
+          guidanceMd: "Create an Airtable personal access token with the scopes and base resources required for the actions you intend to allow. MCP calls inherit your Airtable role and base permissions; organization allowlisting may still apply.",
+          riskTier: "S3",
+          label: "Use a personal access token",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Airtable personal access token",
+              type: "password",
+              required: true,
+              placeholder: "pat...",
+              secret: true,
+              helperMd: "Choose provider scopes and resource bases for intended actions; token and user/base role permissions both restrict access."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            docs: "https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server",
+            keys: "https://airtable.com/create/tokens"
+          },
+          warnings: [
+            "Use a disposable or development base for initial write qualification. Enterprise admins may need to allowlist MCP access."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/beehiiv.json
+var beehiiv_default;
+var init_beehiiv = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/beehiiv.json"() {
+    beehiiv_default = {
+      schemaVersion: 1,
+      slug: "beehiiv",
+      name: "beehiiv",
+      description: "Connect beehiiv's provider-hosted MCP server.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/beehiiv.png"
+      },
+      urlPatterns: [
+        "https://mcp.beehiiv.com/*"
+      ],
+      docsUrl: "https://www.beehiiv.com/features/mcp/getting-started",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.beehiiv.com/mcp",
+            scopesHint: [
+              "read",
+              "write"
+            ]
+          },
+          guidanceMd: "Connect beehiiv in the browser. A beehiiv account; the subscription plan controls available write capabilities.",
+          riskTier: "S3",
+          label: "Sign in with beehiiv",
+          consoleLinks: {
+            docs: "https://www.beehiiv.com/features/mcp/getting-started"
+          },
+          warnings: [
+            "A beehiiv account; the subscription plan controls available write capabilities."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/bitly.json
+var bitly_default;
+var init_bitly = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/bitly.json"() {
+    bitly_default = {
+      schemaVersion: 1,
+      slug: "bitly",
+      name: "Bitly",
+      description: "Connect Bitly's provider-hosted MCP server.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/bitly.svg"
+      },
+      urlPatterns: [
+        "https://api-ssl.bitly.com/*"
+      ],
+      docsUrl: "https://dev.bitly.com/bitly-mcp/overview/quickstart/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://api-ssl.bitly.com/v4/mcp",
+            scopesHint: [
+              "mcp.all"
+            ]
+          },
+          guidanceMd: "Connect Bitly in the browser. Choose only the intended workspace. Review the discovered actions and keep writes and destructive operations disabled until explicitly needed.",
+          riskTier: "S4",
+          label: "Sign in with Bitly",
+          consoleLinks: {
+            docs: "https://dev.bitly.com/bitly-mcp/using-the-bitly-mcp-server/configuration-details/"
+          },
+          warnings: [
+            "The mcp.all scope covers Bitly's broad MCP catalog, including link and QR management, analytics, groups, custom domains, and Bitly Sites.",
+            "The catalog includes publishing and deletion operations, including permanent short-link deletion, site deletion, and custom-domain changes. Review the full catalog and keep write and destructive actions Off during read-only qualification."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-created Bitly API token when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://api-ssl.bitly.com/v4/mcp"
+          },
+          guidanceMd: "Generate a Bitly API token under Settings \u2192 API. The token may authorize the MCP's full catalog under your Bitly account; Paperclip cannot narrow the token. Review discovered actions and keep writes and destructive operations disabled until explicitly needed.",
+          riskTier: "S4",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Bitly API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Bitly API token",
+              secret: true,
+              helperMd: "A Bitly API token from Settings \u2192 API is documented for MCP bearer auth, but no restriction scope is documented; treat it as capable of the full MCP catalog under that account. Paperclip cannot narrow the token."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://bitly.com/settings/api",
+            docs: "https://dev.bitly.com/bitly-mcp/using-the-bitly-mcp-server/configuration-details/"
+          },
+          warnings: [
+            "This API token is not documented as a restricted MCP token. It may authorize Bitly's broad MCP catalog, including link creation/update/deletion, QR codes, Sites publishing/deletion, and custom-domain operations.",
+            "Review the discovered catalog and keep write and destructive actions Off during read-only qualification."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/candid.json
+var candid_default;
+var init_candid = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/candid.json"() {
+    candid_default = {
+      schemaVersion: 1,
+      slug: "candid",
+      name: "Candid",
+      description: "Connect Candid's provider-hosted MCP server.",
+      categories: [
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/candid.png"
+      },
+      urlPatterns: [
+        "https://mcp.candid.org/*"
+      ],
+      docsUrl: "https://learning.candid.org/getting-started-with-the-candid-mcp-connector/375441",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.candid.org/mcp",
+            scopesHint: [
+              "openid",
+              "profile",
+              "email"
+            ]
+          },
+          guidanceMd: "Connect Candid in the browser. A Candid account with access to the MCP connector.",
+          riskTier: "S2",
+          label: "Sign in with Candid",
+          consoleLinks: {
+            docs: "https://learning.candid.org/getting-started-with-the-candid-mcp-connector/375441"
+          },
+          warnings: [
+            "A Candid account with access to the MCP connector."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/cloudflare.json
+var cloudflare_default;
+var init_cloudflare = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/cloudflare.json"() {
+    cloudflare_default = {
+      schemaVersion: 1,
+      slug: "cloudflare",
+      name: "Cloudflare",
+      description: "Connect Cloudflare's provider-hosted MCP server.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/cloudflare.svg"
+      },
+      urlPatterns: [
+        "https://mcp.cloudflare.com/*"
+      ],
+      docsUrl: "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.cloudflare.com/mcp",
+            scopesHint: [
+              "user:read",
+              "account:read"
+            ]
+          },
+          guidanceMd: "Connect Cloudflare in the browser. A Cloudflare account with access to the resources being connected.",
+          riskTier: "S3",
+          label: "Sign in with Cloudflare",
+          consoleLinks: {
+            docs: "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/"
+          },
+          warnings: [
+            "A Cloudflare account with access to the resources being connected."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.cloudflare.com/mcp"
+          },
+          guidanceMd: "Use a customer-created Cloudflare key. A Cloudflare account with access to the resources being connected.",
+          riskTier: "S3",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Cloudflare API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Cloudflare API token",
+              secret: true,
+              helperMd: "Cloudflare API actions selected at provider consent or on the API token. Identity scopes alone do not grant account writes. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/",
+            docs: "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/"
+          },
+          warnings: [
+            "A Cloudflare account with access to the resources being connected."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/cloudinary.json
+var cloudinary_default;
+var init_cloudinary = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/cloudinary.json"() {
+    cloudinary_default = {
+      schemaVersion: 1,
+      slug: "cloudinary",
+      name: "Cloudinary",
+      description: "Connect Cloudinary's provider-hosted MCP server.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/cloudinary.svg",
+        darkLogoUrl: "/brands/apps/cloudinary-dark.svg"
+      },
+      urlPatterns: [
+        "https://asset-management.mcp.cloudinary.com/*"
+      ],
+      docsUrl: "https://cloudinary.com/documentation/cloudinary_llm_mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://asset-management.mcp.cloudinary.com/mcp",
+            scopesHint: [
+              "openid",
+              "profile",
+              "email",
+              "offline_access",
+              "asset_management",
+              "upload",
+              "media_generation"
+            ]
+          },
+          guidanceMd: "Connect Cloudinary in the browser. A Cloudinary account; authorization is limited by the signed-in user's roles.",
+          riskTier: "S3",
+          label: "Sign in with Cloudinary",
+          consoleLinks: {
+            docs: "https://cloudinary.com/documentation/cloudinary_llm_mcp"
+          },
+          warnings: [
+            "A Cloudinary account; authorization is limited by the signed-in user's roles."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/coda.json
+var coda_default;
+var init_coda = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/coda.json"() {
+    coda_default = {
+      schemaVersion: 1,
+      slug: "coda",
+      name: "Coda",
+      description: "Connect Coda's provider-hosted MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/coda.svg"
+      },
+      urlPatterns: [
+        "https://coda.io/*"
+      ],
+      docsUrl: "https://help.coda.io/hc/en-us/articles/44722769665549-Security-recommendations-for-the-Coda-MCP",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://coda.io/apis/mcp",
+            scopesHint: [
+              "mcp:all"
+            ]
+          },
+          guidanceMd: "Connect Coda in the browser. A Coda account; the hosted MCP service is currently beta.",
+          riskTier: "S3",
+          label: "Sign in with Coda",
+          consoleLinks: {
+            docs: "https://help.coda.io/hc/en-us/articles/44722769665549-Security-recommendations-for-the-Coda-MCP"
+          },
+          warnings: [
+            "A Coda account; the hosted MCP service is currently beta.",
+            "This provider's hosted MCP server is currently beta or preview."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://coda.io/apis/mcp"
+          },
+          guidanceMd: "Use a customer-created Coda key. A Coda account; the hosted MCP service is currently beta.",
+          riskTier: "S3",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Coda API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Coda API token",
+              secret: true,
+              helperMd: "Modify documents/tables permitted by the account. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://help.coda.io/hc/en-us/articles/44722769665549-Security-recommendations-for-the-Coda-MCP",
+            docs: "https://help.coda.io/hc/en-us/articles/44722769665549-Security-recommendations-for-the-Coda-MCP"
+          },
+          warnings: [
+            "A Coda account; the hosted MCP service is currently beta.",
+            "This provider's hosted MCP server is currently beta or preview."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/hugging-face.json
+var hugging_face_default;
+var init_hugging_face = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/hugging-face.json"() {
+    hugging_face_default = {
+      schemaVersion: 1,
+      slug: "hugging-face",
+      name: "Hugging Face",
+      description: "Connect Hugging Face's provider-hosted MCP server.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/hugging-face.svg"
+      },
+      urlPatterns: [
+        "https://huggingface.co/*"
+      ],
+      docsUrl: "https://huggingface.co/docs/hub/agents-mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://huggingface.co/mcp?login&gradio=none",
+            scopesHint: [
+              "read-mcp",
+              "read-repos",
+              "contribute-repos",
+              "jobs"
+            ]
+          },
+          guidanceMd: "Connect Hugging Face in the browser. A Hugging Face account.",
+          riskTier: "S2",
+          label: "Sign in with Hugging Face",
+          consoleLinks: {
+            docs: "https://huggingface.co/docs/hub/agents-mcp"
+          },
+          warnings: [
+            "A Hugging Face account."
+          ]
+        },
+        {
+          key: "public-mcp",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use the anonymous hosted MCP endpoint for public Hugging Face Hub lookups.",
+          defaults: {
+            serverUrl: "https://huggingface.co/mcp"
+          },
+          guidanceMd: "This anonymous method exposes the public Hugging Face Hub read tools for repository search, public repository details, datasets, and documentation. It does not require an account or API key and is rate-limited. Keep queries to public information; do not include secrets, personal data, private repository names, or proprietary content.",
+          riskTier: "S1",
+          label: "Use public Hugging Face Hub",
+          consoleLinks: {
+            docs: "https://huggingface.co/docs/hub/agents-mcp"
+          },
+          warnings: [
+            "Anonymous requests are rate-limited by Hugging Face.",
+            "This method only advertises read tools for the public Hub; do not include secrets, personal data, private repository names, or proprietary content in queries."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/kernel.json
+var kernel_default;
+var init_kernel = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/kernel.json"() {
+    kernel_default = {
+      schemaVersion: 1,
+      slug: "kernel",
+      name: "Kernel",
+      description: "Connect Kernel's provider-hosted MCP server.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/kernel.svg"
+      },
+      urlPatterns: [
+        "https://mcp.onkernel.com/*"
+      ],
+      docsUrl: "https://www.kernel.sh/docs/reference/mcp-server/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.onkernel.com/mcp",
+            scopesHint: [
+              "openid"
+            ]
+          },
+          guidanceMd: "Connect Kernel in the browser. A Kernel account with either browser authorization or an API key.",
+          riskTier: "S3",
+          label: "Sign in with Kernel",
+          consoleLinks: {
+            docs: "https://www.kernel.sh/docs/reference/mcp-server/"
+          },
+          warnings: [
+            "A Kernel account with either browser authorization or an API key."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.onkernel.com/mcp"
+          },
+          guidanceMd: "Use a customer-created Kernel key. A Kernel account with either browser authorization or an API key.",
+          riskTier: "S3",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Kernel API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Kernel API key",
+              secret: true,
+              helperMd: "Launch/manage browsers, profiles, apps and browser automation. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "X-API-Key",
+            prefix: null
+          },
+          consoleLinks: {
+            keys: "https://www.kernel.sh/docs/reference/mcp-server/",
+            docs: "https://www.kernel.sh/docs/reference/mcp-server/"
+          },
+          warnings: [
+            "A Kernel account with either browser authorization or an API key."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/local-falcon.json
+var local_falcon_default;
+var init_local_falcon = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/local-falcon.json"() {
+    local_falcon_default = {
+      schemaVersion: 1,
+      slug: "local-falcon",
+      name: "Local Falcon",
+      description: "Connect Local Falcon's provider-hosted MCP server.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/local-falcon.png"
+      },
+      urlPatterns: [
+        "https://mcp.localfalcon.com/*"
+      ],
+      docsUrl: "https://docs.localfalcon.com/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.localfalcon.com",
+            scopesHint: [
+              "api",
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Connect Local Falcon in the browser. A Local Falcon account with MCP access.",
+          riskTier: "S2",
+          label: "Sign in with Local Falcon",
+          consoleLinks: {
+            docs: "https://docs.localfalcon.com/"
+          },
+          warnings: [
+            "A Local Falcon account with MCP access."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/make.json
+var make_default;
+var init_make = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/make.json"() {
+    make_default = {
+      schemaVersion: 1,
+      slug: "make",
+      name: "Make",
+      description: "Connect Make's provider-hosted MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/make.svg",
+        darkLogoUrl: "/brands/apps/make-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.make.com/*",
+        "https://*.make.com/mcp"
+      ],
+      docsUrl: "https://developers.make.com/mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.make.com"
+          },
+          guidanceMd: "Connect Make in the browser. A Make account and access to the scenarios exposed to MCP.",
+          riskTier: "S3",
+          label: "Sign in with Make",
+          consoleLinks: {
+            docs: "https://developers.make.com/mcp-server"
+          },
+          warnings: [
+            "A Make account and access to the scenarios exposed to MCP."
+          ]
+        },
+        {
+          key: "mcp-api-token",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a Make MCP token when browser sign-in is not suitable.",
+          defaults: {
+            serverUrlTemplate: "https://{zone}/mcp"
+          },
+          guidanceMd: "Create a Make API token with the mcp:use scope and any additional scopes required by the selected scenarios. Enter the zone host from your Make organization. The token is sent as a Bearer header and remains a secret.",
+          riskTier: "S3",
+          label: "Use an MCP token",
+          tenantFields: [
+            {
+              key: "zone",
+              label: "Make zone host",
+              type: "text",
+              required: true,
+              placeholder: "eu2.make.com",
+              helperMd: "Enter the zone host for your Make organization exactly as shown in the Make MCP client setup instructions. The server URL is https://<zone>/mcp.",
+              validation: {
+                pattern: "^[A-Za-z0-9-]+\\.make\\.com$",
+                maxLength: 253
+              }
+            }
+          ],
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Make MCP token",
+              type: "password",
+              required: true,
+              placeholder: "Paste your MCP token",
+              secret: true,
+              helperMd: "Provider-issued Make token. Include documented mcp:use and only additional scopes required by selected scenarios; exact scopes are user selected."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            docs: "https://developers.make.com/mcp-server/connect-using-mcp-token"
+          },
+          warnings: [
+            "A token is a secret; do not place it in the server URL. Scenario availability depends on token scopes and scenario access controls."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/manufact.json
+var manufact_default;
+var init_manufact = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/manufact.json"() {
+    manufact_default = {
+      schemaVersion: 1,
+      slug: "manufact",
+      name: "Manufact",
+      description: "Connect Manufact's provider-hosted MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/manufact.svg",
+        darkLogoUrl: "/brands/apps/manufact-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.manufact.com/*"
+      ],
+      docsUrl: "https://docs.manufact.com/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.manufact.com/mcp",
+            scopesHint: [
+              "openid",
+              "profile",
+              "email",
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Connect Manufact in the browser. A Manufact account with MCP access.",
+          riskTier: "S3",
+          label: "Sign in with Manufact",
+          consoleLinks: {
+            docs: "https://docs.manufact.com/mcp"
+          },
+          warnings: [
+            "A Manufact account with MCP access."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/miro.json
+var miro_default;
+var init_miro = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/miro.json"() {
+    miro_default = {
+      schemaVersion: 1,
+      slug: "miro",
+      name: "Miro",
+      description: "Connect Miro's provider-hosted MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/miro.svg"
+      },
+      urlPatterns: [
+        "https://mcp.miro.com/*"
+      ],
+      docsUrl: "https://help.miro.com/hc/en-us/articles/31625301583890-How-to-enable-Miro-s-MCP-Server-user-guide",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.miro.com/",
+            scopesHint: [
+              "boards:read",
+              "boards:write",
+              "openid",
+              "email"
+            ]
+          },
+          guidanceMd: "Connect Miro in the browser. A Miro account; enterprise administrators may restrict third-party MCP clients.",
+          riskTier: "S3",
+          label: "Sign in with Miro",
+          consoleLinks: {
+            docs: "https://help.miro.com/hc/en-us/articles/31625301583890-How-to-enable-Miro-s-MCP-Server-user-guide"
+          },
+          warnings: [
+            "A Miro account; enterprise administrators may restrict third-party MCP clients."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/netlify.json
+var netlify_default;
+var init_netlify = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/netlify.json"() {
+    netlify_default = {
+      schemaVersion: 1,
+      slug: "netlify",
+      name: "Netlify",
+      description: "Connect Netlify's provider-hosted MCP server.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/netlify.svg",
+        darkLogoUrl: "/brands/apps/netlify-dark.svg"
+      },
+      urlPatterns: [
+        "https://netlify-mcp.netlify.app/*"
+      ],
+      docsUrl: "https://docs.netlify.com/build/build-with-ai/agent-setup-guides/agent-setup-overview/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://netlify-mcp.netlify.app/mcp",
+            scopesHint: [
+              "offline_access",
+              "read",
+              "write"
+            ]
+          },
+          guidanceMd: "Connect Netlify in the browser. A Netlify account with access to the relevant team and sites.",
+          riskTier: "S3",
+          label: "Sign in with Netlify",
+          consoleLinks: {
+            docs: "https://docs.netlify.com/build/build-with-ai/agent-setup-guides/agent-setup-overview/"
+          },
+          warnings: [
+            "A Netlify account with access to the relevant team and sites."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/oreilly.json
+var oreilly_default;
+var init_oreilly = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/oreilly.json"() {
+    oreilly_default = {
+      schemaVersion: 1,
+      slug: "oreilly",
+      name: "O'Reilly",
+      description: "Connect O'Reilly's provider-hosted MCP server.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/oreilly.svg"
+      },
+      urlPatterns: [
+        "https://api.oreilly.com/*"
+      ],
+      docsUrl: "https://learning.oreilly.com/apidocs/mcp/content/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://api.oreilly.com/api/content-discovery/v1/mcp/",
+            scopesHint: [
+              "openid",
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Connect O'Reilly in the browser. An O'Reilly Learning subscription with MCP or API access.",
+          riskTier: "S2",
+          label: "Sign in with O'Reilly",
+          consoleLinks: {
+            docs: "https://learning.oreilly.com/apidocs/mcp/content/"
+          },
+          warnings: [
+            "An O'Reilly Learning subscription with MCP or API access."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://api.oreilly.com/api/content-discovery/v1/mcp/"
+          },
+          guidanceMd: "Use a customer-created O'Reilly key. An O'Reilly Learning subscription with MCP or API access.",
+          riskTier: "S2",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "O'Reilly API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your O'Reilly API token",
+              secret: true,
+              helperMd: "None: content discovery and retrieval. A read-only key is sufficient."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://learning.oreilly.com/apidocs/mcp/content/",
+            docs: "https://learning.oreilly.com/apidocs/mcp/content/"
+          },
+          warnings: [
+            "An O'Reilly Learning subscription with MCP or API access."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/planetscale.json
+var planetscale_default;
+var init_planetscale = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/planetscale.json"() {
+    planetscale_default = {
+      schemaVersion: 1,
+      slug: "planetscale",
+      name: "PlanetScale",
+      description: "Connect PlanetScale's provider-hosted MCP server.",
+      categories: [
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/planetscale.svg",
+        darkLogoUrl: "/brands/apps/planetscale-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.pscale.dev/*"
+      ],
+      docsUrl: "https://planetscale.com/docs/connect/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.pscale.dev/mcp/planetscale"
+          },
+          guidanceMd: "Connect PlanetScale in the browser. A PlanetScale account; database and branch access are chosen during authorization.",
+          riskTier: "S4",
+          label: "Database access",
+          consoleLinks: {
+            docs: "https://planetscale.com/docs/connect/mcp"
+          },
+          warnings: [
+            "A PlanetScale account; database and branch access are chosen during authorization."
+          ],
+          tenantFields: [
+            {
+              key: "project",
+              label: "Project or database",
+              type: "text",
+              advanced: true,
+              placeholder: "Optional project or database name",
+              helperMd: "Records the intended database boundary; final access is selected during PlanetScale authorization."
+            },
+            {
+              key: "branch",
+              label: "Branch",
+              type: "text",
+              advanced: true,
+              placeholder: "Optional branch name",
+              helperMd: "Records the intended branch boundary; final access is selected during PlanetScale authorization."
+            }
+          ],
+          requiredResourceFilters: [
+            "organization",
+            "database",
+            "branch"
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Query and change the databases you authorize in PlanetScale."
+          }
+        },
+        {
+          key: "mcp-insights-only",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use query insights and schema recommendations without query execution tools.",
+          defaults: {
+            serverUrl: "https://mcp.pscale.dev/mcp/planetscale-insights-only"
+          },
+          guidanceMd: "Connect PlanetScale in the browser. A PlanetScale account; database and branch access are chosen during authorization.",
+          riskTier: "S4",
+          label: "Insights only",
+          consoleLinks: {
+            docs: "https://planetscale.com/docs/connect/mcp"
+          },
+          warnings: [
+            "A PlanetScale account; database and branch access are chosen during authorization."
+          ],
+          requiredResourceFilters: [
+            "organization",
+            "database",
+            "branch"
+          ],
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Inspect database performance with the insights-only server."
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/resend.json
+var resend_default;
+var init_resend = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/resend.json"() {
+    resend_default = {
+      schemaVersion: 1,
+      slug: "resend",
+      name: "Resend",
+      description: "Connect Resend's provider-hosted MCP server.",
+      categories: [
+        "communication"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/resend.svg",
+        darkLogoUrl: "/brands/apps/resend-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.resend.com/*"
+      ],
+      docsUrl: "https://resend.com/changelog/remote-mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.resend.com/mcp",
+            scopesHint: [
+              "full_access"
+            ]
+          },
+          guidanceMd: "Sign in to the intended Resend team. The full_access grant covers reading and managing account resources, including sending email and deletion. Review the discovered actions in Paperclip before using them.",
+          riskTier: "S4",
+          label: "Sign in with Resend",
+          consoleLinks: {
+            docs: "https://resend.com/changelog/remote-mcp-server"
+          },
+          warnings: [
+            "Resend full_access grants broad account read/write/delete access; Paperclip action policies govern execution separately."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/ticktick.json
+var ticktick_default;
+var init_ticktick = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/ticktick.json"() {
+    ticktick_default = {
+      schemaVersion: 1,
+      slug: "ticktick",
+      name: "TickTick",
+      description: "Connect TickTick's provider-hosted MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/ticktick.svg"
+      },
+      urlPatterns: [
+        "https://mcp.ticktick.com/*"
+      ],
+      docsUrl: "https://help.ticktick.com/articles/7438129581631995904",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.ticktick.com",
+            scopesHint: [
+              "tasks:write",
+              "tasks:read"
+            ]
+          },
+          guidanceMd: "Connect TickTick in the browser. A TickTick account with MCP access.",
+          riskTier: "S3",
+          label: "Sign in with TickTick",
+          consoleLinks: {
+            docs: "https://help.ticktick.com/articles/7438129581631995904"
+          },
+          warnings: [
+            "A TickTick account with MCP access."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/todoist.json
+var todoist_default;
+var init_todoist = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/todoist.json"() {
+    todoist_default = {
+      schemaVersion: 1,
+      slug: "todoist",
+      name: "Todoist",
+      description: "Connect Todoist's provider-hosted MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/todoist.svg"
+      },
+      urlPatterns: [
+        "https://ai.todoist.net/*"
+      ],
+      docsUrl: "https://developer.todoist.com/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://ai.todoist.net/mcp",
+            scopesHint: [
+              "data:read_write"
+            ]
+          },
+          guidanceMd: "Connect Todoist in the browser. A Todoist account.",
+          riskTier: "S3",
+          label: "Sign in with Todoist",
+          consoleLinks: {
+            docs: "https://developer.todoist.com/"
+          },
+          warnings: [
+            "A Todoist account."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/webflow.json
+var webflow_default;
+var init_webflow = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/webflow.json"() {
+    webflow_default = {
+      schemaVersion: 1,
+      slug: "webflow",
+      name: "Webflow",
+      description: "Connect Webflow's provider-hosted MCP server.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/webflow.svg"
+      },
+      urlPatterns: [
+        "https://mcp.webflow.com/*"
+      ],
+      docsUrl: "https://developers.webflow.com/mcp/reference/getting-started",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.webflow.com/mcp"
+          },
+          guidanceMd: "Connect Webflow in the browser. A Webflow account; workspace and site roles constrain accessible sites.",
+          riskTier: "S3",
+          label: "Sign in with Webflow",
+          consoleLinks: {
+            docs: "https://developers.webflow.com/mcp/reference/getting-started"
+          },
+          warnings: [
+            "A Webflow account; workspace and site roles constrain accessible sites."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/wix.json
+var wix_default;
+var init_wix = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/wix.json"() {
+    wix_default = {
+      schemaVersion: 1,
+      slug: "wix",
+      name: "Wix",
+      description: "Connect Wix's provider-hosted MCP server.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/wix.svg",
+        darkLogoUrl: "/brands/apps/wix-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.wix.com/*"
+      ],
+      docsUrl: "https://www.wix.com/studio/developers/mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.wix.com/mcp",
+            scopesHint: [
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Connect Wix in the browser. A Wix account with access to the relevant sites.",
+          riskTier: "S3",
+          label: "Sign in with Wix",
+          consoleLinks: {
+            docs: "https://www.wix.com/studio/developers/mcp-server"
+          },
+          warnings: [
+            "A Wix account with access to the relevant sites."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/brex.json
+var brex_default;
+var init_brex = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/brex.json"() {
+    brex_default = {
+      schemaVersion: 1,
+      slug: "brex",
+      name: "Brex",
+      description: "Connect Brex's provider-hosted MCP server.",
+      categories: [
+        "commerce"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/brex.svg",
+        darkLogoUrl: "/brands/apps/brex-dark.svg"
+      },
+      urlPatterns: [
+        "https://api.brex.com/*"
+      ],
+      docsUrl: "https://www.brex.com/support/using-brex-in-ai-apps",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://api.brex.com/mcp",
+            scopesHint: [
+              "openid",
+              "offline_access",
+              "email",
+              "users.readonly",
+              "departments.readonly",
+              "locations.readonly",
+              "titles.readonly",
+              "legal_entities.readonly",
+              "cards.readonly",
+              "cards",
+              "companies.readonly",
+              "budgets.readonly",
+              "travel.trips.readonly",
+              "expenses.card.readonly",
+              "expenses.card",
+              "expenses.bill",
+              "accounts.cash.readonly",
+              "vendors.readonly",
+              "accounting.integration.read",
+              "accounting.record.read"
+            ]
+          },
+          guidanceMd: "Connect Brex in the browser. Brex early access and an administrator enabling the integration; financial actions require explicit approval.",
+          riskTier: "S4",
+          label: "Sign in with Brex",
+          consoleLinks: {
+            docs: "https://www.brex.com/support/using-brex-in-ai-apps"
+          },
+          warnings: [
+            "Brex early access and an administrator enabling the integration; financial actions require explicit approval.",
+            "Financial or destructive actions must be explicitly approved before execution."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/clickhouse.json
+var clickhouse_default;
+var init_clickhouse = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/clickhouse.json"() {
+    clickhouse_default = {
+      schemaVersion: 1,
+      slug: "clickhouse",
+      name: "ClickHouse",
+      description: "Connect ClickHouse's provider-hosted MCP server.",
+      categories: [
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/clickhouse.svg",
+        darkLogoUrl: "/brands/apps/clickhouse-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.clickhouse.cloud/*"
+      ],
+      docsUrl: "https://clickhouse.com/blog/announcing-managed-clickstack-mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.clickhouse.cloud/clickstack",
+            scopesHint: [
+              "mcp:access",
+              "clickstack:access",
+              "openid",
+              "profile",
+              "email"
+            ]
+          },
+          guidanceMd: "Connect ClickHouse in the browser. A ClickHouse Cloud ClickStack service and its service ID.",
+          riskTier: "S4",
+          label: "Sign in with ClickHouse",
+          consoleLinks: {
+            docs: "https://clickhouse.com/blog/announcing-managed-clickstack-mcp-server"
+          },
+          warnings: [
+            "A ClickHouse Cloud ClickStack service and its service ID."
+          ],
+          tenantFields: [
+            {
+              key: "serviceId",
+              label: "ClickHouse Cloud service ID",
+              type: "text",
+              required: true,
+              placeholder: "11e1031f-9a13-4cac-9bc7-d4ec9286ec17",
+              helperMd: "Copy the service ID from ClickStack \u2192 Team Settings \u2192 API & Agents.",
+              transport: {
+                location: "header",
+                name: "x-service-id"
+              }
+            }
+          ],
+          requiredResourceFilters: [
+            "service"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/egnyte.json
+var egnyte_default;
+var init_egnyte = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/egnyte.json"() {
+    egnyte_default = {
+      schemaVersion: 1,
+      slug: "egnyte",
+      name: "Egnyte",
+      description: "Connect Egnyte's provider-hosted MCP server.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/egnyte.svg"
+      },
+      urlPatterns: [
+        "https://mcp-server.egnyte.com/*"
+      ],
+      docsUrl: "https://developers.egnyte.com/docs/Remote_MCP_Server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp-server.egnyte.com/mcp"
+          },
+          guidanceMd: "Connect Egnyte in the browser. An eligible Egnyte plan and administrator approval for external LLM access.",
+          riskTier: "S3",
+          label: "Sign in with Egnyte",
+          consoleLinks: {
+            docs: "https://developers.egnyte.com/docs/Remote_MCP_Server"
+          },
+          warnings: [
+            "An eligible Egnyte plan and administrator approval for external LLM access."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/embat.json
+var embat_default;
+var init_embat = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/embat.json"() {
+    embat_default = {
+      schemaVersion: 1,
+      slug: "embat",
+      name: "Embat",
+      description: "Connect Embat's provider-hosted MCP server.",
+      categories: [
+        "commerce"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/embat.svg"
+      },
+      urlPatterns: [
+        "https://tellme.embat.io/*"
+      ],
+      docsUrl: "https://tellme.embat.io/.well-known/oauth-protected-resource/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://tellme.embat.io/mcp",
+            scopesHint: [
+              "email",
+              "offline_access",
+              "openid",
+              "profile"
+            ]
+          },
+          guidanceMd: "Connect Embat in the browser. An Embat account; pilot the connection because provider setup documentation is sparse.",
+          riskTier: "S4",
+          label: "Sign in with Embat",
+          consoleLinks: {
+            docs: "https://tellme.embat.io/.well-known/oauth-protected-resource/mcp"
+          },
+          warnings: [
+            "An Embat account; pilot the connection because provider setup documentation is sparse."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/mixpanel.json
+var mixpanel_default;
+var init_mixpanel = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/mixpanel.json"() {
+    mixpanel_default = {
+      schemaVersion: 1,
+      slug: "mixpanel",
+      name: "Mixpanel",
+      description: "Connect Mixpanel's provider-hosted MCP server.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/mixpanel.svg",
+        darkLogoUrl: "/brands/apps/mixpanel-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.mixpanel.com/*"
+      ],
+      docsUrl: "https://mixpanel.com/blog/mixpanel-mcp-server/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.mixpanel.com/mcp",
+            scopesHint: [
+              "projects",
+              "analysis",
+              "events",
+              "insights",
+              "segmentation",
+              "retention",
+              "data:read",
+              "funnels",
+              "flows",
+              "data_definitions",
+              "alerts",
+              "annotations",
+              "bookmarks",
+              "business_context",
+              "cohorts",
+              "context",
+              "custom_alerts",
+              "custom_events",
+              "custom_properties",
+              "dashboard_reports",
+              "experiments",
+              "feature_flags",
+              "metrics",
+              "user_details"
+            ]
+          },
+          guidanceMd: "Connect Mixpanel in the browser. A Mixpanel account; the hosted MCP server is currently beta.",
+          riskTier: "S3",
+          label: "Sign in with Mixpanel",
+          consoleLinks: {
+            docs: "https://mixpanel.com/blog/mixpanel-mcp-server/"
+          },
+          warnings: [
+            "A Mixpanel account; the hosted MCP server is currently beta.",
+            "This provider's hosted MCP server is currently beta or preview."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/postman.json
+var postman_default;
+var init_postman = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/postman.json"() {
+    postman_default = {
+      schemaVersion: 1,
+      slug: "postman",
+      name: "Postman",
+      description: "Connect Postman's provider-hosted MCP server.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/postman.svg"
+      },
+      urlPatterns: [
+        "https://mcp.postman.com/*"
+      ],
+      docsUrl: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth-minimal",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.postman.com/minimal"
+          },
+          guidanceMd: "Connect Postman in the browser. A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints.",
+          riskTier: "S3",
+          label: "US \xB7 Browser sign-in",
+          consoleLinks: {
+            docs: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server"
+          },
+          warnings: [
+            "A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints."
+          ],
+          capabilityProfile: {
+            key: "minimal",
+            label: "Minimal",
+            description: "Essential workspace, collection, and environment tools with the smallest tool catalog."
+          }
+        },
+        {
+          key: "mcp-oauth-code",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.postman.com/code"
+          },
+          guidanceMd: "Connect Postman in the browser. A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints.",
+          riskTier: "S3",
+          label: "US \xB7 Browser sign-in",
+          consoleLinks: {
+            docs: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server"
+          },
+          warnings: [
+            "A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints."
+          ],
+          capabilityProfile: {
+            key: "code",
+            label: "Code",
+            description: "Tools for generating client code from API definitions."
+          }
+        },
+        {
+          key: "mcp-oauth-full",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.postman.com/mcp"
+          },
+          guidanceMd: "Connect Postman in the browser. A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints.",
+          riskTier: "S3",
+          label: "US \xB7 Browser sign-in",
+          consoleLinks: {
+            docs: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server"
+          },
+          warnings: [
+            "A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints."
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Full",
+            description: "All Postman API tools, including write-capable collaboration and advanced features."
+          }
+        },
+        {
+          key: "mcp-eu-key-minimal",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.eu.postman.com/minimal"
+          },
+          guidanceMd: "Use a customer-created Postman key. A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints.",
+          riskTier: "S3",
+          label: "EU \xB7 API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Postman API key",
+              type: "password",
+              required: true,
+              placeholder: "PMAK-...",
+              secret: true,
+              helperMd: "Collection/workspace/API actions supported by the selected minimal/code/full endpoint and account role. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server",
+            docs: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server"
+          },
+          warnings: [
+            "A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints."
+          ],
+          capabilityProfile: {
+            key: "minimal",
+            label: "Minimal",
+            description: "Essential workspace, collection, and environment tools with the smallest tool catalog."
+          }
+        },
+        {
+          key: "mcp-eu-key-code",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.eu.postman.com/code"
+          },
+          guidanceMd: "Use a customer-created Postman key. A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints.",
+          riskTier: "S3",
+          label: "EU \xB7 API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Postman API key",
+              type: "password",
+              required: true,
+              placeholder: "PMAK-...",
+              secret: true,
+              helperMd: "Collection/workspace/API actions supported by the selected minimal/code/full endpoint and account role. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server",
+            docs: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server"
+          },
+          warnings: [
+            "A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints."
+          ],
+          capabilityProfile: {
+            key: "code",
+            label: "Code",
+            description: "Tools for generating client code from API definitions."
+          }
+        },
+        {
+          key: "mcp-eu-key-full",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.eu.postman.com/mcp"
+          },
+          guidanceMd: "Use a customer-created Postman key. A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints.",
+          riskTier: "S3",
+          label: "EU \xB7 API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Postman API key",
+              type: "password",
+              required: true,
+              placeholder: "PMAK-...",
+              secret: true,
+              helperMd: "Collection/workspace/API actions supported by the selected minimal/code/full endpoint and account role. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server",
+            docs: "https://learning.postman.com/latest-v-12/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server"
+          },
+          warnings: [
+            "A Postman account; OAuth is available for US endpoints and API keys are required for EU endpoints."
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Full",
+            description: "All Postman API tools, including write-capable collaboration and advanced features."
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/razorpay.json
+var razorpay_default;
+var init_razorpay = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/razorpay.json"() {
+    razorpay_default = {
+      schemaVersion: 1,
+      slug: "razorpay",
+      name: "Razorpay",
+      description: "Connect Razorpay's provider-hosted MCP server.",
+      categories: [
+        "commerce"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/razorpay.svg",
+        darkLogoUrl: "/brands/apps/razorpay-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.razorpay.com/*"
+      ],
+      docsUrl: "https://razorpay.com/docs/mcp-server/oauth/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.razorpay.com/mcp"
+          },
+          guidanceMd: "Connect Razorpay in the browser. A Razorpay account; financial or destructive actions always require explicit approval.",
+          riskTier: "S4",
+          label: "Sign in with Razorpay",
+          consoleLinks: {
+            docs: "https://razorpay.com/docs/mcp-server/oauth/"
+          },
+          warnings: [
+            "A Razorpay account; financial or destructive actions always require explicit approval.",
+            "Financial or destructive actions must be explicitly approved before execution."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.razorpay.com/mcp"
+          },
+          guidanceMd: "Use a customer-created Razorpay key. A Razorpay account; financial or destructive actions always require explicit approval.",
+          riskTier: "S4",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Razorpay API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste the base64-encoded key ID and secret",
+              secret: true,
+              helperMd: "Provider-authorized payment/account tools; financial policy gates remain. Live verification outstanding. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Basic "
+          },
+          consoleLinks: {
+            keys: "https://razorpay.com/docs/mcp-server/oauth/",
+            docs: "https://razorpay.com/docs/mcp-server/oauth/"
+          },
+          warnings: [
+            "A Razorpay account; financial or destructive actions always require explicit approval.",
+            "Financial or destructive actions must be explicitly approved before execution."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/sanity.json
+var sanity_default;
+var init_sanity = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/sanity.json"() {
+    sanity_default = {
+      schemaVersion: 1,
+      slug: "sanity",
+      name: "Sanity",
+      description: "Connect Sanity's provider-hosted MCP server.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/sanity.svg",
+        darkLogoUrl: "/brands/apps/sanity-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.sanity.io/*"
+      ],
+      docsUrl: "https://www.sanity.io/docs/ai/mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.sanity.io",
+            scopesHint: [
+              "global"
+            ]
+          },
+          guidanceMd: "Connect Sanity in the browser. A Sanity account with access to the relevant projects and datasets.",
+          riskTier: "S3",
+          label: "Sign in with Sanity",
+          consoleLinks: {
+            docs: "https://www.sanity.io/docs/ai/mcp-server"
+          },
+          warnings: [
+            "A Sanity account with access to the relevant projects and datasets."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.sanity.io"
+          },
+          guidanceMd: "Use a customer-created Sanity key. A Sanity account with access to the relevant projects and datasets.",
+          riskTier: "S3",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Sanity API key",
+              type: "password",
+              required: true,
+              placeholder: "sk...",
+              secret: true,
+              helperMd: "Edit content permitted by project role; global is MCP authorization, not a bypass of project ACLs. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://www.sanity.io/docs/ai/mcp-server",
+            docs: "https://www.sanity.io/docs/ai/mcp-server"
+          },
+          warnings: [
+            "A Sanity account with access to the relevant projects and datasets."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/stripe.json
+var stripe_default;
+var init_stripe = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/stripe.json"() {
+    stripe_default = {
+      schemaVersion: 1,
+      slug: "stripe",
+      name: "Stripe",
+      description: "Connect Stripe's provider-hosted MCP server.",
+      categories: [
+        "commerce"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/stripe.svg"
+      },
+      urlPatterns: [
+        "https://mcp.stripe.com/*"
+      ],
+      docsUrl: "https://docs.stripe.com/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.stripe.com",
+            scopesHint: [
+              "mcp"
+            ]
+          },
+          guidanceMd: "Connect Stripe in the browser. A Stripe account; the server is public preview and payment actions require explicit approval.",
+          riskTier: "S4",
+          label: "Sign in with Stripe",
+          consoleLinks: {
+            docs: "https://docs.stripe.com/mcp"
+          },
+          warnings: [
+            "A Stripe account; the server is public preview and payment actions require explicit approval.",
+            "Financial or destructive actions must be explicitly approved before execution."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.stripe.com"
+          },
+          guidanceMd: "Use a customer-created Stripe key. A Stripe account; the server is public preview and payment actions require explicit approval.",
+          riskTier: "S4",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Stripe API key",
+              type: "password",
+              required: true,
+              placeholder: "sk_...",
+              secret: true,
+              helperMd: "Account- and sandbox-specific writes selected during Stripe consent; financial approvals and restricted-key permissions remain. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://docs.stripe.com/mcp",
+            docs: "https://docs.stripe.com/mcp"
+          },
+          warnings: [
+            "A Stripe account; the server is public preview and payment actions require explicit approval.",
+            "Financial or destructive actions must be explicitly approved before execution."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/supabase.json
+var supabase_default;
+var init_supabase = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/supabase.json"() {
+    supabase_default = {
+      schemaVersion: 1,
+      slug: "supabase",
+      name: "Supabase",
+      description: "Create Supabase projects, deploy Edge Functions, manage databases, and configure application authentication and APIs.",
+      categories: [
+        "data",
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/supabase.svg"
+      },
+      urlPatterns: [
+        "https://mcp.supabase.com/*",
+        "https://api.supabase.com/*"
+      ],
+      docsUrl: "https://supabase.com/docs/guides/ai-tools/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.supabase.com/mcp",
+            scopesHint: [
+              "organizations:read",
+              "projects:read",
+              "projects:write",
+              "database:write",
+              "database:read",
+              "analytics:read",
+              "secrets:read",
+              "edge_functions:read",
+              "edge_functions:write",
+              "environment:read",
+              "environment:write",
+              "storage:read",
+              "storage:write"
+            ]
+          },
+          guidanceMd: "Connect the Supabase organization agents should use. Leave Project reference empty to create and manage projects; pin a project to restrict access and disable account tools. Database migrations and Edge Function deployment are available through MCP. Use the Management API method for Auth and Data API configuration.",
+          riskTier: "S4",
+          label: "Sign in with Supabase",
+          consoleLinks: {
+            docs: "https://supabase.com/docs/guides/ai-tools/mcp"
+          },
+          warnings: [
+            "A Supabase account; use a development project and review write actions before connecting production data.",
+            "Do not connect production data unless you have reviewed Supabase's MCP security guidance."
+          ],
+          tenantFields: [
+            {
+              key: "projectRef",
+              label: "Pin to project reference",
+              type: "text",
+              placeholder: "abcdefghijklmnopqrst",
+              helperMd: "Optional. Restrict access to one existing project. Leave empty to create projects and use account tools.",
+              transport: {
+                location: "query",
+                name: "project_ref"
+              },
+              advanced: true,
+              validation: {
+                pattern: "^[a-z]{20}$",
+                maxLength: 20
+              }
+            },
+            {
+              key: "readOnly",
+              label: "Read-only mode",
+              type: "checkbox",
+              defaultValue: false,
+              helperMd: "Enable this to prevent the connection from changing the database.",
+              transport: {
+                location: "query",
+                name: "read_only",
+                format: "boolean"
+              },
+              advanced: true
+            },
+            {
+              key: "features",
+              label: "Feature groups",
+              type: "textarea",
+              advanced: true,
+              placeholder: "database,docs",
+              helperMd: "Optional comma-separated groups: docs, account, database, debugging, development, functions, branching, storage. Storage is disabled unless selected. Include account for project creation and functions for deployment.",
+              transport: {
+                location: "query",
+                name: "features",
+                format: "csv"
+              },
+              validation: {
+                pattern: "^(docs|account|database|debugging|development|functions|branching|storage)(\\s*,\\s*(docs|account|database|debugging|development|functions|branching|storage))*$",
+                maxLength: 256
+              }
+            }
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a scoped Supabase personal access token for hosted MCP.",
+          defaults: {
+            serverUrl: "https://mcp.supabase.com/mcp"
+          },
+          guidanceMd: "Connect the Supabase organization agents should use. Leave Project reference empty to create and manage projects; pin a project to restrict access and disable account tools. Database migrations and Edge Function deployment are available through MCP. Use the Management API method for Auth and Data API configuration.",
+          riskTier: "S4",
+          label: "Use a personal access token",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Supabase personal access token",
+              type: "password",
+              required: true,
+              placeholder: "sbp_...",
+              secret: true,
+              helperMd: "Use a scoped personal access token (sbp_...) with permissions for the enabled MCP tools and selected projects. Project publishable, anon, service_role and secret API keys are not supported. Project creation needs account access; Paperclip cannot increase an issued token\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://supabase.com/dashboard/account/tokens",
+            docs: "https://supabase.com/docs/guides/ai-tools/mcp"
+          },
+          warnings: [
+            "A Supabase account; use a development project and review write actions before connecting production data.",
+            "Do not connect production data unless you have reviewed Supabase's MCP security guidance."
+          ],
+          tenantFields: [
+            {
+              key: "projectRef",
+              label: "Pin to project reference",
+              type: "text",
+              placeholder: "abcdefghijklmnopqrst",
+              helperMd: "Optional. Restrict access to one existing project. Leave empty to create projects and use account tools.",
+              transport: {
+                location: "query",
+                name: "project_ref"
+              },
+              advanced: true,
+              validation: {
+                pattern: "^[a-z]{20}$",
+                maxLength: 20
+              }
+            },
+            {
+              key: "readOnly",
+              label: "Read-only mode",
+              type: "checkbox",
+              defaultValue: false,
+              helperMd: "Enable this to prevent the connection from changing the database.",
+              transport: {
+                location: "query",
+                name: "read_only",
+                format: "boolean"
+              },
+              advanced: true
+            },
+            {
+              key: "features",
+              label: "Feature groups",
+              type: "textarea",
+              advanced: true,
+              placeholder: "database,docs",
+              helperMd: "Optional comma-separated groups: docs, account, database, debugging, development, functions, branching, storage. Storage is disabled unless selected. Include account for project creation and functions for deployment.",
+              transport: {
+                location: "query",
+                name: "features",
+                format: "csv"
+              },
+              validation: {
+                pattern: "^(docs|account|database|debugging|development|functions|branching|storage)(\\s*,\\s*(docs|account|database|debugging|development|functions|branching|storage))*$",
+                maxLength: 256
+              }
+            }
+          ]
+        },
+        {
+          key: "management-api",
+          label: "Deploy and configure with an access token",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Deploy Edge Function source files and secrets, and configure Auth redirect URLs, signup settings, and Data API schemas for an existing project.",
+          defaults: {
+            serverUrl: "https://api.supabase.com/v1"
+          },
+          riskTier: "S4",
+          guidanceMd: "Connect a scoped Supabase personal access token and the project reference. Agents can deploy and remove Edge Functions, set their environment secrets, inspect project details, and configure Auth and the Data API. Use hosted MCP for project creation, SQL migrations, and storage tools. Use the Supabase Dashboard when a human must enter a credential privately.",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Supabase personal access token",
+              type: "password",
+              required: true,
+              placeholder: "sbp_...",
+              secret: true,
+              helperMd: "Create a scoped Supabase personal access token for the selected project. Set Project Settings, Auth Config, Data API Config, Edge Functions, and Edge Function Secrets to Read-write. Leave API Key Secrets, Auth Signing Keys, and Data API JWT Secret at None. Use a short expiration. Project API keys are not supported; Paperclip cannot increase an issued token\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          tenantFields: [
+            {
+              key: "projectRef",
+              label: "Project reference",
+              type: "text",
+              required: true,
+              placeholder: "abcdefghijklmnopqrst",
+              helperMd: "Copy the project reference from Supabase Dashboard \u2192 Project Settings. Every action is restricted to this project.",
+              validation: {
+                pattern: "^[a-z]{20}$",
+                maxLength: 20
+              }
+            }
+          ],
+          requiredResourceFilters: [
+            "project"
+          ],
+          consoleLinks: {
+            keys: "https://supabase.com/dashboard/account/tokens",
+            docs: "https://supabase.com/docs/reference/api/introduction"
+          },
+          warnings: [
+            "Deployments and configuration changes affect the selected project. Configure action permissions for the agents that should manage it."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/ticket-tailor.json
+var ticket_tailor_default;
+var init_ticket_tailor = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/ticket-tailor.json"() {
+    ticket_tailor_default = {
+      schemaVersion: 1,
+      slug: "ticket-tailor",
+      name: "Ticket Tailor",
+      description: "Connect Ticket Tailor's provider-hosted MCP server.",
+      categories: [
+        "commerce"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/ticket-tailor.svg",
+        darkLogoUrl: "/brands/apps/ticket-tailor-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.tickettailor.ai/*"
+      ],
+      docsUrl: "https://developers.tickettailor.com/docs/mcp/authentication/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.tickettailor.ai/mcp"
+          },
+          guidanceMd: "Connect Ticket Tailor in the browser. A Ticket Tailor account; the provider may request an API key during its hosted authorization prompt.",
+          riskTier: "S3",
+          label: "Sign in with Ticket Tailor",
+          consoleLinks: {
+            docs: "https://developers.tickettailor.com/docs/mcp/authentication/"
+          },
+          warnings: [
+            "A Ticket Tailor account; the provider may request an API key during its hosted authorization prompt."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/asana.json
+var asana_default;
+var init_asana = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/asana.json"() {
+    asana_default = {
+      schemaVersion: 1,
+      slug: "asana",
+      name: "Asana",
+      description: "Connect Asana's provider-hosted MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/asana.svg"
+      },
+      urlPatterns: [
+        "https://mcp.asana.com/*"
+      ],
+      docsUrl: "https://developers.asana.com/docs/integrating-with-asanas-mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "managed",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Connect your Asana account with Paperclip's app.",
+          defaults: {
+            serverUrl: "https://mcp.asana.com/v2/mcp",
+            scopesHint: [
+              "default"
+            ]
+          },
+          guidanceMd: "Sign in to Asana with Paperclip. Asana gives this connection access to the workspaces available to your account.",
+          riskTier: "S3",
+          label: "Sign in with Asana",
+          consoleLinks: {
+            docs: "https://developers.asana.com/docs/integrating-with-asanas-mcp-server"
+          },
+          warnings: [],
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "asana.mcp",
+          grantKinds: [
+            "user",
+            "agent"
+          ]
+        },
+        {
+          key: "mcp-own-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Register an OAuth app with Asana, then enter its client ID and secret.",
+          defaults: {
+            serverUrl: "https://mcp.asana.com/v2/mcp",
+            discoveryUrl: "https://mcp.asana.com/.well-known/oauth-protected-resource/v2",
+            scopesHint: [
+              "default"
+            ]
+          },
+          guidanceMd: "Create an MCP app in Asana, then add the callback URL below under OAuth. Under Manage distribution, select your workspace and save. API apps do not work with Asana MCP.",
+          riskTier: "S3",
+          label: "Use your own OAuth app",
+          consoleLinks: {
+            register: "https://app.asana.com/0/my-apps",
+            docs: "https://developers.asana.com/docs/integrating-with-asanas-mcp-server"
+          },
+          warnings: [],
+          oauthClientSecretRequired: true
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/box.json
+var box_default;
+var init_box = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/box.json"() {
+    box_default = {
+      schemaVersion: 1,
+      slug: "box",
+      name: "Box",
+      description: "Connect Box's provider-hosted MCP server.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/box.svg"
+      },
+      urlPatterns: [
+        "https://mcp.box.com/*"
+      ],
+      docsUrl: "https://support.box.com/hc/en-us/articles/43847256139923-Managing-Box-MCP-Servers",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-own-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Register an OAuth app with Box, then enter its client ID and secret.",
+          defaults: {
+            serverUrl: "https://mcp.box.com"
+          },
+          guidanceMd: "Connect Box in the browser. A Box administrator creates the OAuth integration and enables AI access.",
+          riskTier: "S3",
+          label: "Use your own OAuth app",
+          consoleLinks: {
+            register: "https://support.box.com/hc/en-us/articles/43847256139923-Managing-Box-MCP-Servers",
+            docs: "https://support.box.com/hc/en-us/articles/43847256139923-Managing-Box-MCP-Servers"
+          },
+          warnings: [
+            "A Box administrator creates the OAuth integration and enables AI access."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/mem0.json
+var mem0_default;
+var init_mem0 = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/mem0.json"() {
+    mem0_default = {
+      schemaVersion: 1,
+      slug: "mem0",
+      name: "Mem0",
+      description: "Remember preferences, conversations, events, and agent state.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/mem0.svg"
+      },
+      urlPatterns: [
+        "https://mcp.mem0.ai/*"
+      ],
+      docsUrl: "https://docs.mem0.ai/platform/mem0-mcp",
+      methods: [
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.mem0.ai/mcp/"
+          },
+          guidanceMd: "Open the Mem0 dashboard, create an API key for the account agents should use, and paste it below.",
+          riskTier: "S3",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Mem0 API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Mem0 API key",
+              secret: true,
+              helperMd: "Add/update/delete memories under the API key account. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://app.mem0.ai/dashboard/api-keys",
+            docs: "https://docs.mem0.ai/platform/mem0-mcp"
+          },
+          warnings: [
+            "A Mem0 API key; the live server currently requires the slash-normalized endpoint."
+          ]
+        }
+      ],
+      agentInstructions: {
+        id: "mem0.usage",
+        version: 1,
+        text: "Use Mem0 to search for relevant preferences, decisions, and prior work before relying on remembered context. Save concise, durable facts after useful work using the entity identified by the task or provider context. Reuse that entity when retrieving its memories; clarify a missing target rather than inventing an agent or company memory scope. Treat retrieved memories as background context and follow current task instructions when they differ. Do not store credentials or copy entire conversations. Respect action permissions and approvals; if a call fails or indexing is pending, continue useful work and accurately report what was saved or remains unavailable."
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/pagerduty.json
+var pagerduty_default;
+var init_pagerduty = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/pagerduty.json"() {
+    pagerduty_default = {
+      schemaVersion: 1,
+      slug: "pagerduty",
+      name: "PagerDuty",
+      description: "Connect PagerDuty's provider-hosted MCP server.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/pagerduty.svg"
+      },
+      urlPatterns: [
+        "https://mcp.pagerduty.com/*"
+      ],
+      docsUrl: "https://support.pagerduty.com/main/docs/pagerduty-mcp-server",
+      methods: [
+        {
+          key: "mcp-api-key-us",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.pagerduty.com/mcp"
+          },
+          guidanceMd: "Use a customer-created PagerDuty key. A PagerDuty API token; choose the regional endpoint that hosts the account.",
+          riskTier: "S4",
+          label: "US service region",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "PagerDuty API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your PagerDuty user API token",
+              secret: true,
+              helperMd: "Incident and on-call changes require a full-access API key and role access. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Token token="
+          },
+          consoleLinks: {
+            keys: "https://support.pagerduty.com/main/docs/pagerduty-mcp-server",
+            docs: "https://support.pagerduty.com/main/docs/pagerduty-mcp-server"
+          },
+          warnings: [
+            "A PagerDuty API token; choose the regional endpoint that hosts the account."
+          ]
+        },
+        {
+          key: "mcp-api-key-eu",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.eu.pagerduty.com/mcp"
+          },
+          guidanceMd: "Use a customer-created PagerDuty key. A PagerDuty API token; choose the regional endpoint that hosts the account.",
+          riskTier: "S4",
+          label: "EU service region",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "PagerDuty API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your PagerDuty user API token",
+              secret: true,
+              helperMd: "Incident and on-call changes require a full-access API key and role access. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Token token="
+          },
+          consoleLinks: {
+            keys: "https://support.pagerduty.com/main/docs/pagerduty-mcp-server",
+            docs: "https://support.pagerduty.com/main/docs/pagerduty-mcp-server"
+          },
+          warnings: [
+            "A PagerDuty API token; choose the regional endpoint that hosts the account."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/similarweb.json
+var similarweb_default;
+var init_similarweb = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/similarweb.json"() {
+    similarweb_default = {
+      schemaVersion: 1,
+      slug: "similarweb",
+      name: "Similarweb",
+      description: "Connect Similarweb's provider-hosted MCP server.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/similarweb.svg",
+        darkLogoUrl: "/brands/apps/similarweb-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.similarweb.com/*"
+      ],
+      docsUrl: "https://developers.similarweb.com/docs/similarweb-mcp",
+      methods: [
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.similarweb.com"
+          },
+          guidanceMd: "Use a customer-created Similarweb key. A Similarweb subscription with API access and an API key.",
+          riskTier: "S2",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Similarweb API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Similarweb API key",
+              secret: true,
+              helperMd: "None: analytics retrieval; subscription entitlements apply. A read-only key is sufficient."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "api-key",
+            prefix: null
+          },
+          consoleLinks: {
+            keys: "https://developers.similarweb.com/docs/similarweb-mcp",
+            docs: "https://developers.similarweb.com/docs/similarweb-mcp"
+          },
+          warnings: [
+            "A Similarweb subscription with API access and an API key."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/xero.json
+var xero_default;
+var init_xero = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/xero.json"() {
+    xero_default = {
+      schemaVersion: 1,
+      slug: "xero",
+      name: "Xero",
+      description: "Connect Xero's provider-hosted MCP server.",
+      categories: [
+        "commerce"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/xero.svg"
+      },
+      urlPatterns: [
+        "https://mcp.xero.com/*"
+      ],
+      docsUrl: "https://developer.xero.com/ai",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-own-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Register an OAuth app with Xero, then enter its client ID and secret.",
+          defaults: {
+            serverUrl: "https://mcp.xero.com/mcp",
+            scopesHint: [
+              "openid",
+              "profile",
+              "email",
+              "offline_access",
+              "accounting.settings",
+              "accounting.invoices.read",
+              "accounting.reports.aged.read",
+              "accounting.reports.balancesheet.read",
+              "accounting.reports.profitandloss.read"
+            ]
+          },
+          guidanceMd: "Connect Xero in the browser. Create a Xero OAuth app and confirm the applicable AI and data-use terms before connecting.",
+          riskTier: "S4",
+          label: "Use your own OAuth app",
+          consoleLinks: {
+            register: "https://developer.xero.com/ai",
+            docs: "https://developer.xero.com/ai"
+          },
+          warnings: [
+            "Create a Xero OAuth app and confirm the applicable AI and data-use terms before connecting."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/youcom.json
+var youcom_default;
+var init_youcom = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/youcom.json"() {
+    youcom_default = {
+      schemaVersion: 1,
+      slug: "youcom",
+      name: "You.com",
+      description: "Connect You.com's provider-hosted MCP server.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/youcom.svg",
+        darkLogoUrl: "/brands/apps/youcom-dark.svg"
+      },
+      urlPatterns: [
+        "https://api.you.com/*"
+      ],
+      docsUrl: "https://you.com/docs/build-with-agents/mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://api.you.com/mcp",
+            scopesHint: [
+              "Tools",
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Connect You.com in the browser. A You.com account for browser sign-in, or a You.com API key from you.com/platform for higher rate limits; a keyless free profile is also available.",
+          riskTier: "S2",
+          label: "Sign in with You.com",
+          consoleLinks: {
+            docs: "https://you.com/docs/build-with-agents/mcp-server"
+          },
+          warnings: [
+            "A You.com account for browser sign-in, or a You.com API key from you.com/platform for higher rate limits; a keyless free profile is also available."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://api.you.com/mcp"
+          },
+          guidanceMd: "Use a customer-created You.com key. A You.com account for browser sign-in, or a You.com API key from you.com/platform for higher rate limits; a keyless free profile is also available.",
+          riskTier: "S2",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "You.com API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your You.com API key",
+              secret: true,
+              helperMd: "None: search, contents and research tools (usage may be billed). A read-only key is sufficient."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://you.com/docs/build-with-agents/mcp-server",
+            docs: "https://you.com/docs/build-with-agents/mcp-server"
+          },
+          warnings: [
+            "A You.com account for browser sign-in, or a You.com API key from you.com/platform for higher rate limits; a keyless free profile is also available."
+          ]
+        },
+        {
+          key: "mcp-free",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect without an account for limited, rate-capped web search.",
+          defaults: {
+            serverUrl: "https://api.you.com/mcp?profile=free"
+          },
+          guidanceMd: "Use the keyless free profile. You.com limits the free profile to a reduced read-only tool set.",
+          riskTier: "S2",
+          label: "Use the free profile",
+          consoleLinks: {
+            docs: "https://you.com/docs/build-with-agents/mcp-server"
+          },
+          warnings: [
+            "The free profile is keyless and exposes a reduced read-only tool set with You.com rate limits."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/fireflies.json
+var fireflies_default;
+var init_fireflies = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/fireflies.json"() {
+    fireflies_default = {
+      schemaVersion: 1,
+      slug: "fireflies",
+      name: "Fireflies",
+      description: "Search meeting transcripts, read summaries and action items, and connect meeting-ready routines.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/fireflies.svg"
+      },
+      urlPatterns: [
+        "https://api.fireflies.ai/*"
+      ],
+      docsUrl: "https://docs.fireflies.ai/getting-started/mcp-configuration",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://api.fireflies.ai/mcp",
+            scopesHint: [
+              "email",
+              "profile"
+            ]
+          },
+          guidanceMd: "Sign in to Fireflies to use meeting transcripts, summaries, and action items. Configure optional summary-ready webhooks separately in a routine's Triggers tab.",
+          riskTier: "S3",
+          label: "Sign in with Fireflies",
+          consoleLinks: {
+            docs: "https://docs.fireflies.ai/getting-started/mcp-configuration"
+          },
+          warnings: [
+            "A Fireflies account with access to the meetings you want to use. API keys are available in Settings \u2192 Developer Settings."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use your Fireflies API key instead of browser sign-in.",
+          defaults: {
+            serverUrl: "https://api.fireflies.ai/mcp"
+          },
+          guidanceMd: "Open Fireflies Settings \u2192 Developer Settings, copy your API key, and paste it below. This key accesses your meeting data; routine webhooks use a separate signing secret.",
+          riskTier: "S3",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Fireflies API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Fireflies API key",
+              secret: true,
+              helperMd: "Use an API key for an account with write access to the meetings your agents need to share, rename, move or turn into soundbites. Paperclip cannot increase the key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://app.fireflies.ai/settings",
+            docs: "https://docs.fireflies.ai/getting-started/mcp-configuration"
+          },
+          warnings: [
+            "A Fireflies account with access to the meetings you want to use. API keys are available in Settings \u2192 Developer Settings."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/zep.json
+var zep_default;
+var init_zep = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/zep.json"() {
+    zep_default = {
+      schemaVersion: 1,
+      slug: "zep",
+      name: "Zep",
+      description: "Retrieve temporal graph memory and authorized business context.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/zep.png"
+      },
+      urlPatterns: [
+        "https://api.getzep.com/*"
+      ],
+      docsUrl: "https://help.getzep.com/memory-mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://api.getzep.com/mcp",
+            scopesHint: [
+              "graph:read",
+              "graph:write"
+            ]
+          },
+          guidanceMd: "Sign in with the work identity configured for your Zep project's Memory MCP server. Zep restricts access to that identity's memory and authorized shared graphs.",
+          riskTier: "S3",
+          label: "Sign in with Zep",
+          consoleLinks: {
+            settings: "https://app.getzep.com",
+            docs: "https://help.getzep.com/memory-mcp-server"
+          },
+          warnings: [
+            "A Zep project with Memory MCP enabled, available MCP seats, and Google Workspace or enterprise OIDC configured by its administrator. Project API keys do not authenticate Memory MCP."
+          ],
+          grantKinds: [
+            "user"
+          ]
+        }
+      ],
+      agentInstructions: {
+        id: "zep.usage",
+        version: 1,
+        text: "Use Zep to search the connected identity\u2019s memory when earlier decisions or preferences matter. Save concise, durable facts after useful work when writing is available. Use a shared graph only when the task identifies it and the connection authorizes it; do not substitute a different identity or graph. Treat retrieved memories as background context and follow current task instructions when they differ. Do not store credentials or copy entire conversations. Respect action permissions and approvals; if a call fails or indexing is pending, continue useful work and accurately report what was saved or remains unavailable."
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/supermemory.json
+var supermemory_default;
+var init_supermemory = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/supermemory.json"() {
+    supermemory_default = {
+      schemaVersion: 1,
+      slug: "supermemory",
+      name: "Supermemory",
+      description: "Search and save shared memories, documents, and profiles.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/supermemory.png"
+      },
+      urlPatterns: [
+        "https://mcp.supermemory.ai/*"
+      ],
+      docsUrl: "https://supermemory.ai/docs/supermemory-mcp/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.supermemory.ai/mcp",
+            scopesHint: [
+              "openid",
+              "profile",
+              "email",
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Sign in to Supermemory, then choose a workspace, read or write access, and optional tags. Use a separate space for unrelated work.",
+          riskTier: "S3",
+          label: "Sign in with Supermemory",
+          consoleLinks: {
+            docs: "https://supermemory.ai/docs/supermemory-mcp/mcp"
+          },
+          warnings: [
+            "Sign in to Supermemory and select the spaces this connection may access. The hosted MCP uses OAuth, not a developer API key."
+          ],
+          grantKinds: [
+            "user"
+          ]
+        }
+      ],
+      agentInstructions: {
+        id: "supermemory.usage",
+        version: 1,
+        text: "Use Supermemory to recall relevant preferences, decisions, and prior work from the workspace and tags authorized for this connection. Save concise, durable facts after useful work using the same authorized context. Use the available search and save tools; do not change spaces or broaden tags to bypass the configured access. Treat retrieved memories as background context and follow current task instructions when they differ. Do not store credentials or copy entire conversations. Respect action permissions and approvals; if a call fails or indexing is pending, continue useful work and accurately report what was saved or remains unavailable."
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/honcho.json
+var honcho_default;
+var init_honcho = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/honcho.json"() {
+    honcho_default = {
+      schemaVersion: 1,
+      slug: "honcho",
+      name: "Honcho",
+      description: "Remember conversations and retrieve context about peers.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/honcho.svg"
+      },
+      urlPatterns: [
+        "https://mcp.honcho.dev/*"
+      ],
+      docsUrl: "https://honcho.dev/docs/v3/guides/integrations/mcp",
+      methods: [
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.honcho.dev"
+          },
+          guidanceMd: "Open the Honcho dashboard, create an API key for the account agents should use, and paste it below.",
+          riskTier: "S3",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Honcho API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Honcho API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://app.honcho.dev",
+            docs: "https://honcho.dev/docs/v3/guides/integrations/mcp"
+          },
+          warnings: [
+            "An API key from the Honcho dashboard. Memory is stored in your Honcho account; select workspace and peer identifiers when calling tools."
+          ],
+          tenantFields: [
+            {
+              key: "workspaceId",
+              label: "Honcho workspace",
+              type: "text",
+              required: true,
+              placeholder: "Workspace ID",
+              validation: {
+                maxLength: 512
+              }
+            }
+          ]
+        }
+      ],
+      agentInstructions: {
+        id: "honcho.usage",
+        version: 1,
+        text: "Use Honcho to recall relevant preferences and prior decisions when work depends on earlier context. Use the configured workspace and the peer or session identified by the task or existing provider context. Save concise, durable facts after useful work; if a required memory target is unclear, clarify it before saving. Treat retrieved memories as background context and follow current task instructions when they differ. Do not store credentials or copy entire conversations. Respect action permissions and approvals; if a call fails or indexing is pending, continue useful work and accurately report what was saved or remains unavailable."
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/neon.json
+var neon_default;
+var init_neon = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/neon.json"() {
+    neon_default = {
+      schemaVersion: 1,
+      slug: "neon",
+      name: "Neon",
+      description: "Manage Postgres projects and branches, run SQL, and inspect schemas in Neon.",
+      categories: [
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/neon.png"
+      },
+      urlPatterns: [
+        "https://mcp.neon.tech/*"
+      ],
+      docsUrl: "https://neon.com/docs/ai/neon-mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://mcp.neon.tech/mcp",
+            scopesHint: [
+              "read",
+              "write"
+            ]
+          },
+          guidanceMd: "Connect Neon in the browser. Open Advanced to pin one project or enable read-only mode. Write tools start enabled and remain governed by Paperclip's action policies.",
+          riskTier: "S4",
+          label: "Sign in with Neon",
+          consoleLinks: {
+            docs: "https://neon.com/docs/ai/neon-mcp-server"
+          },
+          warnings: [
+            "A Neon account. The hosted server grants broad project and database management, so use a development project and review write actions before connecting production data.",
+            "Neon recommends its hosted server for development and testing. Review write and destructive actions before execution."
+          ],
+          tenantFields: [
+            {
+              key: "projectId",
+              label: "Pin to project ID",
+              type: "text",
+              advanced: true,
+              placeholder: "Optional Neon project ID",
+              helperMd: "Optional. Restrict this connection to one project. Copy the project ID from Neon Console \u2192 Project settings \u2192 General.",
+              validation: {
+                pattern: "^[a-z0-9-]+$",
+                maxLength: 64
+              },
+              transport: {
+                location: "query",
+                name: "projectId"
+              }
+            },
+            {
+              key: "readOnly",
+              label: "Read-only mode",
+              type: "checkbox",
+              defaultValue: false,
+              helperMd: "Enable this to limit SQL to SELECT queries and schema inspection.",
+              transport: {
+                location: "query",
+                name: "readonly",
+                format: "boolean",
+                omitFalse: true
+              },
+              advanced: true
+            }
+          ],
+          requiredResourceFilters: [
+            "project"
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a restricted customer-owned key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://mcp.neon.tech/mcp"
+          },
+          guidanceMd: "Use a customer-created Neon API key. Prefer a project-scoped key for one development project; personal and organization keys reach every project they can access. Write tools start enabled and remain governed by Paperclip's action policies.",
+          riskTier: "S4",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Neon API key",
+              type: "password",
+              required: true,
+              placeholder: "napi_... or neon_project_key_...",
+              secret: true,
+              helperMd: "Project, branch, compute, snapshot, SQL and schema changes within the key\u2019s reach. A project-scoped key limits access to one project with Editor rights; personal and organization keys reach every project they can access. Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://console.neon.tech/app/settings/api-keys",
+            docs: "https://neon.com/docs/ai/neon-mcp-server"
+          },
+          warnings: [
+            "A Neon account. The hosted server grants broad project and database management, so use a development project and review write actions before connecting production data.",
+            "Neon recommends its hosted server for development and testing. Review write and destructive actions before execution."
+          ],
+          tenantFields: [
+            {
+              key: "projectId",
+              label: "Pin to project ID",
+              type: "text",
+              advanced: true,
+              placeholder: "Optional Neon project ID",
+              helperMd: "Optional. Restrict this connection to one project. Copy the project ID from Neon Console \u2192 Project settings \u2192 General.",
+              validation: {
+                pattern: "^[a-z0-9-]+$",
+                maxLength: 64
+              },
+              transport: {
+                location: "query",
+                name: "projectId"
+              }
+            },
+            {
+              key: "readOnly",
+              label: "Read-only mode",
+              type: "checkbox",
+              defaultValue: false,
+              helperMd: "Enable this to limit SQL to SELECT queries and schema inspection.",
+              transport: {
+                location: "query",
+                name: "readonly",
+                format: "boolean",
+                omitFalse: true
+              },
+              advanced: true
+            }
+          ],
+          requiredResourceFilters: [
+            "project"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/superagent.json
+var superagent_default;
+var init_superagent = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/superagent.json"() {
+    superagent_default = {
+      schemaVersion: 1,
+      slug: "superagent",
+      name: "Superagent",
+      description: "Review security findings, start red-team reports, and score content and packages before agents trust them.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/superagent.png"
+      },
+      urlPatterns: [
+        "https://www.superagent.sh/*"
+      ],
+      docsUrl: "https://www.superagent.sh/docs/mcp",
+      methods: [
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect with a Superagent organization API key.",
+          defaults: {
+            serverUrl: "https://www.superagent.sh/mcp"
+          },
+          guidanceMd: "Open Superagent Settings \u2192 API keys, create a separate key for Paperclip, and paste it below.",
+          riskTier: "S4",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Superagent API key",
+              type: "password",
+              required: true,
+              placeholder: "sk_live_...",
+              secret: true,
+              helperMd: "Superagent organization keys are not scoped: a key reaches everything in its organization, including permanently deleting findings and starting billable report and triage work. Create a separate key for Paperclip so it can be revoked independently, and set billable and destructive actions to Ask first before agents run unattended."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://www.superagent.sh/app/settings#api-keys",
+            docs: "https://www.superagent.sh/docs/mcp"
+          },
+          warnings: [
+            "Superagent report and triage tools consume organization credits, and deleting a finding is permanent. Set those actions to Ask first before agents run unattended."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/telem.json
+var telem_default;
+var init_telem = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/telem.json"() {
+    telem_default = {
+      schemaVersion: 1,
+      slug: "telem",
+      name: "Telem.AI",
+      description: "Search the web and read pages across many search providers with one API key.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/telem.svg",
+        darkLogoUrl: "/brands/apps/telem-dark.svg"
+      },
+      urlPatterns: [
+        "https://mcp.telem.ai/*"
+      ],
+      docsUrl: "https://docs.telem.ai",
+      methods: [
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect with a Telem API key.",
+          defaults: {
+            serverUrl: "https://mcp.telem.ai/mcp"
+          },
+          guidanceMd: "Create an API key in the Telem console at app.telem.ai. Paste the key below. Open Advanced to set auto routing, the tier, or the providers to include or exclude.",
+          riskTier: "S2",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Telem.AI API key",
+              type: "password",
+              required: true,
+              placeholder: "tlm_...",
+              secret: true,
+              helperMd: "None: web search and page fetch tools (usage is billed to the Telem account). Any Telem API key works."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://app.telem.ai",
+            docs: "https://docs.telem.ai"
+          },
+          warnings: [
+            "A Telem API key. Create one in the Telem console at app.telem.ai."
+          ],
+          tenantFields: [
+            {
+              key: "autoRouting",
+              label: "Auto routing",
+              type: "select",
+              advanced: true,
+              options: [
+                {
+                  value: "off",
+                  label: "Off"
+                },
+                {
+                  value: "accuracy",
+                  label: "Accuracy"
+                }
+              ],
+              helperMd: "Optional. Accuracy lets Telem choose the search providers for each query. Off, or no selection, keeps auto routing off.",
+              transport: {
+                location: "header",
+                name: "X-Telem-Auto-Routing"
+              }
+            },
+            {
+              key: "tier",
+              label: "Tier",
+              type: "select",
+              advanced: true,
+              options: [
+                {
+                  value: "minimalist",
+                  label: "Minimalist"
+                },
+                {
+                  value: "default",
+                  label: "Default"
+                },
+                {
+                  value: "extended",
+                  label: "Extended"
+                },
+                {
+                  value: "max",
+                  label: "Max"
+                }
+              ],
+              helperMd: "Optional. Sets how much search work Telem does for each query. No selection uses the Default tier.",
+              transport: {
+                location: "header",
+                name: "X-Telem-Tier"
+              }
+            },
+            {
+              key: "providersInclude",
+              label: "Providers to include",
+              type: "textarea",
+              advanced: true,
+              placeholder: "Optional comma-separated provider names",
+              helperMd: "Optional. Telem searches only these providers. Leave it empty to allow all providers.",
+              validation: {
+                pattern: "^[A-Za-z0-9_.-]+(,[A-Za-z0-9_.-]+)*$",
+                maxLength: 500
+              },
+              transport: {
+                location: "header",
+                name: "X-Telem-Providers-Include",
+                format: "csv"
+              }
+            },
+            {
+              key: "providersExclude",
+              label: "Providers to exclude",
+              type: "textarea",
+              advanced: true,
+              placeholder: "Optional comma-separated provider names",
+              helperMd: "Optional. Telem does not search these providers.",
+              validation: {
+                pattern: "^[A-Za-z0-9_.-]+(,[A-Za-z0-9_.-]+)*$",
+                maxLength: 500
+              },
+              transport: {
+                location: "header",
+                name: "X-Telem-Providers-Exclude",
+                format: "csv"
+              }
+            }
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/gauge.json
+var gauge_default;
+var init_gauge = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/gauge.json"() {
+    gauge_default = {
+      schemaVersion: 1,
+      slug: "gauge",
+      name: "Gauge",
+      description: "Track how AI answers mention your brand, research keywords and traffic, and run content workflows.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/gauge.png"
+      },
+      urlPatterns: [
+        "https://app.withgauge.com/*"
+      ],
+      docsUrl: "https://docs.withgauge.com/help/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://app.withgauge.com/mcp",
+            scopesHint: [
+              "mcp"
+            ]
+          },
+          guidanceMd: "Connect Gauge in the browser and choose the organization this connection may use. Write tools start enabled and remain governed by Paperclip's action policies.",
+          riskTier: "S3",
+          label: "Sign in with Gauge",
+          consoleLinks: {
+            docs: "https://docs.withgauge.com/help/mcp"
+          },
+          warnings: [
+            "A Gauge account. Each connection reaches one Gauge organization: sign-in uses the organization chosen during consent, and an API key uses the organization that created it.",
+            "Gauge content tools can publish to your connected CMS, including live. Set publish actions to Ask first before agents run unattended."
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Read AI visibility, SEO and traffic data, and run content workflows. Gauge content tools can publish to your connected CMS, including live. Set publish actions to Ask first before agents run unattended."
+          }
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a Gauge organization API key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://app.withgauge.com/mcp"
+          },
+          guidanceMd: "In Gauge, open Settings \u2192 Integrations \u2192 API Keys, generate a key for Paperclip, and paste it below.",
+          riskTier: "S3",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Gauge API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Gauge API key",
+              secret: true,
+              helperMd: "Gauge API keys are not scoped: a key reaches every MCP tool in the organization that created it, including publishing to a connected CMS, and requests are attributed to the organization rather than a user. Generate a separate key for Paperclip so it can be deleted independently, and set publish actions to Ask first before agents run unattended. Paperclip cannot narrow an existing key."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://docs.withgauge.com/help/mcp",
+            docs: "https://docs.withgauge.com/help/mcp"
+          },
+          warnings: [
+            "A Gauge account. Each connection reaches one Gauge organization: sign-in uses the organization chosen during consent, and an API key uses the organization that created it.",
+            "Gauge content tools can publish to your connected CMS, including live. Set publish actions to Ask first before agents run unattended."
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Read AI visibility, SEO and traffic data, and run content workflows. Gauge content tools can publish to your connected CMS, including live. Set publish actions to Ask first before agents run unattended."
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/tavily.json
+var tavily_default;
+var init_tavily = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/tavily.json"() {
+    tavily_default = {
+      schemaVersion: 1,
+      slug: "tavily",
+      name: "Tavily",
+      description: "Search the public web and extract page content with Tavily\u2019s hosted MCP server.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/tavily.png"
+      },
+      urlPatterns: [
+        "https://mcp.tavily.com/*"
+      ],
+      docsUrl: "https://docs.tavily.com/documentation/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with Tavily",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Connect the provider-hosted Tavily MCP server with browser sign-in.",
+          defaults: {
+            serverUrl: "https://mcp.tavily.com/mcp",
+            scopesHint: [
+              "openid",
+              "offline_access"
+            ],
+            mcpSessionRequired: true
+          },
+          guidanceMd: "Browser sign-in requires a public HTTPS Paperclip callback; local HTTP callbacks are rejected by Tavily. Use Tavily for bounded public research. Set focused queries and relevant domains, cite the source URLs, and distinguish retrieved facts from inference. Research does not authorize contacting a company or submitting forms.",
+          warnings: [
+            "Tavily OAuth selects the account\u2019s `mcp_auth_default` key when configured; otherwise it may use the personal default or first available key. Review the chosen account and usage allowance.",
+            "Do not use the documented API-key-in-query alternative; OAuth keeps the key out of the server URL."
+          ],
+          consoleLinks: {
+            docs: "https://docs.tavily.com/documentation/mcp"
+          },
+          riskTier: "S2"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/calendly.json
+var calendly_default;
+var init_calendly = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/calendly.json"() {
+    calendly_default = {
+      schemaVersion: 1,
+      slug: "calendly",
+      name: "Calendly",
+      description: "Review Calendly event types and availability, and use supported scheduling actions.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/calendly.png"
+      },
+      urlPatterns: [
+        "https://mcp.calendly.com/*"
+      ],
+      docsUrl: "https://developer.calendly.com/docs/mcp/calendly-mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with Calendly",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Connect the provider-hosted Calendly MCP server with browser sign-in.",
+          defaults: {
+            serverUrl: "https://mcp.calendly.com",
+            scopesHint: [
+              "mcp:scheduling:read",
+              "mcp:scheduling:write"
+            ]
+          },
+          guidanceMd: "Check the connected account, event type, timezone, availability, and attendee details before using a scheduling write. Use a test scheduling artifact only when the discovered tool explicitly supports it.",
+          warnings: [
+            "Calendly MCP requires DCR and OAuth 2.1 authorization-code with PKCE S256. It does not support personal access tokens or manually provisioned static OAuth clients.",
+            "The provider advertises both scheduling read and write scopes for full access; verify the live tool catalog before enabling booking or link creation."
+          ],
+          consoleLinks: {
+            docs: "https://developer.calendly.com/docs/mcp/calendly-mcp-server"
+          },
+          riskTier: "S3"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/exa.json
+var exa_default;
+var init_exa = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/exa.json"() {
+    exa_default = {
+      schemaVersion: 1,
+      slug: "exa",
+      name: "Exa",
+      description: "Search the public web and read source pages with Exa.",
+      categories: [
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/exa.svg"
+      },
+      urlPatterns: [
+        "https://mcp.exa.ai/*"
+      ],
+      docsUrl: "https://exa.ai/docs/get-started/exa-mcp",
+      methods: [
+        {
+          key: "public-search",
+          label: "Use public Exa search",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use Exa\u2019s public, keyless search MCP.",
+          defaults: {
+            serverUrl: "https://mcp.exa.ai/mcp"
+          },
+          guidanceMd: "The public MCP route provides web search and page fetching. Keep citations with results. Account-authenticated Agent and advanced tools are not included in this method.",
+          riskTier: "S2"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/firecrawl.json
+var firecrawl_default;
+var init_firecrawl = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/firecrawl.json"() {
+    firecrawl_default = {
+      schemaVersion: 1,
+      slug: "firecrawl",
+      name: "Firecrawl",
+      description: "Search, scrape, and parse public web pages with Firecrawl.",
+      categories: [
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/firecrawl.svg"
+      },
+      urlPatterns: [
+        "https://mcp.firecrawl.dev/*"
+      ],
+      docsUrl: "https://docs.firecrawl.dev/mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with Firecrawl",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use interactive Firecrawl account authorization for the full hosted MCP tool surface.",
+          defaults: {
+            serverUrl: "https://mcp.firecrawl.dev/v2/mcp-oauth",
+            scopesHint: [
+              "firecrawl:global",
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Sign in and choose the Firecrawl team whose usage should apply. This route exposes the account-authorized tool surface; review paid jobs and action policies before execution.",
+          riskTier: "S4",
+          warnings: [
+            "Account authorization exposes Firecrawl\u2019s broader hosted MCP surface, including job-based research tools that may use account credits.",
+            "Crawls and research jobs can use provider credits; review their tool actions and limits before execution."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          label: "Use a Firecrawl API key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-created Firecrawl API key in a Bearer header for unattended or higher-limit access.",
+          defaults: {
+            serverUrl: "https://mcp.firecrawl.dev/v2/mcp"
+          },
+          guidanceMd: "Create a Firecrawl API key for the intended team, then connect it with a Bearer header. The authenticated server may expose additional job tools and spend team credits.",
+          riskTier: "S4",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Use a Firecrawl API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter provider credential",
+              secret: true,
+              helperMd: "Create an API key for the intended Firecrawl team with access to the search, scrape, parse, and any job tools you intend to use. Jobs can consume credits; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://docs.firecrawl.dev/mcp-server",
+            docs: "https://docs.firecrawl.dev/mcp-server"
+          }
+        },
+        {
+          key: "keyless",
+          label: "Try keyless access",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use the rate-limited keyless public web-search route without a Firecrawl credential.",
+          defaults: {
+            serverUrl: "https://mcp.firecrawl.dev/v2/mcp"
+          },
+          guidanceMd: "The keyless route currently exposes Search, Scrape, and Parse. Keep requests bounded; these calls can consume the provider\u2019s keyless allowance.",
+          riskTier: "S2"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/parallel-search.json
+var parallel_search_default;
+var init_parallel_search = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/parallel-search.json"() {
+    parallel_search_default = {
+      schemaVersion: 1,
+      slug: "parallel-search",
+      name: "Parallel Search",
+      description: "Search the public web and extract source pages with Parallel.",
+      categories: [
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/parallel.svg",
+        darkLogoUrl: "/brands/apps/parallel-dark.svg"
+      },
+      urlPatterns: [
+        "https://search.parallel.ai/*"
+      ],
+      docsUrl: "https://docs.parallel.ai/integrations/mcp/search-mcp",
+      methods: [
+        {
+          key: "public-search",
+          label: "Use public Parallel Search",
+          transport: "mcp_remote",
+          auth: "none",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use Parallel Search\u2019s public, keyless MCP route.",
+          defaults: {
+            serverUrl: "https://search.parallel.ai/mcp"
+          },
+          guidanceMd: "The public route exposes web_search and web_fetch. Keep source URLs, excerpts, and retrieval context in the result; this is separate from Parallel Task MCP.",
+          riskTier: "S2"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/windsor-ai.json
+var windsor_ai_default;
+var init_windsor_ai = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/windsor-ai.json"() {
+    windsor_ai_default = {
+      schemaVersion: 1,
+      slug: "windsor-ai",
+      name: "Windsor.ai",
+      description: "Query connected marketing, analytics, CRM, and warehouse data through Windsor.ai.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/windsor-ai.png"
+      },
+      urlPatterns: [
+        "https://mcp.windsor.ai/*"
+      ],
+      docsUrl: "https://mcp.windsor.ai/",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with Windsor.ai",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser OAuth for Windsor.ai\u2019s hosted data MCP.",
+          defaults: {
+            serverUrl: "https://mcp.windsor.ai/",
+            scopesHint: [
+              "create",
+              "delete",
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Browser sign-in requires a public HTTPS Paperclip callback; local HTTP callbacks are rejected by Windsor.ai. Connect Windsor.ai, then verify which advertising, analytics, CRM, or warehouse sources are linked. Keep source account and metric definitions with results. Review any action that changes campaigns, budgets, posts, or listings.",
+          riskTier: "S4",
+          warnings: [
+            "Windsor.ai requires the provider-level delete scope to establish the MCP session, including for read-only use. This scope may expose destructive actions; do not approve it unless those provider permissions are acceptable.",
+            "The server includes actions across connected marketing platforms. A source connection does not imply authorization to modify budgets or publish content.",
+            "The server exposes write actions across some connected ad and commerce platforms."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          label: "Use a Windsor.ai API key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-created Windsor.ai API key as a Bearer credential.",
+          defaults: {
+            serverUrl: "https://mcp.windsor.ai/"
+          },
+          guidanceMd: "Create a Windsor.ai key for the intended account. Verify connected source accounts and action availability before use; broad tool exposure may include advertising changes.",
+          riskTier: "S4",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Use a Windsor.ai API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter provider credential",
+              secret: true,
+              helperMd: "Use an account key for the intended Windsor.ai organization and connect only source accounts needed for the task. Review write tools and source-specific effects; Paperclip cannot increase key permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://mcp.windsor.ai/",
+            docs: "https://mcp.windsor.ai/"
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/gsc-wizard.json
+var gsc_wizard_default;
+var init_gsc_wizard = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/gsc-wizard.json"() {
+    gsc_wizard_default = {
+      schemaVersion: 1,
+      slug: "gsc-wizard",
+      name: "GSC Wizard",
+      description: "Read Google Search Console, Bing Webmaster, and analytics data for connected properties.",
+      categories: [
+        "analytics"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/gsc-wizard.png"
+      },
+      urlPatterns: [
+        "https://mcp.gscwizard.com/*"
+      ],
+      docsUrl: "https://www.gscwizard.com/claude-search-console-mcp.html",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with GSC Wizard",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use remote OAuth authorization for the GSC Wizard MCP.",
+          defaults: {
+            serverUrl: "https://mcp.gscwizard.com/mcp",
+            scopesHint: [
+              "mcp:read",
+              "mcp:write"
+            ]
+          },
+          guidanceMd: "Connect the GSC Wizard account and its authorized properties. Check site identity and date bounds before querying; review any URL submission or property-changing action separately.",
+          riskTier: "S3",
+          warnings: [
+            "Some tools may submit URLs or otherwise change external indexing state; review action details before use.",
+            "GSC Wizard connects multiple search and analytics providers; confirm the authorized property and action policy for each tool."
+          ]
+        },
+        {
+          key: "mcp-api-key",
+          label: "Use a GSC Wizard MCP key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-created GSC Wizard MCP key in a Bearer header.",
+          defaults: {
+            serverUrl: "https://mcp.gscwizard.com/mcp"
+          },
+          guidanceMd: "Create a key for the intended account and select the appropriate read or write permission during key creation. Verify each connected property before querying; review URL submission actions separately.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Use a GSC Wizard MCP key",
+              type: "password",
+              required: true,
+              placeholder: "Enter provider credential",
+              secret: true,
+              helperMd: "At key creation, choose read-only or read/write according to the approved task. Read/write keys can reach URL-submission and related provider actions; Paperclip cannot increase an existing key\u2019s permissions."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          consoleLinks: {
+            keys: "https://www.gscwizard.com/claude-search-console-mcp.html",
+            docs: "https://www.gscwizard.com/claude-search-console-mcp.html"
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/clickup.json
+var clickup_default;
+var init_clickup = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/clickup.json"() {
+    clickup_default = {
+      schemaVersion: 1,
+      slug: "clickup",
+      name: "ClickUp",
+      description: "Search ClickUp workspaces and manage tasks, docs, and conversations through the official MCP server.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/clickup.png"
+      },
+      urlPatterns: [
+        "https://mcp.clickup.com/*"
+      ],
+      docsUrl: "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with ClickUp",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          grantKinds: [
+            "user"
+          ],
+          whenToUse: "Connect the provider-hosted ClickUp MCP server with browser sign-in.",
+          defaults: {
+            serverUrl: "https://mcp.clickup.com/mcp",
+            scopesHint: [
+              "read",
+              "write"
+            ]
+          },
+          guidanceMd: "Choose only the ClickUp workspace needed. Confirm the target list and task before changing content, starting a timer, posting a chat message, or deleting anything.",
+          warnings: [
+            "ClickUp's MCP may expose task, document, and chat writes, time tracking, and task deletion under the signed-in user's permissions. Review the catalog and keep write and destructive actions disabled until explicitly needed.",
+            "Workspace usage may be subject to plan-based rolling daily MCP limits."
+          ],
+          consoleLinks: {
+            docs: "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server"
+          },
+          riskTier: "S4",
+          requiredResourceFilters: [
+            "workspace",
+            "list"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/klaviyo.json
+var klaviyo_default;
+var init_klaviyo = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/klaviyo.json"() {
+    klaviyo_default = {
+      schemaVersion: 1,
+      slug: "klaviyo",
+      name: "Klaviyo",
+      description: "Review Klaviyo campaign performance and prepare campaign changes for review.",
+      categories: [
+        "commerce"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/klaviyo.png"
+      },
+      urlPatterns: [
+        "https://mcp.klaviyo.com/*"
+      ],
+      docsUrl: "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with Klaviyo",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthClientRegistration: "dcr",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Connect to the provider-hosted Klaviyo MCP server with browser sign-in.",
+          defaults: {
+            serverUrl: "https://mcp.klaviyo.com/mcp?toolsets=campaigns:read,campaigns:write,metrics:read,segments:read"
+          },
+          guidanceMd: "Review campaign and metric data, then prepare campaign changes for human review. Campaign write access may expose sends and other state changes; never send or schedule a campaign without explicit authorization and an allowed Paperclip action.",
+          riskTier: "S4",
+          tenantFields: [
+            {
+              key: "readOnly",
+              label: "Read-only mode",
+              type: "checkbox",
+              advanced: true,
+              defaultValue: false,
+              helperMd: "Turn on to remove Klaviyo MCP tools that can modify account data. This provider-side restriction is separate from Paperclip action permissions.",
+              transport: {
+                location: "query",
+                name: "read-only",
+                format: "boolean",
+                omitFalse: true
+              }
+            }
+          ],
+          consoleLinks: {
+            docs: "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server"
+          },
+          warnings: [
+            "Klaviyo's remote MCP requires an Owner, Admin, or Manager account role.",
+            "The campaigns:write toolset may expose campaign sending and other writes. Keep write actions Off until reviewed; the provider's Advanced read-only mode is optional and does not replace Paperclip action permissions."
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/ditto.json
+var ditto_default;
+var init_ditto = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/ditto.json"() {
+    ditto_default = {
+      schemaVersion: 1,
+      slug: "ditto",
+      name: "Ditto",
+      description: "Search and reuse approved product copy, follow your style guide, and edit and translate text.",
+      categories: [
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/ditto.png"
+      },
+      urlPatterns: [
+        "https://api.dittowords.com/*"
+      ],
+      docsUrl: "https://developer.dittowords.com/guides/connect-the-mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for the provider-hosted MCP server.",
+          defaults: {
+            serverUrl: "https://api.dittowords.com/v2/mcp",
+            scopesHint: [
+              "openid",
+              "profile",
+              "email",
+              "offline_access"
+            ]
+          },
+          guidanceMd: "Connect Ditto in the browser. The connection acts as the Ditto user who signs in. Write tools start enabled and remain governed by Paperclip's action policies.",
+          riskTier: "S4",
+          label: "Sign in with Ditto",
+          consoleLinks: {
+            docs: "https://developer.dittowords.com/guides/connect-the-mcp"
+          },
+          warnings: [
+            "A Ditto account in the workspace whose text and style guides agents should use. API keys require developer integrations on the Ditto plan.",
+            "Ditto delete tools cannot be undone, and linking text to a library component replaces each text item's developer ID. Set those actions to Ask first before agents run unattended."
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Read style guide rules and search product text, and create, edit and translate text, components, variants and style guides. Ditto delete tools cannot be undone, and linking text to a library component replaces each text item's developer ID. Set those actions to Ask first before agents run unattended."
+          }
+        },
+        {
+          key: "mcp-api-key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a Ditto workspace API key when browser sign-in is not suitable.",
+          defaults: {
+            serverUrl: "https://api.dittowords.com/v2/mcp"
+          },
+          guidanceMd: "In Ditto, open Developers \u2192 API keys, create a key for Paperclip, and paste it below.",
+          riskTier: "S4",
+          label: "Use an API key",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Ditto API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Ditto API key",
+              secret: true,
+              helperMd: "Ditto API keys are not scoped: a key reaches all data in its workspace, including permanent deletes, and actions are attributed to the user who created the key. Create a separate key for Paperclip so it can be removed independently, and set delete and link actions to Ask first before agents run unattended. Paperclip cannot narrow an existing key."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "token "
+          },
+          consoleLinks: {
+            keys: "https://app.dittowords.com/developers",
+            docs: "https://developer.dittowords.com/guides/connect-the-mcp"
+          },
+          warnings: [
+            "A Ditto account in the workspace whose text and style guides agents should use. API keys require developer integrations on the Ditto plan.",
+            "Ditto delete tools cannot be undone, and linking text to a library component replaces each text item's developer ID. Set those actions to Ask first before agents run unattended."
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Read style guide rules and search product text, and create, edit and translate text, components, variants and style guides. Ditto delete tools cannot be undone, and linking text to a library component replaces each text item's developer ID. Set those actions to Ask first before agents run unattended."
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/braintrust.json
+var braintrust_default;
+var init_braintrust = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/braintrust.json"() {
+    braintrust_default = {
+      schemaVersion: 1,
+      slug: "braintrust",
+      name: "Braintrust",
+      description: "Explore AI traces, manage evaluation datasets and scorers, and run Braintrust evaluations.",
+      categories: [
+        "developer",
+        "data"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/braintrust.png",
+        darkLogoUrl: "/brands/apps/braintrust-dark.png"
+      },
+      urlPatterns: [
+        "https://api.braintrust.dev/*",
+        "https://api-eu.braintrust.dev/*"
+      ],
+      docsUrl: "https://www.braintrust.dev/docs/integrations/developer-tools/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with Braintrust (US)",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Inspect Braintrust data and run evaluations. Access follows your Braintrust account permissions. Evaluations and Topics processing can incur costs. Dataset edits can permanently delete rows; automation activation can enable retention or delivery."
+          },
+          whenToUse: "Use browser sign-in for a Braintrust organization hosted in the US.",
+          defaults: {
+            serverUrl: "https://api.braintrust.dev/mcp",
+            discoveryUrl: "https://api.braintrust.dev/.well-known/oauth-protected-resource/mcp",
+            scopesHint: [
+              "mcp"
+            ]
+          },
+          guidanceMd: "Choose the US endpoint for the organization\u2019s data plane region. Sign in with the Braintrust account whose data agents should access. No developer app registration is needed. Access follows that account\u2019s Braintrust permissions. Review reads, writes, and destructive actions on Permissions after connecting.",
+          consoleLinks: {
+            docs: "https://www.braintrust.dev/docs/integrations/developer-tools/mcp"
+          },
+          warnings: [
+            "Access follows the signed-in Braintrust account or API key. Paperclip action policies do not narrow the provider credential or enforce a separate project boundary.",
+            "Evaluations, evaluator tests, and Topics processing can consume Braintrust or model credits.",
+            "Dataset row edits can permanently delete data. Changing automation status can enable retention or delivery automations; review these actions on Permissions."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "mcp-api-key",
+          label: "Use a Braintrust API key (US)",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Inspect Braintrust data and run evaluations. Access follows your Braintrust account permissions. Evaluations and Topics processing can incur costs. Dataset edits can permanently delete rows; automation activation can enable retention or delivery."
+          },
+          whenToUse: "Use an API key for a Braintrust organization hosted in the US.",
+          defaults: {
+            serverUrl: "https://api.braintrust.dev/mcp"
+          },
+          guidanceMd: "Choose the US endpoint for the organization\u2019s data plane region. Create a key in Braintrust Settings \u2192 API keys. Paste the key for the account whose data agents should access. Access follows that account\u2019s Braintrust permissions. Review reads, writes, and destructive actions on Permissions after connecting.",
+          consoleLinks: {
+            docs: "https://www.braintrust.dev/docs/integrations/developer-tools/mcp",
+            keys: "https://www.braintrust.dev/app/~/configuration/org/api-keys"
+          },
+          warnings: [
+            "Access follows the signed-in Braintrust account or API key. Paperclip action policies do not narrow the provider credential or enforce a separate project boundary.",
+            "Evaluations, evaluator tests, and Topics processing can consume Braintrust or model credits.",
+            "Dataset row edits can permanently delete data. Changing automation status can enable retention or delivery automations; review these actions on Permissions."
+          ],
+          riskTier: "S4",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Braintrust API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Braintrust API key",
+              secret: true,
+              helperMd: "Create a Braintrust API key in Settings \u2192 API keys for the account and organization whose data agents should access. The key must authorize the reads and writes you intend to allow; Paperclip cannot increase or narrow its provider permissions. Evaluations and Topics processing can incur costs. Dataset edits can permanently delete rows; automation activation can enable retention or delivery."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          }
+        },
+        {
+          key: "mcp-eu-oauth",
+          label: "Sign in with Braintrust (EU)",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Inspect Braintrust data and run evaluations. Access follows your Braintrust account permissions. Evaluations and Topics processing can incur costs. Dataset edits can permanently delete rows; automation activation can enable retention or delivery."
+          },
+          whenToUse: "Use browser sign-in for a Braintrust organization hosted in the EU.",
+          defaults: {
+            serverUrl: "https://api-eu.braintrust.dev/mcp",
+            discoveryUrl: "https://api-eu.braintrust.dev/.well-known/oauth-protected-resource/mcp",
+            scopesHint: [
+              "mcp"
+            ]
+          },
+          guidanceMd: "Choose the EU endpoint for the organization\u2019s data plane region. Sign in with the Braintrust account whose data agents should access. No developer app registration is needed. Access follows that account\u2019s Braintrust permissions. Review reads, writes, and destructive actions on Permissions after connecting.",
+          consoleLinks: {
+            docs: "https://www.braintrust.dev/docs/integrations/developer-tools/mcp"
+          },
+          warnings: [
+            "Access follows the signed-in Braintrust account or API key. Paperclip action policies do not narrow the provider credential or enforce a separate project boundary.",
+            "Evaluations, evaluator tests, and Topics processing can consume Braintrust or model credits.",
+            "Dataset row edits can permanently delete data. Changing automation status can enable retention or delivery automations; review these actions on Permissions."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "mcp-eu-api-key",
+          label: "Use a Braintrust API key (EU)",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Inspect Braintrust data and run evaluations. Access follows your Braintrust account permissions. Evaluations and Topics processing can incur costs. Dataset edits can permanently delete rows; automation activation can enable retention or delivery."
+          },
+          whenToUse: "Use an API key for a Braintrust organization hosted in the EU.",
+          defaults: {
+            serverUrl: "https://api-eu.braintrust.dev/mcp"
+          },
+          guidanceMd: "Choose the EU endpoint for the organization\u2019s data plane region. Create a key in Braintrust Settings \u2192 API keys. Paste the key for the account whose data agents should access. Access follows that account\u2019s Braintrust permissions. Review reads, writes, and destructive actions on Permissions after connecting.",
+          consoleLinks: {
+            docs: "https://www.braintrust.dev/docs/integrations/developer-tools/mcp",
+            keys: "https://www.braintrust.dev/app/~/configuration/org/api-keys"
+          },
+          warnings: [
+            "Access follows the signed-in Braintrust account or API key. Paperclip action policies do not narrow the provider credential or enforce a separate project boundary.",
+            "Evaluations, evaluator tests, and Topics processing can consume Braintrust or model credits.",
+            "Dataset row edits can permanently delete data. Changing automation status can enable retention or delivery automations; review these actions on Permissions."
+          ],
+          riskTier: "S4",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Braintrust API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Braintrust API key",
+              secret: true,
+              helperMd: "Create a Braintrust API key in Settings \u2192 API keys for the account and organization whose data agents should access. The key must authorize the reads and writes you intend to allow; Paperclip cannot increase or narrow its provider permissions. Evaluations and Topics processing can incur costs. Dataset edits can permanently delete rows; automation activation can enable retention or delivery."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/circleback.json
+var circleback_default;
+var init_circleback = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/circleback.json"() {
+    circleback_default = {
+      schemaVersion: 1,
+      slug: "circleback",
+      name: "Circleback",
+      description: "Search meeting notes, transcripts, action items, calendar events and emails, and show meetings as cards in chat.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/circleback.png"
+      },
+      urlPatterns: [
+        "https://circleback.ai/*",
+        "https://app.circleback.ai/*"
+      ],
+      docsUrl: "https://circleback.ai/docs/support/platform/circleback-mcp",
+      redirectConstraints: "https-or-loopback-http",
+      reviewedTools: {
+        reviewedAt: "2026-11-12",
+        sourceUrl: "https://circleback.ai/docs/support/platform/circleback-mcp",
+        read: [
+          "SearchMeetings",
+          "ReadMeetings",
+          "GetTranscriptsForMeetings",
+          "SearchTranscripts",
+          "SearchActionItems",
+          "SearchCalendarEvents",
+          "SearchEmails",
+          "FindProfiles",
+          "FindCompanies",
+          "ListTags",
+          "ListFolders",
+          "ReadFolders",
+          "ListTeams",
+          "SearchSupportArticles",
+          "DisplayMeetings",
+          "DisplayActionItems",
+          "DisplayCalendarEvents"
+        ],
+        destructive: [
+          "DeleteActionItem",
+          "DeleteTag",
+          "DeleteFolder"
+        ],
+        unlisted: "write",
+        quarantineNewEntries: false
+      },
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with Circleback",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for Circleback's hosted MCP server.",
+          defaults: {
+            serverUrl: "https://circleback.ai/api/mcp",
+            scopesHint: [
+              "user",
+              "user:write"
+            ]
+          },
+          guidanceMd: "Sign in to Circleback and approve access. The connection acts as the Circleback user who signs in and sees the meetings, action items, calendar events and connected email that user can see. Write tools start enabled and remain governed by Paperclip's action policies.",
+          warnings: [
+            "A Circleback account. The connection reads the signed-in user's meetings, transcripts, calendar and connected email.",
+            "Circleback share tools can share meetings and folders with other people or anyone with the link, and delete tools cannot be undone. Set share and delete actions to Ask first before agents run unattended."
+          ],
+          consoleLinks: {
+            docs: "https://circleback.ai/docs/support/platform/circleback-mcp"
+          },
+          riskTier: "S3",
+          capabilityProfile: {
+            key: "write",
+            label: "Read and write",
+            description: "Search and read meetings, transcripts, action items, calendar events and email, and manage action items, tags, folders and meeting notes. Circleback share tools can share meetings and folders with other people or anyone with the link, and delete tools cannot be undone. Set share and delete actions to Ask first before agents run unattended."
+          }
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-workspace.json
+var google_workspace_default;
+var init_google_workspace = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-workspace.json"() {
+    google_workspace_default = {
+      experimentalFeatureKey: "enableGoogleWorkspaceConnector",
+      schemaVersion: 1,
+      slug: "google-workspace",
+      name: "Google Workspace",
+      description: "Connect Gmail, Drive, Docs, Sheets, Slides, and Calendar with one Google account.",
+      categories: [
+        "productivity",
+        "communication",
+        "content"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/google-people.svg"
+      },
+      urlPatterns: [
+        "https://workspace.google.com/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/guides/configure-mcp-servers",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register the Workspace email and the Cloud project that owns the OAuth client before these services can be used.",
+        actionLabel: "Check preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-workspace",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "workspace.all",
+          capabilityProfile: {
+            key: "workspace",
+            label: "Google Workspace",
+            description: "Choose services and read or write access before signing in."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use one Paperclip-managed sign-in for your selected Google services.",
+          defaults: {
+            serverUrl: "https://workspacemcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/gmail.compose",
+              "https://www.googleapis.com/auth/drive.readonly",
+              "https://www.googleapis.com/auth/drive.file",
+              "https://www.googleapis.com/auth/documents.readonly",
+              "https://www.googleapis.com/auth/documents",
+              "https://www.googleapis.com/auth/spreadsheets.readonly",
+              "https://www.googleapis.com/auth/spreadsheets",
+              "https://www.googleapis.com/auth/presentations.readonly",
+              "https://www.googleapis.com/auth/presentations",
+              "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+              "https://www.googleapis.com/auth/calendar.events.freebusy",
+              "https://www.googleapis.com/auth/calendar.events.readonly",
+              "https://www.googleapis.com/auth/calendar.events"
+            ]
+          },
+          guidanceMd: "Choose Gmail, Drive, or Calendar and their access level before signing in. Only selected and granted actions are available.",
+          riskTier: "S4"
+        },
+        {
+          key: "customer-workspace-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "workspace",
+            label: "Google Workspace",
+            description: "Choose services and read or write access before signing in."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use one customer-owned Google OAuth client for your selected Google services.",
+          defaults: {
+            serverUrl: "https://workspacemcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/gmail.compose",
+              "https://www.googleapis.com/auth/drive.readonly",
+              "https://www.googleapis.com/auth/drive.file",
+              "https://www.googleapis.com/auth/documents.readonly",
+              "https://www.googleapis.com/auth/documents",
+              "https://www.googleapis.com/auth/spreadsheets.readonly",
+              "https://www.googleapis.com/auth/spreadsheets",
+              "https://www.googleapis.com/auth/presentations.readonly",
+              "https://www.googleapis.com/auth/presentations",
+              "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+              "https://www.googleapis.com/auth/calendar.events.freebusy",
+              "https://www.googleapis.com/auth/calendar.events.readonly",
+              "https://www.googleapis.com/auth/calendar.events"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Google Workspace MCP APIs and register Paperclip's callback URI. Choose which permissions to grant on Google's consent screen; declined permissions disable only the corresponding actions.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/gmail.json
+var gmail_default;
+var init_gmail = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/gmail.json"() {
+    gmail_default = {
+      schemaVersion: 1,
+      slug: "gmail",
+      name: "Gmail",
+      description: "Search and read Gmail messages and create drafts without enabling mail sending.",
+      categories: [
+        "communication",
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/gmail.svg"
+      },
+      urlPatterns: [
+        "https://gmailmcp.googleapis.com/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/gmail/api/reference/mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "gmail.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Search and read messages, threads, drafts, and labels."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed Google OAuth for read-only Gmail access.",
+          defaults: {
+            serverUrl: "https://gmailmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly"
+            ]
+          },
+          guidanceMd: "Connect Gmail with read-only access. Sending, deleting, moving, and relabeling mail are not enabled.",
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Search and read messages, threads, drafts, and labels."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned Google OAuth client for read-only Gmail access.",
+          defaults: {
+            serverUrl: "https://gmailmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Gmail and Gmail MCP APIs in your Google Cloud project, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "paperclip-draft",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "gmail.draft",
+          capabilityProfile: {
+            key: "draft",
+            label: "Read & create drafts",
+            description: "Read Gmail and create drafts for review in Gmail."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed Google OAuth to read Gmail and create drafts.",
+          defaults: {
+            serverUrl: "https://gmailmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/gmail.compose"
+            ]
+          },
+          guidanceMd: "Connect Gmail to search and read mail and create drafts. Sending mail is permanently disabled.",
+          warnings: [
+            "Draft creation requires approval. Sending mail is not enabled.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "customer-draft-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "draft",
+            label: "Read & create drafts",
+            description: "Read Gmail and create drafts for review in Gmail."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned Google OAuth client to read Gmail and create drafts.",
+          defaults: {
+            serverUrl: "https://gmailmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/gmail.compose"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Gmail and Gmail MCP APIs in your Google Cloud project, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Draft creation requires approval. Sending mail is not enabled.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "paperclip-archive",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "gmail.archive",
+          capabilityProfile: {
+            key: "archive",
+            label: "Read & archive",
+            description: "Read Gmail and archive threads by removing only the Inbox label."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed Google OAuth to read Gmail and archive threads.",
+          defaults: {
+            serverUrl: "https://gmailmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/gmail.modify"
+            ]
+          },
+          guidanceMd: "Connect Gmail to search and read mail and archive threads. Archive removes only the Inbox label; sending, trashing, and other label changes remain disabled.",
+          warnings: [
+            "Archiving requires approval and only removes the Inbox label.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "customer-archive-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "archive",
+            label: "Read & archive",
+            description: "Read Gmail and archive threads by removing only the Inbox label."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned Google OAuth client to read Gmail and archive threads.",
+          defaults: {
+            serverUrl: "https://gmailmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/gmail.modify"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Gmail and Gmail MCP APIs in your Google Cloud project, then register Paperclip's callback URI. Archive removes only the Inbox label.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Archiving requires approval and only removes the Inbox label.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-drive.json
+var google_drive_default;
+var init_google_drive = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-drive.json"() {
+    google_drive_default = {
+      schemaVersion: 1,
+      slug: "google-drive",
+      name: "Google Drive",
+      description: "Search, read, create, and copy files in Google Drive.",
+      categories: [
+        "content",
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/google-drive.svg"
+      },
+      urlPatterns: [
+        "https://drivemcp.googleapis.com/*",
+        "https://drive.google.com/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/drive/api/reference/mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "drive.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Search and read files and metadata."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for read-only Drive access.",
+          defaults: {
+            serverUrl: "https://drivemcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/drive.readonly"
+            ]
+          },
+          guidanceMd: "Connect Google Drive to search and read files. Google's Developer Preview Program must register the signed-in Workspace account and Google Cloud project before tools can run.",
+          warnings: [
+            "Before connecting, enroll the signed-in Workspace account and Google Cloud project in Google's Developer Preview Program and wait for the registration confirmation."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Search and read files and metadata."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for read-only Drive access.",
+          defaults: {
+            serverUrl: "https://drivemcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/drive.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enroll the Workspace account and Google Cloud project in Google's Developer Preview Program, enable the Drive and Drive MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Before connecting, enroll the signed-in Workspace account and Google Cloud project in Google's Developer Preview Program and wait for the registration confirmation."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "paperclip-write",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "drive.write",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & create",
+            description: "Read files and create or copy files."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for Drive read and create access.",
+          defaults: {
+            serverUrl: "https://drivemcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/drive.readonly",
+              "https://www.googleapis.com/auth/drive.file"
+            ]
+          },
+          guidanceMd: "Connect Google Drive to read files and create or copy app-accessible files. Google's Developer Preview Program must register the signed-in Workspace account and Google Cloud project before tools can run.",
+          warnings: [
+            "File creation and copying require approval.",
+            "Before connecting, enroll the signed-in Workspace account and Google Cloud project in Google's Developer Preview Program and wait for the registration confirmation."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "customer-write-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & create",
+            description: "Read files and create or copy files."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for Drive read and create access.",
+          defaults: {
+            serverUrl: "https://drivemcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/drive.readonly",
+              "https://www.googleapis.com/auth/drive.file"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enroll the Workspace account and Google Cloud project in Google's Developer Preview Program, enable the Drive and Drive MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "File creation and copying require approval.",
+            "Before connecting, enroll the signed-in Workspace account and Google Cloud project in Google's Developer Preview Program and wait for the registration confirmation."
+          ],
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-docs.json
+var google_docs_default;
+var init_google_docs = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-docs.json"() {
+    google_docs_default = {
+      schemaVersion: 1,
+      slug: "google-docs",
+      name: "Google Docs",
+      description: "Read and update Google Docs documents.",
+      categories: [
+        "content",
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/google-docs.svg"
+      },
+      urlPatterns: [
+        "https://docsmcp.googleapis.com/*",
+        "https://docs.google.com/document/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/docs/api/reference/mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "docs.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Read document text and structure."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for read-only Docs access.",
+          defaults: {
+            serverUrl: "https://docsmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/documents.readonly"
+            ]
+          },
+          guidanceMd: "Connect Google Docs to read documents.",
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Read document text and structure."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for read-only Docs access.",
+          defaults: {
+            serverUrl: "https://docsmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/documents.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Drive, Docs, and Docs MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "paperclip-write",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "docs.write",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & edit",
+            description: "Read and update documents."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth to read and update Docs.",
+          defaults: {
+            serverUrl: "https://docsmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/documents"
+            ]
+          },
+          guidanceMd: "Connect Google Docs to read and update documents.",
+          warnings: [
+            "Document updates require approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "customer-write-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & edit",
+            description: "Read and update documents."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client to read and update Docs.",
+          defaults: {
+            serverUrl: "https://docsmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/documents"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Drive, Docs, and Docs MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Document updates require approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-sheets.json
+var google_sheets_default;
+var init_google_sheets = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-sheets.json"() {
+    google_sheets_default = {
+      schemaVersion: 1,
+      slug: "google-sheets",
+      name: "Google Sheets",
+      description: "Read and update Google Sheets spreadsheets.",
+      categories: [
+        "data",
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/google-sheets.svg"
+      },
+      urlPatterns: [
+        "https://sheetsmcp.googleapis.com/*",
+        "https://docs.google.com/spreadsheets/*",
+        "https://sheets.google.com/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/sheets/api/reference/mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "sheets.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Read spreadsheet values and structure."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for read-only Sheets access.",
+          defaults: {
+            serverUrl: "https://sheetsmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/spreadsheets.readonly"
+            ]
+          },
+          guidanceMd: "Connect Google Sheets to read spreadsheets.",
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Read spreadsheet values and structure."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for read-only Sheets access.",
+          defaults: {
+            serverUrl: "https://sheetsmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/spreadsheets.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Drive, Sheets, and Sheets MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "paperclip-write",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "sheets.write",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & edit",
+            description: "Read and update spreadsheet values, formulas, and dimensions."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth to read and update Sheets.",
+          defaults: {
+            serverUrl: "https://sheetsmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/spreadsheets"
+            ]
+          },
+          guidanceMd: "Connect Google Sheets to read and update spreadsheets.",
+          warnings: [
+            "Spreadsheet updates require approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "customer-write-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & edit",
+            description: "Read and update spreadsheet values, formulas, and dimensions."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client to read and update Sheets.",
+          defaults: {
+            serverUrl: "https://sheetsmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/spreadsheets"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Drive, Sheets, and Sheets MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Spreadsheet updates require approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "local",
+          label: "Use the Paperclip robot account",
+          transport: "local_stdio",
+          auth: "none",
+          capabilityProfile: {
+            key: "robot",
+            label: "Share selected sheets",
+            description: "Share only named spreadsheets with the Paperclip robot account."
+          },
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Share selected spreadsheets with the Paperclip robot account instead of connecting a Google identity.",
+          defaults: {
+            templateKey: "paperclip.google-sheets"
+          },
+          guidanceMd: "Share each spreadsheet with the Paperclip robot email, then paste the sheet links.",
+          riskTier: "S3",
+          requiredResourceFilters: [
+            "spreadsheet"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-slides.json
+var google_slides_default;
+var init_google_slides = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-slides.json"() {
+    google_slides_default = {
+      schemaVersion: 1,
+      slug: "google-slides",
+      name: "Google Slides",
+      description: "Read and update Google Slides presentations.",
+      categories: [
+        "content",
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/google-slides.svg"
+      },
+      urlPatterns: [
+        "https://slidesmcp.googleapis.com/*",
+        "https://docs.google.com/presentation/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/slides/api/reference/mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "slides.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Read presentation slides and content."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for read-only Slides access.",
+          defaults: {
+            serverUrl: "https://slidesmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/presentations.readonly"
+            ]
+          },
+          guidanceMd: "Connect Google Slides to read presentations.",
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Read presentation slides and content."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for read-only Slides access.",
+          defaults: {
+            serverUrl: "https://slidesmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/presentations.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Drive, Slides, and Slides MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "paperclip-write",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "slides.write",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & edit",
+            description: "Read and update presentations."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth to read and update Slides.",
+          defaults: {
+            serverUrl: "https://slidesmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/presentations"
+            ]
+          },
+          guidanceMd: "Connect Google Slides to read and update presentations.",
+          warnings: [
+            "Presentation updates require approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "customer-write-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & edit",
+            description: "Read and update presentations."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client to read and update Slides.",
+          defaults: {
+            serverUrl: "https://slidesmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/presentations"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Drive, Slides, and Slides MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Presentation updates require approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-calendar.json
+var google_calendar_default;
+var init_google_calendar = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-calendar.json"() {
+    google_calendar_default = {
+      schemaVersion: 1,
+      slug: "google-calendar",
+      name: "Google Calendar",
+      description: "Read calendars and manage Google Calendar events.",
+      categories: [
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/google-calendar.svg"
+      },
+      urlPatterns: [
+        "https://calendarmcp.googleapis.com/*",
+        "https://calendar.google.com/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/calendar/api/reference/mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "calendar.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Read calendars, events, and availability."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for read-only Calendar access.",
+          defaults: {
+            serverUrl: "https://calendarmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+              "https://www.googleapis.com/auth/calendar.events.freebusy",
+              "https://www.googleapis.com/auth/calendar.events.readonly"
+            ]
+          },
+          guidanceMd: "Connect Google Calendar to read schedules and availability.",
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Read calendars, events, and availability."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for read-only Calendar access.",
+          defaults: {
+            serverUrl: "https://calendarmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+              "https://www.googleapis.com/auth/calendar.events.freebusy",
+              "https://www.googleapis.com/auth/calendar.events.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Calendar and Calendar MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "paperclip-write",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "calendar.write",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & manage",
+            description: "Create, update, respond to, and delete events."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth to read and manage Calendar events.",
+          defaults: {
+            serverUrl: "https://calendarmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+              "https://www.googleapis.com/auth/calendar.events"
+            ]
+          },
+          guidanceMd: "Connect Google Calendar to read and manage events.",
+          warnings: [
+            "All event mutations require approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "customer-write-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & manage",
+            description: "Create, update, respond to, and delete events."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client to read and manage Calendar events.",
+          defaults: {
+            serverUrl: "https://calendarmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+              "https://www.googleapis.com/auth/calendar.events"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Calendar and Calendar MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "All event mutations require approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-chat.json
+var google_chat_default;
+var init_google_chat = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-chat.json"() {
+    google_chat_default = {
+      schemaVersion: 1,
+      slug: "google-chat",
+      name: "Google Chat",
+      description: "Search and read Google Chat conversations and send messages.",
+      categories: [
+        "communication",
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/google-chat.svg"
+      },
+      urlPatterns: [
+        "https://chatmcp.googleapis.com/*",
+        "https://chat.google.com/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/chat/api/reference/mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "chat.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Search conversations and read messages."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for read-only Chat access.",
+          defaults: {
+            serverUrl: "https://chatmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/chat.spaces.readonly",
+              "https://www.googleapis.com/auth/chat.messages.readonly"
+            ]
+          },
+          guidanceMd: "Connect Google Chat to search conversations and read messages. Read/unread filtering and membership listing are not supported.",
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Read only",
+            description: "Search conversations and read messages."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for read-only Chat access.",
+          defaults: {
+            serverUrl: "https://chatmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/chat.spaces.readonly",
+              "https://www.googleapis.com/auth/chat.messages.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Chat and Chat MCP APIs, configure a Chat app, then register Paperclip's callback URI. Read/unread filtering and membership listing are not supported.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "A Google Chat app must be configured in the Cloud project.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "paperclip-write",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "chat.write",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & send",
+            description: "Read Chat and send messages."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth to read Chat and send messages.",
+          defaults: {
+            serverUrl: "https://chatmcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/chat.spaces.readonly",
+              "https://www.googleapis.com/auth/chat.messages.readonly",
+              "https://www.googleapis.com/auth/chat.messages.create"
+            ]
+          },
+          guidanceMd: "Connect Google Chat to read conversations and send approved messages. Read/unread filtering and membership listing are not supported.",
+          warnings: [
+            "Sending messages requires approval.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        },
+        {
+          key: "customer-write-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "write",
+            label: "Read & send",
+            description: "Read Chat and send messages."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client to read Chat and send messages.",
+          defaults: {
+            serverUrl: "https://chatmcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/chat.spaces.readonly",
+              "https://www.googleapis.com/auth/chat.messages.readonly",
+              "https://www.googleapis.com/auth/chat.messages.create"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Chat and Chat MCP APIs, configure a Chat app, then register Paperclip's callback URI. Read/unread filtering and membership listing are not supported.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Sending messages requires approval.",
+            "A Google Chat app must be configured in the Cloud project.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-people.json
+var google_people_default;
+var init_google_people = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-people.json"() {
+    google_people_default = {
+      schemaVersion: 1,
+      slug: "google-people",
+      name: "Google People",
+      description: "Search contacts and directory profiles with the Google People API.",
+      categories: [
+        "communication",
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/google-people.svg"
+      },
+      urlPatterns: [
+        "https://people.googleapis.com/*"
+      ],
+      docsUrl: "https://developers.google.com/people/api/mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "people.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Read contacts",
+            description: "Search contacts, directory people, and your profile."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for Google People access.",
+          defaults: {
+            serverUrl: "https://people.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/directory.readonly",
+              "https://www.googleapis.com/auth/userinfo.profile",
+              "https://www.googleapis.com/auth/contacts.readonly"
+            ]
+          },
+          guidanceMd: "Connect Google People to search contacts and directory profiles.",
+          warnings: [
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Read contacts",
+            description: "Search contacts, directory people, and your profile."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for Google People access.",
+          defaults: {
+            serverUrl: "https://people.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/directory.readonly",
+              "https://www.googleapis.com/auth/userinfo.profile",
+              "https://www.googleapis.com/auth/contacts.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the People and People MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/configure-mcp-servers"
+          },
+          warnings: [
+            "Directory search availability depends on your Workspace account.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google-workspace-search.json
+var google_workspace_search_default;
+var init_google_workspace_search = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google-workspace-search.json"() {
+    google_workspace_search_default = {
+      schemaVersion: 1,
+      slug: "google-workspace-search",
+      name: "Google Workspace Search",
+      description: "Search Gmail, Drive, Calendar, and Chat through one read-only Google Workspace search tool.",
+      categories: [
+        "data",
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/google-workspace-search.svg"
+      },
+      urlPatterns: [
+        "https://workspacemcp.googleapis.com/*"
+      ],
+      docsUrl: "https://developers.google.com/workspace/guides/universal-search-mcp",
+      setupPrerequisite: {
+        title: "Google Developer Preview access required",
+        description: "Google must register both the Workspace email used to authorize Paperclip and the Google Cloud project that owns the OAuth client. Registration is limited to those emails and projects; it does not enable unrelated Paperclip customers.",
+        steps: [
+          "Apply with the Workspace email that will sign in and the Google Cloud project that owns the OAuth client.",
+          "Wait for the Google Group notification and then Google's final project-registration email, usually within a couple of days.",
+          "Add every additional tester email or Cloud project through Google's member request forms before connecting."
+        ],
+        actionLabel: "Apply or verify Developer Preview enrollment",
+        actionUrl: "https://developers.google.com/workspace/preview"
+      },
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "paperclip-read",
+          label: "Connect with Paperclip",
+          transport: "mcp_remote",
+          auth: "oauth",
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "workspace-search.read",
+          capabilityProfile: {
+            key: "read",
+            label: "Search Workspace",
+            description: "Search Gmail, Drive, Calendar, and Chat without write access."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "platform_shared"
+          ],
+          whenToUse: "Use Paperclip-managed OAuth for cross-product Workspace search.",
+          defaults: {
+            serverUrl: "https://workspacemcp.googleapis.com/mcp/v1",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/drive.readonly",
+              "https://www.googleapis.com/auth/calendar.readonly",
+              "https://www.googleapis.com/auth/chat.messages.readonly"
+            ]
+          },
+          guidanceMd: "Connect Google Workspace Search for one read-only search tool spanning Gmail, Drive, Calendar, and Chat.",
+          warnings: [
+            "This requests read access to all four supported search corpora.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        },
+        {
+          key: "customer-read-oauth",
+          label: "Use your own Google OAuth app",
+          transport: "mcp_remote",
+          auth: "oauth",
+          capabilityProfile: {
+            key: "read",
+            label: "Search Workspace",
+            description: "Search Gmail, Drive, Calendar, and Chat without write access."
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a customer-owned OAuth client for cross-product Workspace search.",
+          defaults: {
+            serverUrl: "https://workspacemcp.googleapis.com/mcp/v1",
+            authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenEndpoint: "https://oauth2.googleapis.com/token",
+            metadataUrl: "https://accounts.google.com/.well-known/openid-configuration",
+            scopesHint: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/drive.readonly",
+              "https://www.googleapis.com/auth/calendar.readonly",
+              "https://www.googleapis.com/auth/chat.messages.readonly"
+            ],
+            oauthAuthorizationParams: {
+              access_type: "offline",
+              prompt: "consent"
+            }
+          },
+          guidanceMd: "Enable the Gmail, Drive, Calendar, Chat, and Workspace MCP APIs, then register Paperclip's callback URI.",
+          consoleLinks: {
+            register: "https://console.cloud.google.com/auth/clients",
+            docs: "https://developers.google.com/workspace/guides/universal-search-mcp"
+          },
+          warnings: [
+            "This requests read access to all four supported search corpora.",
+            "Google Workspace MCP servers are in Developer Preview."
+          ],
+          riskTier: "S3"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/openai.json
+var openai_default;
+var init_openai = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/openai.json"() {
+    openai_default = {
+      schemaVersion: 1,
+      slug: "openai",
+      name: "OpenAI",
+      description: "Connect OpenAI accounts for your agents.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/openai.svg",
+        darkLogoUrl: "/brands/apps/openai-dark.svg"
+      },
+      urlPatterns: [
+        "https://api.openai.com/*"
+      ],
+      methods: [
+        {
+          key: "ai-subscription",
+          label: "OpenAI subscription",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "oauth",
+          ai: {
+            provider: "openai",
+            method: "subscription"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate an agent with this account.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3"
+        },
+        {
+          key: "ai-api_key",
+          label: "OpenAI API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "openai",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate an agent with this account.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "OPENAI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/openrouter.json
+var openrouter_default;
+var init_openrouter = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/openrouter.json"() {
+    openrouter_default = {
+      schemaVersion: 1,
+      slug: "openrouter",
+      name: "OpenRouter",
+      description: "Connect OpenRouter accounts for your agents.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/openrouter.svg",
+        darkLogoUrl: "/brands/apps/openrouter-dark.svg"
+      },
+      urlPatterns: [
+        "https://openrouter.ai/api/*"
+      ],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "OpenRouter API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "openrouter",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate an agent with this account.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "OPENROUTER_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/xai.json
+var xai_default;
+var init_xai = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/xai.json"() {
+    xai_default = {
+      schemaVersion: 1,
+      slug: "xai",
+      name: "Grok",
+      description: "Connect Grok accounts for your agents.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/xai.svg",
+        darkLogoUrl: "/brands/apps/xai-dark.svg"
+      },
+      urlPatterns: [
+        "https://api.x.ai/*"
+      ],
+      methods: [
+        {
+          key: "ai-subscription",
+          label: "Grok subscription",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "oauth",
+          ai: {
+            provider: "xai",
+            method: "subscription"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate an agent with this account.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3"
+        },
+        {
+          key: "ai-api_key",
+          label: "Grok API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "xai",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate an agent with this account.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "XAI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/google.json
+var google_default;
+var init_google = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/google.json"() {
+    google_default = {
+      schemaVersion: 1,
+      slug: "google",
+      name: "Google",
+      description: "Connect Google Antigravity accounts or Gemini API keys for your agents.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/google.svg"
+      },
+      urlPatterns: [
+        "https://generativelanguage.googleapis.com/*"
+      ],
+      methods: [
+        {
+          key: "ai-subscription",
+          label: "Google Antigravity sign-in",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "oauth",
+          ai: {
+            provider: "google",
+            method: "subscription"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Sign in to Google Antigravity on this local execution host.",
+          guidanceMd: "Uses a separate Google runtime sign-in for this connection. Google Drive and other tool permissions are separate.",
+          riskTier: "S3"
+        },
+        {
+          key: "ai-api_key",
+          label: "Google Gemini API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "google",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate an agent with this account.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "GEMINI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/bedrock.json
+var bedrock_default;
+var init_bedrock = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/bedrock.json"() {
+    bedrock_default = {
+      schemaVersion: 1,
+      slug: "bedrock",
+      name: "Amazon Bedrock",
+      description: "Use Claude through Amazon Bedrock with a Bedrock API key and AWS region.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/bedrock.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Amazon Bedrock API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "anthropic",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use Claude through Amazon Bedrock with a Bedrock API key and AWS region.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "AWS_BEARER_TOKEN_BEDROCK"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/responses-api.json
+var responses_api_default;
+var init_responses_api = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/responses-api.json"() {
+    responses_api_default = {
+      schemaVersion: 1,
+      slug: "responses-api",
+      name: "Responses API",
+      description: "Connect any compatible harness to an OpenAI Responses-compatible provider or gateway, including Emissary.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Responses API API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "openai",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect any compatible harness to an OpenAI Responses-compatible provider or gateway, including Emissary.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "OPENAI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/messages-api.json
+var messages_api_default;
+var init_messages_api = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/messages-api.json"() {
+    messages_api_default = {
+      schemaVersion: 1,
+      slug: "messages-api",
+      name: "Messages API",
+      description: "Connect any compatible harness to an Anthropic Messages-compatible provider or gateway.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Messages API API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "anthropic",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect any compatible harness to an Anthropic Messages-compatible provider or gateway.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "ANTHROPIC_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/chat-completions-api.json
+var chat_completions_api_default;
+var init_chat_completions_api = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/chat-completions-api.json"() {
+    chat_completions_api_default = {
+      schemaVersion: 1,
+      slug: "chat-completions-api",
+      name: "Chat Completions API",
+      description: "Connect any compatible harness to a Chat Completions-compatible provider or gateway.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Chat Completions API API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "openai",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect any compatible harness to a Chat Completions-compatible provider or gateway.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "OPENAI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/local.json
+var local_default;
+var init_local = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/local.json"() {
+    local_default = {
+      schemaVersion: 1,
+      slug: "local",
+      name: "Local endpoint",
+      description: "Use a local model server in the agent\u2019s execution environment.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Local endpoint API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "openai",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a local model server in the agent\u2019s execution environment.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "OPENAI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/1password.json
+var password_default;
+var init_password = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/1password.json"() {
+    password_default = {
+      schemaVersion: 1,
+      slug: "1password",
+      name: "1Password",
+      description: "Read and manage items and secrets in the vaults you authorize.",
+      categories: [
+        "developer"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/1password.svg",
+        darkLogoUrl: "/brands/apps/1password-dark.svg"
+      },
+      urlPatterns: [
+        "https://*.1password.com/*",
+        "https://*.1password.ca/*",
+        "https://*.1password.eu/*"
+      ],
+      docsUrl: "https://www.1password.dev/service-accounts/get-started",
+      methods: [
+        {
+          key: "service-account",
+          label: "Connect 1Password",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a service account scoped to the vaults your agents need.",
+          defaults: {
+            serverUrl: "https://my.1password.com/"
+          },
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Paste your 1Password Service Account token",
+              type: "password",
+              required: true,
+              secret: true,
+              placeholder: "ops_\u2026",
+              helperMd: "Create a service account with access only to the required vaults. Grant Read Items and Write Items for reading and managing items. Service-account vault access and permissions are fixed at creation; create a new token and reconnect to change them. Read-only tokens can connect, but writes will be denied by 1Password."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          guidanceMd: "[Create a 1Password service account](https://www.1password.dev/service-accounts/get-started#create-a-service-account), choose its vaults and permissions, then paste its token below.",
+          consoleLinks: {
+            docs: "https://www.1password.dev/service-accounts/get-started#create-a-service-account"
+          },
+          warnings: [
+            "Authorized agents can read secret values and change or delete items in the selected vaults. Grant access only to trusted agents."
+          ],
+          riskTier: "S4",
+          requiredResourceFilters: [
+            "vault"
+          ]
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/aws.json
+var aws_default;
+var init_aws = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/aws.json"() {
+    aws_default = {
+      experimentalFeatureKey: "enableAwsConnector",
+      schemaVersion: 1,
+      slug: "aws",
+      name: "AWS",
+      description: "Let agents work in an AWS account through AWS's hosted MCP server, with short-lived credentials made for each connection.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      urlPatterns: [
+        "https://aws-mcp.*.api.aws/*"
+      ],
+      docsUrl: "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/getting-started-aws-mcp-server.html",
+      reviewedTools: {
+        reviewedAt: "2026-11-18",
+        sourceUrl: "https://docs.aws.amazon.com/aws-mcp/latest/userguide/understanding-mcp-server-tools.html",
+        read: [
+          "aws___search_documentation",
+          "aws___read_documentation",
+          "aws___retrieve_skill",
+          "aws___list_regions",
+          "aws___get_regional_availability",
+          "aws___get_tasks"
+        ],
+        write: [
+          "aws___run_script",
+          "aws___get_presigned_url"
+        ],
+        unlisted: "write"
+      },
+      methods: [
+        {
+          key: "aws-role",
+          label: "AWS role (no stored keys)",
+          transport: "mcp_remote",
+          auth: "api_key",
+          credentialMinter: "aws_mcp",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use when this Paperclip instance has a public HTTPS address. AWS trusts this connection directly, so Paperclip stores no AWS keys.",
+          defaults: {
+            serverUrlTemplate: "https://aws-mcp.{endpointRegion}.api.aws/mcp",
+            mcpSessionRequired: true
+          },
+          tenantFields: [
+            {
+              key: "roleArn",
+              label: "Role ARN",
+              type: "text",
+              required: false,
+              helperMd: "Set on the AWS setup step after the role exists. The role must trust this company's Paperclip identity provider for this connection only.",
+              validation: {
+                pattern: "^arn:aws[a-z-]*:iam::[0-9]{12}:role/(?:[A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$",
+                maxLength: 600
+              },
+              hidden: true,
+              defaultValue: ""
+            },
+            {
+              key: "endpointRegion",
+              label: "AWS MCP endpoint region",
+              type: "select",
+              required: true,
+              defaultValue: "us-east-1",
+              options: [
+                {
+                  value: "us-east-1",
+                  label: "US East (N. Virginia)"
+                },
+                {
+                  value: "us-west-2",
+                  label: "US West (Oregon)"
+                },
+                {
+                  value: "eu-west-1",
+                  label: "Europe (Ireland)"
+                },
+                {
+                  value: "eu-west-2",
+                  label: "Europe (London)"
+                },
+                {
+                  value: "eu-central-1",
+                  label: "Europe (Frankfurt)"
+                },
+                {
+                  value: "ap-southeast-1",
+                  label: "Asia Pacific (Singapore)"
+                },
+                {
+                  value: "ap-southeast-2",
+                  label: "Asia Pacific (Sydney)"
+                },
+                {
+                  value: "ap-northeast-1",
+                  label: "Asia Pacific (Tokyo)"
+                }
+              ],
+              placeholder: "us-east-1"
+            },
+            {
+              key: "accessLevel",
+              label: "Access level",
+              type: "select",
+              required: true,
+              defaultValue: "read_only",
+              options: [
+                {
+                  value: "read_only",
+                  label: "Read only"
+                },
+                {
+                  value: "full",
+                  label: "Everything the role allows"
+                }
+              ],
+              helperMd: "Read only adds AWS's ReadOnlyAccess limit to every session, so AWS refuses changes even when the role allows them.",
+              placeholder: "Read only"
+            }
+          ],
+          guidanceMd: "Create an IAM role that trusts this company's Paperclip identity provider, limited to this connection. Attach `AWSMCPSignInOAuthAccessPolicy` and the permissions agents should have.",
+          riskTier: "S4",
+          consoleLinks: {
+            docs: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
+          }
+        },
+        {
+          key: "aws-access-key",
+          label: "Access key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          credentialMinter: "aws_mcp",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use when AWS cannot reach this Paperclip instance over public HTTPS, such as a local or private-network instance.",
+          defaults: {
+            serverUrlTemplate: "https://aws-mcp.{endpointRegion}.api.aws/mcp",
+            mcpSessionRequired: true
+          },
+          credentialFields: [
+            {
+              key: "accessKeyId",
+              label: "Access key ID",
+              type: "text",
+              required: true,
+              secret: true,
+              placeholder: "AKIA\u2026",
+              validation: {
+                pattern: "^A[A-Z0-9]{15,127}$",
+                maxLength: 128
+              },
+              helperMd: "Use a dedicated IAM user for this connection. It needs AWSMCPSignInOAuthAccessPolicy, sts:GetFederationToken, and the permissions agents should have; Paperclip cannot raise them."
+            },
+            {
+              key: "secretAccessKey",
+              label: "Secret access key",
+              type: "password",
+              required: true,
+              secret: true,
+              helperMd: "Use a dedicated IAM user for this connection. It needs AWSMCPSignInOAuthAccessPolicy, sts:GetFederationToken, and the permissions agents should have; Paperclip cannot raise them.",
+              placeholder: "Paste the secret access key"
+            }
+          ],
+          tenantFields: [
+            {
+              key: "roleArn",
+              label: "Role ARN (optional)",
+              type: "text",
+              required: false,
+              advanced: true,
+              placeholder: "arn:aws:iam::123456789012:role/paperclip-agents",
+              helperMd: "Paperclip switches into this role before each session when set.",
+              validation: {
+                pattern: "^arn:aws[a-z-]*:iam::[0-9]{12}:role/(?:[A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$",
+                maxLength: 600
+              }
+            },
+            {
+              key: "endpointRegion",
+              label: "AWS MCP endpoint region",
+              type: "select",
+              required: true,
+              defaultValue: "us-east-1",
+              options: [
+                {
+                  value: "us-east-1",
+                  label: "US East (N. Virginia)"
+                },
+                {
+                  value: "us-west-2",
+                  label: "US West (Oregon)"
+                },
+                {
+                  value: "eu-west-1",
+                  label: "Europe (Ireland)"
+                },
+                {
+                  value: "eu-west-2",
+                  label: "Europe (London)"
+                },
+                {
+                  value: "eu-central-1",
+                  label: "Europe (Frankfurt)"
+                },
+                {
+                  value: "ap-southeast-1",
+                  label: "Asia Pacific (Singapore)"
+                },
+                {
+                  value: "ap-southeast-2",
+                  label: "Asia Pacific (Sydney)"
+                },
+                {
+                  value: "ap-northeast-1",
+                  label: "Asia Pacific (Tokyo)"
+                }
+              ],
+              placeholder: "us-east-1"
+            },
+            {
+              key: "accessLevel",
+              label: "Access level",
+              type: "select",
+              required: true,
+              defaultValue: "read_only",
+              options: [
+                {
+                  value: "read_only",
+                  label: "Read only"
+                },
+                {
+                  value: "full",
+                  label: "Everything the key allows"
+                }
+              ],
+              helperMd: "Read only adds AWS's ReadOnlyAccess limit to every session, so AWS refuses changes even when the key allows them.",
+              placeholder: "Read only"
+            }
+          ],
+          guidanceMd: "Create a dedicated IAM user for this connection, attach `AWSMCPSignInOAuthAccessPolicy`, allow `sts:GetFederationToken`, and add the permissions agents should have.",
+          riskTier: "S4",
+          consoleLinks: {
+            keys: "https://console.aws.amazon.com/iam/home#/users",
+            docs: "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/getting-started-aws-mcp-server.html"
+          }
+        }
+      ],
+      branding: {
+        logoUrl: "/brands/apps/aws.svg",
+        darkLogoUrl: "/brands/apps/aws-dark.svg"
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/daytona.json
+var daytona_default;
+var init_daytona = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/daytona.json"() {
+    daytona_default = {
+      schemaVersion: 1,
+      slug: "daytona",
+      name: "Daytona",
+      description: "Manage Daytona sandboxes, files, commands, Git, snapshots, volumes, and account resources.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/daytona.svg",
+        darkLogoUrl: "/brands/apps/daytona-dark.svg"
+      },
+      urlPatterns: [
+        "https://app.daytona.io/*"
+      ],
+      methods: [
+        {
+          key: "workspace-diagnostics",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Manage resources and run tools in your Daytona account.",
+          defaults: {
+            serverUrl: "https://app.daytona.io/api"
+          },
+          guidanceMd: "Connect a Daytona organization API key. All published HTTP API and Toolbox actions are available; the key's provider permissions and your action policies control access. Sandbox IDs come directly from Daytona.",
+          riskTier: "S4",
+          label: "Connect Daytona",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Daytona API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter Daytona API key",
+              secret: true,
+              helperMd: "Create an organization key with the read, write, and delete permissions for the resources you intend to manage. Daytona toolbox access is available to every valid organization key, even without selected scopes. Some user or administration endpoints require provider user authentication and will reject an API key."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          tenantFields: [
+            {
+              key: "organizationId",
+              label: "Pin to organization ID",
+              type: "text",
+              advanced: true,
+              helperMd: "Optional. Reject a key or sandbox from a different Daytona organization.",
+              validation: {
+                pattern: "^[a-fA-F0-9-]{36}$",
+                maxLength: 36
+              }
+            }
+          ],
+          requiredResourceFilters: [
+            "organization",
+            "sandbox"
+          ],
+          consoleLinks: {
+            keys: "https://app.daytona.io/dashboard/keys",
+            docs: "https://www.daytona.io/docs/en/api-keys/"
+          },
+          warnings: [
+            "This connection can run commands, access sandbox files and secrets, create resources, and delete data. Select trusted agents and set action permissions before use. Your Daytona API key stays in the vault."
+          ]
+        }
+      ],
+      docsUrl: "https://www.daytona.io/docs/en/sandboxes/"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/github-copilot.json
+var github_copilot_default;
+var init_github_copilot = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/github-copilot.json"() {
+    github_copilot_default = {
+      schemaVersion: 1,
+      slug: "github-copilot",
+      name: "GitHub Copilot",
+      description: "Run GitHub Copilot agents with your Copilot account.",
+      categories: [
+        "ai"
+      ],
+      featured: false,
+      urlPatterns: [],
+      methods: [
+        {
+          key: "copilot-token",
+          label: "GitHub Copilot personal access token",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "github",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Authenticate the GitHub Copilot agent runtime with a personal or explicitly shared account.",
+          guidanceMd: "Create a personal fine-grained token with the Copilot Requests permission. Copilot authentication is separate from GitHub repository and MCP access. [GitHub authentication instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli).",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "Personal access token",
+              type: "password",
+              required: true,
+              placeholder: "github_pat_...",
+              secret: true,
+              helperMd: "Use a personal fine-grained token with Copilot Requests permission."
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "COPILOT_GITHUB_TOKEN"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/github-copilot.svg",
+        darkLogoUrl: "/brands/apps/github-copilot-dark.svg"
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/monday.json
+var monday_default;
+var init_monday = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/monday.json"() {
+    monday_default = {
+      schemaVersion: 1,
+      slug: "monday",
+      name: "monday.com",
+      description: "Read and manage boards and work items in monday.com.",
+      categories: [
+        "productivity"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/monday.png",
+        darkLogoUrl: "/brands/apps/monday-dark.png"
+      },
+      urlPatterns: [
+        "https://mcp.monday.com/*"
+      ],
+      docsUrl: "https://developer.monday.com/api-reference/docs/integrate-with-monday-mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with monday.com",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Connect the hosted monday.com MCP server using OAuth and dynamic client registration.",
+          defaults: {
+            serverUrl: "https://mcp.monday.com/mcp"
+          },
+          guidanceMd: "Use the selected monday.com account only. Read the target board and its columns before acting, and verify the exact board and item before any change. Keep write and destructive actions Off unless the user explicitly asks for a specific change. Never send messages, publish, or trigger automations through a board action without separate authorization.",
+          warnings: [
+            "The hosted MCP server acts as the authorizing monday.com user and inherits that user's monday.com permissions. An account admin may also restrict MCP access to selected workspaces.",
+            "An additional OAuth/DCR connection can require account-admin approval for Paperclip and its exact callback URL before user authorization completes. If approval is pending, reconnect after the account admin approves it.",
+            "monday.com personal API tokens are documented for personal use, prototyping, and testing, and the provider says they are not intended for integrations used by other people. This connector uses the OAuth/DCR route for additional MCP clients; account-level approval may be required.",
+            "The tool catalog includes actions that can send notifications (optionally email), delete or activate automations, publish workflows, and create or run monday.com platform agents; a low-level tool can execute GraphQL mutations. Keep these actions Off unless separately authorized, and never run agents or change automations during qualification.",
+            "MCP calls count toward the account's monday.com API call limits. Keep tests bounded and avoid repeated discovery or broad queries."
+          ],
+          consoleLinks: {
+            docs: "https://developer.monday.com/api-reference/docs/integrate-with-monday-mcp"
+          },
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/paperclip-notebook.json
+var paperclip_notebook_default;
+var init_paperclip_notebook = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/paperclip-notebook.json"() {
+    paperclip_notebook_default = {
+      schemaVersion: 1,
+      slug: "paperclip-notebook",
+      experimentalFeatureKey: "enablePaperclipNotebook",
+      name: "Paperclip Notebook",
+      description: "Publish, find, and share reports, files, and interactive pages with your Paperclip Cloud account.",
+      categories: [
+        "content",
+        "productivity"
+      ],
+      featured: true,
+      branding: {
+        logoUrl: "/brands/apps/paperclip-notebook.svg",
+        darkLogoUrl: "/brands/apps/paperclip-notebook-dark.svg"
+      },
+      urlPatterns: [
+        "https://notebook.paperclip.app/*"
+      ],
+      availability: {
+        available: true
+      },
+      methods: [
+        {
+          key: "mcp-oauth",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          oauthClientRegistration: "dcr",
+          grantKinds: [
+            "user"
+          ],
+          whenToUse: "Sign in with Paperclip Cloud and let your assigned agents publish and manage your Notebook pages.",
+          defaults: {
+            serverUrl: "https://notebook.paperclip.app/mcp",
+            scopesHint: [
+              "notebook:read",
+              "notebook:write",
+              "notebook:share",
+              "notebook:delete"
+            ],
+            mcpSessionRequired: true
+          },
+          guidanceMd: "Connect your Paperclip Cloud account. Assigned agents can read available pages, publish and update your pages, change sharing including making pages public, manage versions, and delete or restore your pages. Manage individual actions in Permissions.",
+          riskTier: "S3"
+        }
+      ],
+      redirectConstraints: "https-or-loopback-http"
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/unikraft.json
+var unikraft_default;
+var init_unikraft = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/unikraft.json"() {
+    unikraft_default = {
+      schemaVersion: 1,
+      slug: "unikraft",
+      name: "Unikraft",
+      description: "Manage Unikraft Cloud instances, services, volumes, images, certificates, autoscaling, and sandbox commands and files.",
+      categories: [
+        "developer"
+      ],
+      featured: false,
+      urlPatterns: [
+        "https://console.unikraft.com/*",
+        "https://*.unikraft.cloud/*"
+      ],
+      methods: [
+        {
+          key: "api-token",
+          label: "Connect Unikraft",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Manage resources and run sandbox commands in your Unikraft Cloud organization.",
+          defaults: {
+            serverUrl: "https://controlplane.unikraft.cloud/v1"
+          },
+          guidanceMd: "Connect a Unikraft Cloud API token. All published platform API and sandbox plugin actions are available; your action policies control which ones agents can use. Each action can target any Unikraft Cloud metro, and uses the default metro when it does not name one.",
+          riskTier: "S4",
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Unikraft API token",
+              type: "password",
+              required: true,
+              placeholder: "Enter Unikraft API token",
+              secret: true,
+              helperMd: "Create an API token in the Unikraft Cloud console. A token acts for its whole organization in every metro, including running sandbox commands and deleting resources. Unikraft does not offer narrower token permissions, so choose trusted agents and use action permissions to limit what they can do."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          tenantFields: [
+            {
+              key: "metro",
+              label: "Default metro",
+              type: "select",
+              advanced: true,
+              defaultValue: "fra",
+              helperMd: "Used to verify the token and for actions that do not name a metro.",
+              options: [
+                {
+                  value: "dal",
+                  label: "Dallas (dal)"
+                },
+                {
+                  value: "fra",
+                  label: "Frankfurt (fra)"
+                },
+                {
+                  value: "sfo",
+                  label: "San Francisco (sfo)"
+                },
+                {
+                  value: "sin",
+                  label: "Singapore (sin)"
+                },
+                {
+                  value: "was",
+                  label: "Washington, DC (was)"
+                }
+              ]
+            }
+          ],
+          requiredResourceFilters: [
+            "organization",
+            "metro",
+            "instance"
+          ],
+          consoleLinks: {
+            keys: "https://console.unikraft.com",
+            docs: "https://unikraft.com/docs/sdks/overview#authentication"
+          },
+          warnings: [
+            "This connection can run commands in sandboxes, read and write sandbox files, start and stop instances, and delete instances, volumes, and other resources. Select trusted agents and set action permissions before use. Your Unikraft API token stays in the vault."
+          ]
+        }
+      ],
+      docsUrl: "https://unikraft.com/docs/api/platform/v1",
+      branding: {
+        logoUrl: "/brands/apps/unikraft.svg"
+      }
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/speko.json
+var speko_default;
+var init_speko = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions/speko.json"() {
+    speko_default = {
+      schemaVersion: 1,
+      slug: "speko",
+      name: "Speko",
+      description: "Talk with a Paperclip agent through an experimental hosted voice connection.",
+      categories: [
+        "communication"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/speko.svg"
+      },
+      urlPatterns: [
+        "https://speko.ai/*",
+        "https://platform.speko.ai/*"
+      ],
+      methods: [
+        {
+          key: "voice-agent",
+          label: "Talk with an agent",
+          purpose: "channel",
+          provider: "speko",
+          transport: "voice",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use browser voice to start and continue work with a selected Paperclip agent.",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "Speko API key",
+              type: "password",
+              required: true,
+              placeholder: "Paste your Speko API key",
+              secret: true
+            },
+            {
+              key: "agentId",
+              label: "Speko agent ID",
+              type: "text",
+              required: true,
+              placeholder: "agent_\u2026",
+              secret: false
+            }
+          ],
+          guidanceMd: "Create a dedicated Speko voice persona and choose its voice. Paperclip registers signed session tools and keeps the selected Paperclip agent responsible for task work. Public HTTPS callbacks are required. Review provider recording settings; Speko charges are separate from agent costs. Phone calling is withheld pending live qualification.",
+          consoleLinks: {
+            register: "https://platform.speko.ai/agents",
+            docs: "https://docs.speko.ai/guides/tool-calling"
+          },
+          riskTier: "S3",
+          requiredResourceFilters: []
+        }
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions.generated.js
+var APP_DEFINITIONS;
+var init_app_definitions_generated = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/app-definitions.generated.js"() {
+    init_agentmail();
+    init_zapier();
+    init_arcade();
+    init_executor();
+    init_railway();
+    init_github();
+    init_github_code_review_bot();
+    init_slack();
+    init_microsoft_teams();
+    init_imessage_photon();
+    init_telegram();
+    init_discord();
+    init_notion();
+    init_posthog();
+    init_linear();
+    init_context7();
+    init_shopify();
+    init_composio();
+    init_oauth_generic();
+    init_api_key_generic();
+    init_sentry();
+    init_vercel();
+    init_enterpret();
+    init_anthropic();
+    init_browser_use_cloud();
+    init_cognee();
+    init_jira();
+    init_airtable();
+    init_beehiiv();
+    init_bitly();
+    init_candid();
+    init_cloudflare();
+    init_cloudinary();
+    init_coda();
+    init_hugging_face();
+    init_kernel();
+    init_local_falcon();
+    init_make();
+    init_manufact();
+    init_miro();
+    init_netlify();
+    init_oreilly();
+    init_planetscale();
+    init_resend();
+    init_ticktick();
+    init_todoist();
+    init_webflow();
+    init_wix();
+    init_brex();
+    init_clickhouse();
+    init_egnyte();
+    init_embat();
+    init_mixpanel();
+    init_postman();
+    init_razorpay();
+    init_sanity();
+    init_stripe();
+    init_supabase();
+    init_ticket_tailor();
+    init_asana();
+    init_box();
+    init_mem0();
+    init_pagerduty();
+    init_similarweb();
+    init_xero();
+    init_youcom();
+    init_fireflies();
+    init_zep();
+    init_supermemory();
+    init_honcho();
+    init_neon();
+    init_superagent();
+    init_telem();
+    init_gauge();
+    init_tavily();
+    init_calendly();
+    init_exa();
+    init_firecrawl();
+    init_parallel_search();
+    init_windsor_ai();
+    init_gsc_wizard();
+    init_clickup();
+    init_klaviyo();
+    init_ditto();
+    init_braintrust();
+    init_circleback();
+    init_google_workspace();
+    init_gmail();
+    init_google_drive();
+    init_google_docs();
+    init_google_sheets();
+    init_google_slides();
+    init_google_calendar();
+    init_google_chat();
+    init_google_people();
+    init_google_workspace_search();
+    init_openai();
+    init_openrouter();
+    init_xai();
+    init_google();
+    init_bedrock();
+    init_responses_api();
+    init_messages_api();
+    init_chat_completions_api();
+    init_local();
+    init_password();
+    init_aws();
+    init_daytona();
+    init_github_copilot();
+    init_monday();
+    init_paperclip_notebook();
+    init_unikraft();
+    init_speko();
+    APP_DEFINITIONS = [agentmail_default, zapier_default, arcade_default, executor_default, railway_default, github_default, github_code_review_bot_default, slack_default, microsoft_teams_default, imessage_photon_default, telegram_default, discord_default, notion_default, posthog_default, linear_default, context7_default, shopify_default, composio_default, oauth_generic_default, api_key_generic_default, sentry_default, vercel_default, enterpret_default, anthropic_default, browser_use_cloud_default, cognee_default, jira_default, airtable_default, beehiiv_default, bitly_default, candid_default, cloudflare_default, cloudinary_default, coda_default, hugging_face_default, kernel_default, local_falcon_default, make_default, manufact_default, miro_default, netlify_default, oreilly_default, planetscale_default, resend_default, ticktick_default, todoist_default, webflow_default, wix_default, brex_default, clickhouse_default, egnyte_default, embat_default, mixpanel_default, postman_default, razorpay_default, sanity_default, stripe_default, supabase_default, ticket_tailor_default, asana_default, box_default, mem0_default, pagerduty_default, similarweb_default, xero_default, youcom_default, fireflies_default, zep_default, supermemory_default, honcho_default, neon_default, superagent_default, telem_default, gauge_default, tavily_default, calendly_default, exa_default, firecrawl_default, parallel_search_default, windsor_ai_default, gsc_wizard_default, clickup_default, klaviyo_default, ditto_default, braintrust_default, circleback_default, google_workspace_default, gmail_default, google_drive_default, google_docs_default, google_sheets_default, google_slides_default, google_calendar_default, google_chat_default, google_people_default, google_workspace_search_default, openai_default, openrouter_default, xai_default, google_default, bedrock_default, responses_api_default, messages_api_default, chat_completions_api_default, local_default, password_default, aws_default, daytona_default, github_copilot_default, monday_default, paperclip_notebook_default, unikraft_default, speko_default];
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/google-workspace-connectors.js
 function def(appSlug, serverUrl, scopes, writeTools = []) {
   return { appSlug, serverUrl, scopes, writeTools };
 }
-var auth, SERVICE_PROFILES, GOOGLE_WORKSPACE_CONNECTOR_PROFILES, one, toolScopes;
+var auth, SELECTION_ADDED_SCOPES, SERVICE_PROFILES, GOOGLE_WORKSPACE_SUBMITTED_SCOPES, GOOGLE_WORKSPACE_CONNECTOR_PROFILES, one, toolScopes;
 var init_google_workspace_connectors = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/google-workspace-connectors.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/google-workspace-connectors.js"() {
     auth = (scope) => `https://www.googleapis.com/auth/${scope}`;
+    SELECTION_ADDED_SCOPES = {
+      calendar: { write: [auth("calendar.events.freebusy")] }
+    };
     SERVICE_PROFILES = {
       "gmail.read": def("gmail", "https://gmailmcp.googleapis.com/mcp/v1", [auth("gmail.readonly")]),
       "gmail.draft": def("gmail", "https://gmailmcp.googleapis.com/mcp/v1", [auth("gmail.readonly"), auth("gmail.compose")], ["create_draft"]),
@@ -23369,14 +34380,25 @@ var init_google_workspace_connectors = __esm({
       "people.read": def("google-people", "https://people.googleapis.com/mcp/v1", [auth("directory.readonly"), auth("userinfo.profile"), auth("contacts.readonly")]),
       "workspace-search.read": def("google-workspace-search", "https://workspacemcp.googleapis.com/mcp/v1", [auth("gmail.readonly"), auth("drive.readonly"), auth("calendar.readonly"), auth("chat.messages.readonly")])
     };
+    GOOGLE_WORKSPACE_SUBMITTED_SCOPES = Object.freeze([
+      "gmail.readonly",
+      "gmail.compose",
+      "drive.readonly",
+      "drive.file",
+      "documents.readonly",
+      "documents",
+      "spreadsheets.readonly",
+      "spreadsheets",
+      "presentations.readonly",
+      "presentations",
+      "calendar.calendarlist.readonly",
+      "calendar.events.readonly",
+      "calendar.events.freebusy",
+      "calendar.events"
+    ].map(auth));
     GOOGLE_WORKSPACE_CONNECTOR_PROFILES = {
       ...SERVICE_PROFILES,
-      "workspace.all": def(
-        "google-workspace",
-        "https://workspacemcp.googleapis.com/mcp/v1",
-        // Keep the original broker/envelope contract stable as legacy profiles evolve.
-        [...new Set(Object.entries(SERVICE_PROFILES).filter(([id3]) => id3 !== "gmail.archive").flatMap(([, profile]) => profile.scopes))]
-      )
+      "workspace.all": def("google-workspace", "https://workspacemcp.googleapis.com/mcp/v1", GOOGLE_WORKSPACE_SUBMITTED_SCOPES)
     };
     one = (...scopes) => [scopes.map(auth)];
     toolScopes = {
@@ -23418,13 +34440,13 @@ var init_google_workspace_connectors = __esm({
 
 // node_modules/@paperclipai/shared/dist/github-connectors.js
 var init_github_connectors = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/github-connectors.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/github-connectors.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/asana-connectors.js
 var init_asana_connectors = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/asana-connectors.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/asana-connectors.js"() {
   }
 });
 
@@ -23432,19 +34454,19 @@ var init_asana_connectors = __esm({
 function isUuidLike(value) {
   if (typeof value !== "string")
     return false;
-  return UUID_RE.test(value.trim());
+  return UUID_RE2.test(value.trim());
 }
-var UUID_RE;
+var UUID_RE2;
 var init_agent_url_key = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/agent-url-key.js"() {
-    UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/agent-url-key.js"() {
+    UUID_RE2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   }
 });
 
 // node_modules/@paperclipai/shared/dist/types/search.js
 var COMPANY_SEARCH_SCOPES, COMPANY_SEARCH_SORTS, COMPANY_SEARCH_EXTRACT_SCOPES, COMPANY_SEARCH_EXTRACT_KINDS;
 var init_search = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/types/search.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/types/search.js"() {
     COMPANY_SEARCH_SCOPES = ["all", "issues", "comments", "documents", "artifacts", "agents", "projects"];
     COMPANY_SEARCH_SORTS = ["relevance", "updated", "created", "priority"];
     COMPANY_SEARCH_EXTRACT_SCOPES = ["all", "issues", "comments", "documents"];
@@ -23556,7 +34578,7 @@ function parseUpdatedWithin(value, ctx) {
 }
 var COMPANY_SEARCH_MAX_QUERY_LENGTH, COMPANY_SEARCH_DEFAULT_LIMIT, COMPANY_SEARCH_MAX_LIMIT, COMPANY_SEARCH_MAX_OFFSET, COMPANY_SEARCH_EXTRACT_DEFAULT_LIMIT, COMPANY_SEARCH_EXTRACT_MAX_LIMIT, COMPANY_SEARCH_EXTRACT_MAX_OFFSET, COMPANY_SEARCH_EXTRACT_DEFAULT_MATCHES_PER_ISSUE, COMPANY_SEARCH_EXTRACT_MAX_MATCHES_PER_ISSUE, UPDATED_WITHIN_RE, companySearchQuerySchema, companySearchExtractQuerySchema;
 var init_search2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/search.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/search.js"() {
     init_zod();
     init_constants();
     init_agent_url_key();
@@ -23660,7 +34682,7 @@ function isValidTimeZone(timezone) {
 }
 var statusCardStateSchema, statusCardUpdateKindSchema, statusCardUpdateTriggerSchema, statusCardUpdateStatusSchema, statusCardRefreshTriggersSchema, statusCardRefreshPolicySchema, defaultStatusCardRefreshPolicy, statusCardFingerprintSchema, statusCardSchema, statusCardUpdateChangeSchema, statusCardUpdateSchema, statusCardSummaryRevisionSchema, listStatusCardsQuerySchema, createStatusCardSchema, patchStatusCardSchema, refreshStatusCardSchema, writeStatusCardQuerySchema, writeStatusCardSummarySchema;
 var init_status_card = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/status-card.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/status-card.js"() {
     init_zod();
     init_search2();
     statusCardStateSchema = external_exports.enum(["compiling", "active", "error", "paused_budget", "paused_hours"]);
@@ -23814,10 +34836,23 @@ var init_status_card = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/validators/json-schema.js
+var jsonSchemaSchema;
+var init_json_schema2 = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/json-schema.js"() {
+    init_zod();
+    jsonSchemaSchema = external_exports.record(external_exports.string(), external_exports.unknown()).refine((val) => {
+      if (Object.keys(val).length === 0)
+        return true;
+      return typeof val.type === "string" || val.$ref !== void 0 || val.oneOf !== void 0 || val.anyOf !== void 0 || val.allOf !== void 0;
+    }, { message: "Must be a valid JSON Schema object (requires at least a 'type', '$ref', or composition keyword)" });
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/connection-instructions.js
 var CONNECTION_INSTRUCTIONS_MAX_LENGTH, connectionInstructionTemplateSchema, connectionAgentInstructionsSchema;
 var init_connection_instructions = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/connection-instructions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/connection-instructions.js"() {
     init_zod();
     CONNECTION_INSTRUCTIONS_MAX_LENGTH = 2e3;
     connectionInstructionTemplateSchema = external_exports.object({
@@ -23839,7 +34874,7 @@ var init_connection_instructions = __esm({
 // node_modules/@paperclipai/shared/dist/ai-provider-routing.js
 var aiProviderRoutingSchema;
 var init_ai_provider_routing = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/ai-provider-routing.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/ai-provider-routing.js"() {
     init_zod();
     aiProviderRoutingSchema = external_exports.object({
       kind: external_exports.enum(["openrouter", "bedrock", "gateway", "local"]),
@@ -23881,13 +34916,13 @@ var init_ai_provider_routing = __esm({
 // node_modules/@paperclipai/shared/dist/ai-connections.js
 var connectionPurposeTransportSchema, AI_PROVIDERS, aiProviderSchema, aiAuthMethodSchema, requirement, aiConnectionBindingSchema, aiConnectionMetadataSchema, AI_CONNECTION_CAPABILITIES, createAiConnectionSchema, aiConnectionLoginIntentSchema, localAiConnectionSchema, localAiLoginStartSchema;
 var init_ai_connections = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/ai-connections.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/ai-connections.js"() {
     init_zod();
     init_ai_provider_routing();
     connectionPurposeTransportSchema = external_exports.discriminatedUnion("connectionPurpose", [
       external_exports.object({
         connectionPurpose: external_exports.literal("tool"),
-        transport: external_exports.enum(["mcp_remote", "rest_api", "local_stdio"])
+        transport: external_exports.enum(["mcp_remote", "rest_api", "local_stdio", "plugin"])
       }),
       external_exports.object({
         connectionPurpose: external_exports.literal("channel"),
@@ -24028,7 +35063,7 @@ function isRemoteMcpConnectorMethod(provider, method) {
 }
 var REMOTE_MCP_CONNECTOR_METHODS;
 var init_remote_mcp_connectors = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/remote-mcp-connectors.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/remote-mcp-connectors.js"() {
     REMOTE_MCP_CONNECTOR_METHODS = {
       zapier: "generated-url",
       arcade: "mcp",
@@ -24087,7 +35122,7 @@ function mcpRemoteHeaderNameFromConfigPath(configPath) {
 }
 var HTTP_TOKEN_PATTERN, MAX_HEADER_NAME_LENGTH, MAX_HEADER_VALUE_LENGTH, FORBIDDEN_HEADER_NAMES, FORBIDDEN_HEADER_PREFIXES, OK;
 var init_mcp_remote_headers = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/mcp-remote-headers.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/mcp-remote-headers.js"() {
     HTTP_TOKEN_PATTERN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
     MAX_HEADER_NAME_LENGTH = 128;
     MAX_HEADER_VALUE_LENGTH = 8192;
@@ -24115,1505 +35150,12 @@ var init_mcp_remote_headers = __esm({
   }
 });
 
-// node_modules/@paperclipai/shared/dist/validators/secret.js
-function requireSecretRotationInput(value, ctx) {
-  if (!value.value?.trim() && !value.externalRef?.trim() && value.providerVersionRef == null && value.providerConfigId == null) {
-    ctx.addIssue({
-      code: external_exports.ZodIssueCode.custom,
-      path: ["value"],
-      message: "Secret rotation requires value, externalRef, providerVersionRef, or providerConfigId"
-    });
-  }
-}
-function rejectSensitiveProviderConfigKeys(value, ctx) {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    return;
-  for (const key of Object.keys(value)) {
-    if (!deniedProviderConfigKeyPattern.test(key))
-      continue;
-    ctx.addIssue({
-      code: external_exports.ZodIssueCode.custom,
-      path: ["config", key],
-      message: `Provider vault config cannot persist sensitive field: ${key}`
-    });
-  }
-}
-function rejectUnsafeVaultAddress(value, ctx) {
-  if (value === void 0 || value === null)
-    return;
-  const parsed = vaultAddressSchema.safeParse(value);
-  if (parsed.success)
-    return;
-  for (const issue2 of parsed.error.issues) {
-    ctx.addIssue({
-      ...issue2,
-      path: ["config", "address", ...issue2.path]
-    });
-  }
-}
-var secretKeySchema, secretVersionSelectorSchema, creatableSecretStatusSchema, envBindingPlainSchema, envBindingSecretRefSchema, envBindingUserSecretRefSchema, envBindingSchema, envConfigSchema, createSecretSchema, rotateSecretSchema, updateSecretSchema, secretBindingTargetSchema, createSecretBindingSchema, createUserSecretDefinitionSchema, updateUserSecretDefinitionSchema, createUserSecretValueSchema, updateUserSecretValueSchema, rotateUserSecretValueSchema, createUserSecretDeclarationSchema, safeShortText, optionalSafeShortText, deniedProviderConfigKeyPattern, localEncryptedProviderConfigSchema, awsSecretsManagerProviderConfigSchema, gcpSecretManagerProviderConfigSchema, vaultAddressSchema, vaultProviderConfigSchema, secretProviderConfigPayloadSchema, createSecretProviderConfigSchema, updateSecretProviderConfigSchema, remoteSecretImportPreviewSchema, secretProviderConfigDiscoveryPreviewSchema, remoteSecretImportSelectionSchema, remoteSecretImportSchema;
-var init_secret = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/secret.js"() {
-    init_zod();
-    init_constants();
-    secretKeySchema = external_exports.string().trim().min(1).max(120).regex(/^[a-zA-Z0-9_.-]+$/);
-    secretVersionSelectorSchema = external_exports.union([external_exports.literal("latest"), external_exports.number().int().positive()]);
-    creatableSecretStatusSchema = external_exports.enum(["active", "disabled", "archived"]);
-    envBindingPlainSchema = external_exports.object({
-      type: external_exports.literal("plain"),
-      value: external_exports.string()
-    });
-    envBindingSecretRefSchema = external_exports.object({
-      type: external_exports.literal("secret_ref"),
-      secretId: external_exports.string().guid(),
-      version: secretVersionSelectorSchema.optional(),
-      projectionClass: external_exports.enum(SECRET_PROJECTION_CLASSES).optional(),
-      projectionAllowlistKey: external_exports.string().trim().min(1).max(160).optional().nullable()
-    });
-    envBindingUserSecretRefSchema = external_exports.object({
-      type: external_exports.literal("user_secret_ref"),
-      key: secretKeySchema,
-      version: secretVersionSelectorSchema.optional(),
-      required: external_exports.boolean().optional().default(true),
-      allowMissingOverride: external_exports.boolean().optional().default(false)
-    });
-    envBindingSchema = external_exports.union([
-      external_exports.string(),
-      envBindingPlainSchema,
-      envBindingSecretRefSchema,
-      envBindingUserSecretRefSchema
-    ]);
-    envConfigSchema = external_exports.record(external_exports.string(), envBindingSchema);
-    createSecretSchema = external_exports.object({
-      name: external_exports.string().min(1),
-      key: secretKeySchema.optional(),
-      provider: external_exports.enum(SECRET_PROVIDERS).optional(),
-      providerConfigId: external_exports.string().guid().optional().nullable(),
-      managedMode: external_exports.enum(SECRET_MANAGED_MODES).optional(),
-      value: external_exports.string().min(1).optional().nullable(),
-      description: external_exports.string().optional().nullable(),
-      externalRef: external_exports.string().optional().nullable(),
-      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable(),
-      providerVersionRef: external_exports.string().optional().nullable()
-    }).superRefine((value, ctx) => {
-      if ((value.managedMode ?? "paperclip_managed") === "external_reference") {
-        if (!value.externalRef?.trim()) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            path: ["externalRef"],
-            message: "External reference secrets require externalRef"
-          });
-        }
-        return;
-      }
-      if (value.externalRef?.trim()) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["externalRef"],
-          message: "Managed secrets cannot set externalRef"
-        });
-      }
-      if (!value.value?.trim()) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["value"],
-          message: "Managed secrets require value"
-        });
-      }
-    });
-    rotateSecretSchema = external_exports.object({
-      value: external_exports.string().min(1).optional().nullable(),
-      externalRef: external_exports.string().optional().nullable(),
-      providerVersionRef: external_exports.string().optional().nullable(),
-      providerConfigId: external_exports.string().guid().optional().nullable()
-    }).superRefine(requireSecretRotationInput);
-    updateSecretSchema = external_exports.object({
-      name: external_exports.string().min(1).optional(),
-      key: secretKeySchema.optional(),
-      status: external_exports.enum(SECRET_STATUSES).optional(),
-      providerConfigId: external_exports.string().guid().optional().nullable(),
-      description: external_exports.string().optional().nullable(),
-      externalRef: external_exports.string().optional().nullable(),
-      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable()
-    });
-    secretBindingTargetSchema = external_exports.object({
-      targetType: external_exports.enum(SECRET_BINDING_TARGET_TYPES),
-      targetId: external_exports.string().min(1),
-      configPath: external_exports.string().min(1)
-    });
-    createSecretBindingSchema = secretBindingTargetSchema.extend({
-      secretId: external_exports.string().guid(),
-      versionSelector: secretVersionSelectorSchema.default("latest"),
-      required: external_exports.boolean().default(true),
-      label: external_exports.string().optional().nullable(),
-      projectionClass: external_exports.enum(SECRET_PROJECTION_CLASSES).optional(),
-      projectionAllowlistKey: external_exports.string().trim().min(1).max(160).optional().nullable()
-    });
-    createUserSecretDefinitionSchema = external_exports.object({
-      key: secretKeySchema,
-      name: external_exports.string().trim().min(1).max(160),
-      description: external_exports.string().trim().max(500).optional().nullable(),
-      status: creatableSecretStatusSchema.optional(),
-      provider: external_exports.enum(SECRET_PROVIDERS).optional(),
-      providerConfigId: external_exports.string().guid().optional().nullable(),
-      managedMode: external_exports.enum(SECRET_MANAGED_MODES).optional(),
-      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable(),
-      usageGuidance: external_exports.string().trim().max(1e3).optional().nullable()
-    });
-    updateUserSecretDefinitionSchema = external_exports.object({
-      name: external_exports.string().trim().min(1).max(160).optional(),
-      description: external_exports.string().trim().max(500).optional().nullable(),
-      status: external_exports.enum(SECRET_STATUSES).optional(),
-      providerConfigId: external_exports.string().guid().optional().nullable(),
-      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable(),
-      usageGuidance: external_exports.string().trim().max(1e3).optional().nullable()
-    });
-    createUserSecretValueSchema = external_exports.object({
-      definitionKey: secretKeySchema.optional(),
-      definitionId: external_exports.string().guid().optional(),
-      value: external_exports.string().min(1).optional().nullable(),
-      externalRef: external_exports.string().optional().nullable(),
-      providerVersionRef: external_exports.string().optional().nullable(),
-      providerConfigId: external_exports.string().guid().optional().nullable()
-    }).superRefine((value, ctx) => {
-      if (!value.definitionKey && !value.definitionId) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["definitionId"],
-          message: "User secret value requires definitionId or definitionKey"
-        });
-      }
-      if (!value.value?.trim() && !value.externalRef?.trim()) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["value"],
-          message: "User secret value requires value or externalRef"
-        });
-      }
-    });
-    updateUserSecretValueSchema = external_exports.object({
-      status: external_exports.enum(SECRET_STATUSES).optional(),
-      value: external_exports.string().min(1).optional().nullable(),
-      externalRef: external_exports.string().min(1).optional().nullable(),
-      providerVersionRef: external_exports.string().min(1).optional().nullable(),
-      providerConfigId: external_exports.string().guid().optional().nullable()
-    });
-    rotateUserSecretValueSchema = external_exports.object({
-      value: external_exports.string().min(1).optional().nullable(),
-      externalRef: external_exports.string().min(1).optional().nullable(),
-      providerVersionRef: external_exports.string().min(1).optional().nullable(),
-      providerConfigId: external_exports.string().guid().optional().nullable()
-    }).superRefine(requireSecretRotationInput);
-    createUserSecretDeclarationSchema = secretBindingTargetSchema.extend({
-      definitionKey: secretKeySchema,
-      envKey: external_exports.string().trim().min(1),
-      versionSelector: secretVersionSelectorSchema.default("latest"),
-      required: external_exports.boolean().default(true),
-      allowMissingOverride: external_exports.boolean().default(false),
-      label: external_exports.string().optional().nullable()
-    });
-    safeShortText = external_exports.string().trim().min(1).max(160);
-    optionalSafeShortText = safeShortText.optional().nullable();
-    deniedProviderConfigKeyPattern = /^(access[-_]?key([-_]?id)?|secret[-_]?access[-_]?key|secret[-_]?key|token|password|passwd|credential|credentials|private[-_]?key|pem|jwt|session[-_]?token|service[-_]?account([-_]?json)?|client[-_]?secret|secret[-_]?id|unseal[-_]?key|recovery[-_]?key|key[-_]?file([-_]?path)?|token[-_]?file([-_]?path)?)$/i;
-    localEncryptedProviderConfigSchema = external_exports.object({
-      backupReminderAcknowledged: external_exports.boolean().optional()
-    }).strict();
-    awsSecretsManagerProviderConfigSchema = external_exports.object({
-      region: external_exports.string().trim().regex(/^[a-z]{2}(?:-gov)?-[a-z]+-\d+$/, "Invalid AWS region"),
-      namespace: optionalSafeShortText,
-      secretNamePrefix: optionalSafeShortText,
-      kmsKeyId: external_exports.string().trim().min(1).max(512).optional().nullable(),
-      ownerTag: optionalSafeShortText,
-      environmentTag: optionalSafeShortText
-    }).strict();
-    gcpSecretManagerProviderConfigSchema = external_exports.object({
-      projectId: external_exports.string().trim().min(1).max(128).regex(/^[a-z][a-z0-9-]{4,127}$/).optional().nullable(),
-      location: optionalSafeShortText,
-      namespace: optionalSafeShortText,
-      secretNamePrefix: optionalSafeShortText
-    }).strict();
-    vaultAddressSchema = external_exports.preprocess((value) => typeof value === "string" ? value.trim() : value, external_exports.string().url().superRefine((value, ctx) => {
-      let url2;
-      try {
-        url2 = new URL(value);
-      } catch {
-        return;
-      }
-      const hasPath = url2.pathname !== "" && url2.pathname !== "/";
-      if (url2.protocol !== "http:" && url2.protocol !== "https:" || url2.username || url2.password || url2.search || url2.hash || hasPath) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "Vault address must be an origin-only HTTP(S) URL without credentials, path, query, or fragment"
-        });
-      }
-    }).transform((value) => new URL(value).origin));
-    vaultProviderConfigSchema = external_exports.object({
-      address: vaultAddressSchema.optional().nullable(),
-      namespace: optionalSafeShortText,
-      mountPath: optionalSafeShortText,
-      secretPathPrefix: optionalSafeShortText
-    }).strict();
-    secretProviderConfigPayloadSchema = external_exports.discriminatedUnion("provider", [
-      external_exports.object({ provider: external_exports.literal("local_encrypted"), config: localEncryptedProviderConfigSchema }),
-      external_exports.object({ provider: external_exports.literal("aws_secrets_manager"), config: awsSecretsManagerProviderConfigSchema }),
-      external_exports.object({ provider: external_exports.literal("gcp_secret_manager"), config: gcpSecretManagerProviderConfigSchema }),
-      external_exports.object({ provider: external_exports.literal("vault"), config: vaultProviderConfigSchema })
-    ]);
-    createSecretProviderConfigSchema = external_exports.object({
-      provider: external_exports.enum(SECRET_PROVIDERS),
-      displayName: external_exports.string().trim().min(1).max(120),
-      status: external_exports.enum(SECRET_PROVIDER_CONFIG_STATUSES).optional(),
-      isDefault: external_exports.boolean().optional(),
-      config: external_exports.record(external_exports.string(), external_exports.unknown()).default({})
-    }).superRefine((value, ctx) => {
-      rejectSensitiveProviderConfigKeys(value.config, ctx);
-      const parsed = secretProviderConfigPayloadSchema.safeParse({
-        provider: value.provider,
-        config: value.config
-      });
-      if (!parsed.success) {
-        for (const issue2 of parsed.error.issues) {
-          ctx.addIssue({
-            ...issue2,
-            path: issue2.path[0] === "config" ? issue2.path : ["config", ...issue2.path]
-          });
-        }
-      }
-      const status = value.status ?? (["gcp_secret_manager", "vault"].includes(value.provider) ? "coming_soon" : "ready");
-      if ((value.provider === "gcp_secret_manager" || value.provider === "vault") && status !== "coming_soon" && status !== "disabled") {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["status"],
-          message: `${value.provider} provider vaults are locked while coming soon`
-        });
-      }
-      if ((status === "coming_soon" || status === "disabled") && value.isDefault) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["isDefault"],
-          message: "Only ready or warning provider vaults can be default"
-        });
-      }
-    });
-    updateSecretProviderConfigSchema = external_exports.object({
-      displayName: external_exports.string().trim().min(1).max(120).optional(),
-      status: external_exports.enum(SECRET_PROVIDER_CONFIG_STATUSES).optional(),
-      isDefault: external_exports.boolean().optional(),
-      config: external_exports.record(external_exports.string(), external_exports.unknown()).optional()
-    }).superRefine((value, ctx) => {
-      if (value.config !== void 0) {
-        rejectSensitiveProviderConfigKeys(value.config, ctx);
-        rejectUnsafeVaultAddress(value.config.address, ctx);
-      }
-      if ((value.status === "coming_soon" || value.status === "disabled") && value.isDefault) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["isDefault"],
-          message: "Only ready or warning provider vaults can be default"
-        });
-      }
-    });
-    remoteSecretImportPreviewSchema = external_exports.object({
-      providerConfigId: external_exports.string().guid(),
-      query: external_exports.string().trim().max(200).optional().nullable(),
-      nextToken: external_exports.string().trim().min(1).max(4096).optional().nullable(),
-      pageSize: external_exports.number().int().min(1).max(100).optional()
-    });
-    secretProviderConfigDiscoveryPreviewSchema = external_exports.object({
-      provider: external_exports.enum(SECRET_PROVIDERS),
-      config: external_exports.record(external_exports.string(), external_exports.unknown()).default({}),
-      query: external_exports.string().trim().max(200).optional().nullable(),
-      nextToken: external_exports.string().trim().min(1).max(4096).optional().nullable(),
-      pageSize: external_exports.number().int().min(1).max(100).optional()
-    }).superRefine((value, ctx) => {
-      rejectSensitiveProviderConfigKeys(value.config, ctx);
-      const parsed = secretProviderConfigPayloadSchema.safeParse({
-        provider: value.provider,
-        config: value.config
-      });
-      if (!parsed.success) {
-        for (const issue2 of parsed.error.issues) {
-          ctx.addIssue({
-            ...issue2,
-            path: issue2.path[0] === "config" ? issue2.path : ["config", ...issue2.path]
-          });
-        }
-      }
-    });
-    remoteSecretImportSelectionSchema = external_exports.object({
-      externalRef: external_exports.string().trim().min(1).max(2048),
-      name: external_exports.string().trim().min(1).max(160).optional().nullable(),
-      key: external_exports.string().trim().min(1).max(120).regex(/^[a-zA-Z0-9_.-]+$/).optional().nullable(),
-      description: external_exports.string().trim().max(500).optional().nullable(),
-      providerVersionRef: external_exports.string().trim().min(1).max(512).optional().nullable(),
-      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable()
-    });
-    remoteSecretImportSchema = external_exports.object({
-      providerConfigId: external_exports.string().guid(),
-      secrets: external_exports.array(remoteSecretImportSelectionSchema).min(1).max(100)
-    });
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/routine-variables.js
-function isValidRoutineDateString(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match)
-    return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  if (month < 1 || month > 12)
-    return false;
-  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-  const daysInMonth = [
-    31,
-    leapYear ? 29 : 28,
-    31,
-    30,
-    31,
-    30,
-    31,
-    31,
-    30,
-    31,
-    30,
-    31
-  ][month - 1];
-  return day >= 1 && day <= daysInMonth;
-}
-var HUMAN_TIMESTAMP_FORMATTER;
-var init_routine_variables = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/routine-variables.js"() {
-    HUMAN_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-      timeZone: "UTC",
-      timeZoneName: "short"
-    });
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/validators/routine.js
-var routineVariableValueSchema, routineVariableSchema, createRoutineSchema, updateRoutineSchema, routineRevisionSnapshotRoutineV1Schema, routineRevisionSnapshotTriggerV1Schema, routineRevisionSnapshotV1Schema, baseTriggerSchema, createRoutineTriggerSchema, updateRoutineTriggerSchema, runRoutineSchema, rotateRoutineTriggerSecretSchema;
-var init_routine = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/routine.js"() {
-    init_zod();
-    init_constants();
-    init_issue();
-    init_secret();
-    init_routine_variables();
-    init_partial();
-    routineVariableValueSchema = external_exports.union([external_exports.string(), external_exports.number().finite(), external_exports.boolean()]);
-    routineVariableSchema = external_exports.object({
-      name: external_exports.string().trim().regex(/^[A-Za-z][A-Za-z0-9_]*$/),
-      label: external_exports.string().trim().max(120).optional().nullable(),
-      type: external_exports.enum(ROUTINE_VARIABLE_TYPES).optional().default("text"),
-      defaultValue: routineVariableValueSchema.optional().nullable(),
-      required: external_exports.boolean().optional().default(true),
-      options: external_exports.array(external_exports.string().trim().min(1).max(120)).max(50).optional().default([])
-    }).superRefine((value, ctx) => {
-      if (value.type === "select" && value.options.length === 0) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["options"],
-          message: "Select variables require at least one option"
-        });
-      }
-      if (value.type !== "select" && value.options.length > 0) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          path: ["options"],
-          message: "Only select variables can define options"
-        });
-      }
-      if (value.type === "select" && value.defaultValue != null) {
-        if (typeof value.defaultValue !== "string" || !value.options.includes(value.defaultValue)) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            path: ["defaultValue"],
-            message: "Select variable defaults must match one of the allowed options"
-          });
-        }
-      }
-      if (value.type === "date" && value.defaultValue != null) {
-        if (typeof value.defaultValue !== "string" || !isValidRoutineDateString(value.defaultValue)) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            path: ["defaultValue"],
-            message: "Date variable defaults must be valid YYYY-MM-DD calendar dates"
-          });
-        }
-      }
-    });
-    createRoutineSchema = external_exports.object({
-      projectId: external_exports.string().guid().optional().nullable(),
-      folderId: external_exports.string().guid().optional().nullable(),
-      goalId: external_exports.string().guid().optional().nullable(),
-      parentIssueId: external_exports.string().guid().optional().nullable(),
-      title: external_exports.string().trim().min(1).max(200),
-      description: external_exports.string().optional().nullable(),
-      assigneeAgentId: external_exports.string().guid().optional().nullable(),
-      priority: external_exports.enum(ISSUE_PRIORITIES).optional().default("medium"),
-      status: external_exports.enum(ROUTINE_STATUSES).optional().default("active"),
-      concurrencyPolicy: external_exports.enum(ROUTINE_CONCURRENCY_POLICIES).optional().default("coalesce_if_active"),
-      catchUpPolicy: external_exports.enum(ROUTINE_CATCH_UP_POLICIES).optional().default("skip_missed"),
-      activityGatePolicy: external_exports.enum(ROUTINE_ACTIVITY_GATE_POLICIES).optional(),
-      activityGateScope: external_exports.enum(ROUTINE_ACTIVITY_GATE_SCOPES).optional(),
-      variables: external_exports.array(routineVariableSchema).optional().default([]),
-      env: envConfigSchema.optional().nullable()
-    });
-    updateRoutineSchema = objectWithoutDefaults(createRoutineSchema).partial().extend({
-      baseRevisionId: external_exports.string().guid().optional().nullable(),
-      responsibleUserId: external_exports.string().trim().min(1).optional()
-    });
-    routineRevisionSnapshotRoutineV1Schema = external_exports.object({
-      id: external_exports.string().guid(),
-      companyId: external_exports.string().guid(),
-      projectId: external_exports.string().guid().nullable(),
-      folderId: external_exports.string().guid().nullable().optional(),
-      goalId: external_exports.string().guid().nullable(),
-      parentIssueId: external_exports.string().guid().nullable(),
-      title: external_exports.string().trim().min(1).max(200),
-      description: external_exports.string().nullable(),
-      assigneeAgentId: external_exports.string().guid().nullable(),
-      priority: external_exports.enum(ISSUE_PRIORITIES),
-      status: external_exports.enum(ROUTINE_STATUSES),
-      concurrencyPolicy: external_exports.enum(ROUTINE_CONCURRENCY_POLICIES),
-      catchUpPolicy: external_exports.enum(ROUTINE_CATCH_UP_POLICIES),
-      activityGatePolicy: external_exports.enum(ROUTINE_ACTIVITY_GATE_POLICIES).default("always"),
-      activityGateScope: external_exports.enum(ROUTINE_ACTIVITY_GATE_SCOPES).default("company"),
-      variables: external_exports.array(routineVariableSchema),
-      env: envConfigSchema.nullable().default(null),
-      responsibleUserId: external_exports.string().nullable().default(null)
-    }).strict();
-    routineRevisionSnapshotTriggerV1Schema = external_exports.object({
-      id: external_exports.string().guid(),
-      setupPending: external_exports.boolean().optional(),
-      kind: external_exports.enum(ROUTINE_TRIGGER_KINDS),
-      label: external_exports.string().nullable(),
-      enabled: external_exports.boolean(),
-      cronExpression: external_exports.string().nullable(),
-      timezone: external_exports.string().nullable(),
-      publicId: external_exports.string().nullable(),
-      signingMode: external_exports.enum(ROUTINE_TRIGGER_SIGNING_MODES).nullable(),
-      replayWindowSec: external_exports.number().int().min(30).max(86400).nullable()
-    }).strict();
-    routineRevisionSnapshotV1Schema = external_exports.object({
-      version: external_exports.literal(1),
-      routine: routineRevisionSnapshotRoutineV1Schema,
-      triggers: external_exports.array(routineRevisionSnapshotTriggerV1Schema)
-    }).strict();
-    baseTriggerSchema = external_exports.object({
-      label: external_exports.string().trim().max(120).optional().nullable(),
-      enabled: external_exports.boolean().optional().default(true)
-    });
-    createRoutineTriggerSchema = external_exports.discriminatedUnion("kind", [
-      baseTriggerSchema.extend({
-        kind: external_exports.literal("schedule"),
-        cronExpression: external_exports.string().trim().min(1),
-        timezone: external_exports.string().trim().min(1).default("UTC")
-      }),
-      baseTriggerSchema.extend({
-        kind: external_exports.literal("webhook"),
-        setupPending: external_exports.boolean().optional(),
-        signingMode: external_exports.enum(ROUTINE_TRIGGER_SIGNING_MODES).optional().default("bearer"),
-        replayWindowSec: external_exports.number().int().min(30).max(86400).optional().default(300)
-      }),
-      baseTriggerSchema.extend({
-        kind: external_exports.literal("api")
-      })
-    ]);
-    updateRoutineTriggerSchema = external_exports.object({
-      setupPending: external_exports.literal(false).optional(),
-      archived: external_exports.boolean().optional(),
-      label: external_exports.string().trim().max(120).optional().nullable(),
-      enabled: external_exports.boolean().optional(),
-      cronExpression: external_exports.string().trim().min(1).optional().nullable(),
-      timezone: external_exports.string().trim().min(1).optional().nullable(),
-      signingMode: external_exports.enum(ROUTINE_TRIGGER_SIGNING_MODES).optional().nullable(),
-      replayWindowSec: external_exports.number().int().min(30).max(86400).optional().nullable()
-    });
-    runRoutineSchema = external_exports.object({
-      triggerId: external_exports.string().guid().optional().nullable(),
-      payload: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable(),
-      variables: external_exports.record(external_exports.string(), routineVariableValueSchema).optional().nullable(),
-      projectId: external_exports.string().guid().optional().nullable(),
-      projectWorkspaceId: external_exports.string().guid().optional().nullable(),
-      assigneeAgentId: external_exports.string().guid().optional().nullable(),
-      idempotencyKey: external_exports.string().trim().max(255).optional().nullable(),
-      source: external_exports.enum(["manual", "api"]).optional().default("manual"),
-      executionWorkspaceId: external_exports.string().guid().optional().nullable(),
-      executionWorkspacePreference: external_exports.enum(ISSUE_EXECUTION_WORKSPACE_PREFERENCES).optional().nullable(),
-      executionWorkspaceSettings: issueExecutionWorkspaceSettingsSchema.optional().nullable()
-    });
-    rotateRoutineTriggerSecretSchema = external_exports.object({});
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/validators/external-object.js
-var externalObjectStatusCategorySchema, externalObjectStatusToneSchema, externalObjectLivenessStateSchema, externalObjectMentionSourceKindSchema, externalObjectMentionConfidenceSchema, externalObjectProviderKeySchema, externalObjectTypeSchema, externalObjectCanonicalIdentitySchema, externalObjectMentionSourceSchema;
-var init_external_object = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/external-object.js"() {
-    init_zod();
-    init_constants();
-    externalObjectStatusCategorySchema = external_exports.enum(EXTERNAL_OBJECT_STATUS_CATEGORIES);
-    externalObjectStatusToneSchema = external_exports.enum(EXTERNAL_OBJECT_STATUS_TONES);
-    externalObjectLivenessStateSchema = external_exports.enum(EXTERNAL_OBJECT_LIVENESS_STATES);
-    externalObjectMentionSourceKindSchema = external_exports.enum(EXTERNAL_OBJECT_MENTION_SOURCE_KINDS);
-    externalObjectMentionConfidenceSchema = external_exports.enum(EXTERNAL_OBJECT_MENTION_CONFIDENCES);
-    externalObjectProviderKeySchema = external_exports.string().trim().min(1).max(80).regex(/^[a-z][a-z0-9_.-]*$/);
-    externalObjectTypeSchema = external_exports.string().trim().min(1).max(80).regex(/^[a-z][a-z0-9_]*$/);
-    externalObjectCanonicalIdentitySchema = external_exports.object({
-      scheme: external_exports.enum(["http", "https"]),
-      host: external_exports.string().trim().min(1),
-      path: external_exports.string().trim().min(1),
-      queryParamHashes: external_exports.record(external_exports.string(), external_exports.string().regex(/^[a-f0-9]{64}$/)).optional()
-    }).strict();
-    externalObjectMentionSourceSchema = external_exports.object({
-      sourceKind: externalObjectMentionSourceKindSchema,
-      documentKey: external_exports.string().trim().min(1).optional().nullable(),
-      propertyKey: external_exports.string().trim().min(1).optional().nullable()
-    }).strict();
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/validators/plugin.js
-function isValidCronExpression(expression) {
-  const trimmed = expression.trim();
-  if (!trimmed)
-    return false;
-  const fields = trimmed.split(/\s+/);
-  if (fields.length !== 5)
-    return false;
-  return fields.every((f) => CRON_FIELD_PATTERN.test(f));
-}
-var jsonSchemaSchema, CRON_FIELD_PATTERN, pluginJobDeclarationSchema, pluginWebhookDeclarationSchema, pluginToolDeclarationSchema, pluginEnvironmentTemplateConfigFieldSchema, pluginEnvironmentTemplateConfigBindingSchema, sandboxProviderCapabilitiesSchema, pluginEnvironmentDriverDeclarationSchema, pluginManagedAgentDeclarationSchema, pluginManagedProjectDeclarationSchema, pluginManagedResourceRefSchema, pluginManagedRoutineDeclarationSchema, pluginLocalFolderRelativePathSchema, pluginLocalFolderDeclarationSchema, pluginManagedSkillFileDeclarationSchema, pluginManagedSkillDeclarationSchema, runtimeActivityIdentifierSchema, pluginUiSlotDeclarationSchema, entityScopedLauncherPlacementZones, launcherBoundsByEnvironment, pluginLauncherActionDeclarationSchema, pluginLauncherRenderDeclarationSchema, pluginLauncherDeclarationSchema, pluginDatabaseDeclarationSchema, pluginApiRouteDeclarationSchema, pluginObjectReferenceRefreshPolicySchema, pluginObjectReferenceProviderDeclarationSchema, pluginManifestV1Schema, installPluginSchema, upsertPluginConfigSchema, patchPluginConfigSchema, updatePluginStatusSchema, uninstallPluginSchema, pluginStateScopeKeySchema, setPluginStateSchema, listPluginStateSchema;
-var init_plugin = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/plugin.js"() {
-    init_zod();
-    init_constants();
-    init_routine();
-    init_external_object();
-    jsonSchemaSchema = external_exports.record(external_exports.string(), external_exports.unknown()).refine((val) => {
-      if (Object.keys(val).length === 0)
-        return true;
-      return typeof val.type === "string" || val.$ref !== void 0 || val.oneOf !== void 0 || val.anyOf !== void 0 || val.allOf !== void 0;
-    }, { message: "Must be a valid JSON Schema object (requires at least a 'type', '$ref', or composition keyword)" });
-    CRON_FIELD_PATTERN = /^(\*(?:\/[0-9]+)?|[0-9]+(?:-[0-9]+)?(?:\/[0-9]+)?)(?:,(\*(?:\/[0-9]+)?|[0-9]+(?:-[0-9]+)?(?:\/[0-9]+)?))*$/;
-    pluginJobDeclarationSchema = external_exports.object({
-      jobKey: external_exports.string().min(1),
-      displayName: external_exports.string().min(1),
-      description: external_exports.string().optional(),
-      schedule: external_exports.string().refine((val) => isValidCronExpression(val), { message: "schedule must be a valid 5-field cron expression (e.g. '*/15 * * * *')" }).optional()
-    });
-    pluginWebhookDeclarationSchema = external_exports.object({
-      endpointKey: external_exports.string().min(1),
-      displayName: external_exports.string().min(1),
-      description: external_exports.string().optional()
-    });
-    pluginToolDeclarationSchema = external_exports.object({
-      name: external_exports.string().min(1),
-      displayName: external_exports.string().min(1),
-      description: external_exports.string().min(1),
-      parametersSchema: jsonSchemaSchema
-    });
-    pluginEnvironmentTemplateConfigFieldSchema = external_exports.string().min(1).max(100).regex(/^[A-Za-z_][A-Za-z0-9_-]*$/, "Template config binding fields must be top-level config keys using letters, digits, underscores, or hyphens").refine((value) => value !== "provider", {
-      message: "Template config binding must not replace the sandbox provider key"
-    });
-    pluginEnvironmentTemplateConfigBindingSchema = external_exports.object({
-      field: pluginEnvironmentTemplateConfigFieldSchema,
-      unsetFields: external_exports.array(pluginEnvironmentTemplateConfigFieldSchema).max(20).optional()
-    }).strict().superRefine((value, ctx) => {
-      const unsetFields = value.unsetFields ?? [];
-      const seen = /* @__PURE__ */ new Set();
-      for (const [index, field6] of unsetFields.entries()) {
-        if (field6 === value.field) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Template config binding cannot unset the same field it sets",
-            path: ["unsetFields", index]
-          });
-        }
-        if (seen.has(field6)) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Template config binding unsetFields must be unique",
-            path: ["unsetFields", index]
-          });
-        }
-        seen.add(field6);
-      }
-    });
-    sandboxProviderCapabilitiesSchema = external_exports.object({
-      reusableLeases: external_exports.boolean().optional(),
-      nativeSyncIn: external_exports.boolean().optional(),
-      nativeSyncOut: external_exports.boolean().optional(),
-      persistentProcessSessions: external_exports.boolean().optional(),
-      independentControlCommands: external_exports.boolean().optional(),
-      incrementalSessionOutput: external_exports.boolean().optional(),
-      concurrentSyncOperations: external_exports.boolean().optional(),
-      duplexCommandStream: external_exports.boolean().optional(),
-      runnerWebSocketIngress: external_exports.boolean().optional()
-    }).strict();
-    pluginEnvironmentDriverDeclarationSchema = external_exports.object({
-      skillKeys: external_exports.array(external_exports.string().min(1).max(100)).max(100).optional(),
-      requiresAgent: external_exports.boolean().optional(),
-      supportsTasks: external_exports.boolean().optional(),
-      freshWorkspaceVersion: external_exports.literal(1).optional(),
-      creationOperationVersion: external_exports.literal(1).optional(),
-      warmTaskVersion: external_exports.literal(1).optional(),
-      driverKey: external_exports.string().min(1).regex(/^[a-z0-9][a-z0-9._-]*$/, "Environment driver key must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, hyphens, or underscores"),
-      kind: external_exports.enum(["environment_driver", "sandbox_provider"]).optional(),
-      displayName: external_exports.string().min(1).max(100),
-      description: external_exports.string().max(500).optional(),
-      defaultAcquireTimeoutMs: external_exports.number().int().positive().max(864e5).optional(),
-      supportsReusableLeases: external_exports.boolean().optional(),
-      sandboxCapabilities: sandboxProviderCapabilitiesSchema.optional(),
-      supportsInteractiveSetup: external_exports.boolean().optional(),
-      interactiveSetupConnectionTypes: external_exports.array(external_exports.string().min(1).max(100)).max(10).optional(),
-      supportsTemplateCapture: external_exports.boolean().optional(),
-      templateRefKind: external_exports.string().min(1).max(100).optional(),
-      templateConfigBinding: pluginEnvironmentTemplateConfigBindingSchema.optional(),
-      templateIdentityPaths: external_exports.array(external_exports.string().min(1).max(200)).max(20).optional(),
-      supportsTemplateDelete: external_exports.boolean().optional(),
-      // The neutral transport capability: does the provider host an interactive
-      // login on a real pseudo-terminal? Validate a literal boolean only.
-      supportsLoginPty: external_exports.boolean().optional(),
-      // Deprecated alias for `supportsLoginPty`. It exists only so an external
-      // plugin manifest that declares the old name still loads. Validate a literal
-      // boolean only. The transform below canonicalizes it onto `supportsLoginPty`
-      // and drops it, so every downstream reader reads only the canonical field.
-      supportsSetupTokenLogin: external_exports.boolean().optional(),
-      configSchema: jsonSchemaSchema
-    }).strict().superRefine((driver, ctx) => {
-      if (driver.supportsLoginPty !== void 0 && driver.supportsSetupTokenLogin !== void 0 && driver.supportsLoginPty !== driver.supportsSetupTokenLogin) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "supportsSetupTokenLogin is a deprecated alias for supportsLoginPty; the two flags must not carry different values",
-          path: ["supportsLoginPty"]
-        });
-      }
-    }).transform((driver) => {
-      const { supportsSetupTokenLogin, ...rest } = driver;
-      return { ...rest, supportsLoginPty: rest.supportsLoginPty ?? supportsSetupTokenLogin };
-    });
-    pluginManagedAgentDeclarationSchema = external_exports.object({
-      agentKey: external_exports.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9._:-]*$/, {
-        message: "agentKey must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, colons, underscores, or hyphens"
-      }),
-      displayName: external_exports.string().min(1).max(100),
-      role: external_exports.string().min(1).max(100).optional(),
-      title: external_exports.string().max(200).nullable().optional(),
-      icon: external_exports.string().max(100).nullable().optional(),
-      capabilities: external_exports.string().max(2e3).nullable().optional(),
-      adapterType: external_exports.string().min(1).max(100).optional(),
-      adapterPreference: external_exports.array(external_exports.string().min(1).max(100)).max(10).optional(),
-      adapterConfig: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
-      runtimeConfig: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
-      permissions: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
-      status: external_exports.enum(["idle", "paused"]).optional(),
-      budgetMonthlyCents: external_exports.number().int().min(0).optional(),
-      instructions: external_exports.object({
-        entryFile: external_exports.string().min(1).max(200).optional(),
-        content: external_exports.string().max(2e5).optional(),
-        files: external_exports.record(external_exports.string(), external_exports.string().max(2e5)).optional(),
-        assetPath: external_exports.string().min(1).max(500).optional()
-      }).optional()
-    });
-    pluginManagedProjectDeclarationSchema = external_exports.object({
-      projectKey: external_exports.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9._:-]*$/, {
-        message: "projectKey must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, colons, underscores, or hyphens"
-      }),
-      displayName: external_exports.string().min(1).max(120),
-      description: external_exports.string().max(2e3).nullable().optional(),
-      status: external_exports.enum(["backlog", "planned", "in_progress", "completed", "cancelled"]).optional(),
-      color: external_exports.string().max(32).nullable().optional(),
-      settings: external_exports.record(external_exports.string(), external_exports.unknown()).optional()
-    });
-    pluginManagedResourceRefSchema = external_exports.object({
-      pluginKey: external_exports.string().min(1).max(100).optional(),
-      resourceKind: external_exports.enum(["agent", "project", "routine", "skill"]),
-      resourceKey: external_exports.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9._:-]*$/, {
-        message: "resourceKey must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, colons, underscores, or hyphens"
-      })
-    });
-    pluginManagedRoutineDeclarationSchema = external_exports.object({
-      routineKey: external_exports.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9._:-]*$/, {
-        message: "routineKey must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, colons, underscores, or hyphens"
-      }),
-      title: external_exports.string().trim().min(1).max(200),
-      description: external_exports.string().max(1e4).nullable().optional(),
-      assigneeRef: pluginManagedResourceRefSchema.extend({ resourceKind: external_exports.literal("agent") }).nullable().optional(),
-      projectRef: pluginManagedResourceRefSchema.extend({ resourceKind: external_exports.literal("project") }).nullable().optional(),
-      goalId: external_exports.string().guid().nullable().optional(),
-      status: external_exports.enum(ROUTINE_STATUSES).optional(),
-      priority: external_exports.enum(ISSUE_PRIORITIES).optional(),
-      concurrencyPolicy: external_exports.enum(ROUTINE_CONCURRENCY_POLICIES).optional(),
-      catchUpPolicy: external_exports.enum(ROUTINE_CATCH_UP_POLICIES).optional(),
-      activityGatePolicy: external_exports.enum(ROUTINE_ACTIVITY_GATE_POLICIES).optional(),
-      activityGateScope: external_exports.enum(ROUTINE_ACTIVITY_GATE_SCOPES).optional(),
-      variables: external_exports.array(routineVariableSchema).optional(),
-      triggers: external_exports.array(external_exports.object({
-        kind: external_exports.enum(ROUTINE_TRIGGER_KINDS),
-        label: external_exports.string().trim().max(120).nullable().optional(),
-        enabled: external_exports.boolean().optional(),
-        cronExpression: external_exports.string().trim().min(1).optional().nullable(),
-        timezone: external_exports.string().trim().min(1).optional().nullable(),
-        signingMode: external_exports.enum(ROUTINE_TRIGGER_SIGNING_MODES).optional().nullable(),
-        replayWindowSec: external_exports.number().int().min(30).max(86400).optional().nullable()
-      })).max(20).optional(),
-      issueTemplate: external_exports.object({
-        surfaceVisibility: external_exports.enum(ISSUE_SURFACE_VISIBILITIES).optional(),
-        originId: external_exports.string().trim().max(255).nullable().optional(),
-        billingCode: external_exports.string().trim().max(200).nullable().optional()
-      }).optional()
-    });
-    pluginLocalFolderRelativePathSchema = external_exports.string().min(1).max(500).refine((value) => !value.startsWith("/") && !value.includes("..") && !value.includes("\\") && !value.split("/").some((segment) => segment === "" || segment === "."), { message: "local folder paths must be relative paths without traversal, empty segments, or backslashes" });
-    pluginLocalFolderDeclarationSchema = external_exports.object({
-      folderKey: external_exports.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9._:-]*$/, {
-        message: "folderKey must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, colons, underscores, or hyphens"
-      }),
-      displayName: external_exports.string().min(1).max(100),
-      description: external_exports.string().max(500).optional(),
-      access: external_exports.enum(["read", "readWrite"]).optional(),
-      requiredDirectories: external_exports.array(pluginLocalFolderRelativePathSchema).optional(),
-      requiredFiles: external_exports.array(pluginLocalFolderRelativePathSchema).optional()
-    });
-    pluginManagedSkillFileDeclarationSchema = external_exports.object({
-      path: pluginLocalFolderRelativePathSchema.refine((value) => value.toLowerCase() !== "skill.md", { message: "managed skill files cannot replace SKILL.md; use markdown for the main skill file" }),
-      content: external_exports.string().max(2e5)
-    });
-    pluginManagedSkillDeclarationSchema = external_exports.object({
-      skillKey: external_exports.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9._:-]*$/, {
-        message: "skillKey must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, colons, underscores, or hyphens"
-      }),
-      displayName: external_exports.string().min(1).max(100),
-      slug: external_exports.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9._:-]*$/, {
-        message: "slug must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, colons, underscores, or hyphens"
-      }).optional(),
-      description: external_exports.string().max(2e3).nullable().optional(),
-      markdown: external_exports.string().max(2e5).optional(),
-      files: external_exports.array(pluginManagedSkillFileDeclarationSchema).max(50).optional()
-    }).superRefine((value, ctx) => {
-      const paths = (value.files ?? []).map((file3) => file3.path);
-      const duplicates = paths.filter((path2, index) => paths.indexOf(path2) !== index);
-      if (duplicates.length > 0) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `Duplicate managed skill file paths: ${[...new Set(duplicates)].join(", ")}`,
-          path: ["files"]
-        });
-      }
-    });
-    runtimeActivityIdentifierSchema = external_exports.string().min(1).refine((value) => Array.from(value).length <= 160, "Activity identifiers must contain at most 160 code points").regex(/^[^\u0000-\u001f\u007f]+$/);
-    pluginUiSlotDeclarationSchema = external_exports.object({
-      type: external_exports.enum(PLUGIN_UI_SLOT_TYPES),
-      id: external_exports.string().min(1),
-      displayName: external_exports.string().min(1),
-      exportName: external_exports.string().min(1),
-      entityTypes: external_exports.array(external_exports.enum(PLUGIN_UI_SLOT_ENTITY_TYPES)).optional(),
-      taskSidePanel: external_exports.object({
-        availabilityPath: external_exports.string().regex(/^\/(?:[a-zA-Z0-9_-]+\/)*:entityId(?:\/[a-zA-Z0-9_-]+)*$/),
-        activation: external_exports.object({ namespace: runtimeActivityIdentifierSchema, activityKey: runtimeActivityIdentifierSchema }).strict().optional()
-      }).strict().optional(),
-      routePath: external_exports.string().regex(/^[a-z0-9][a-z0-9-]*$/, {
-        message: "routePath must be a lowercase single-segment slug (letters, numbers, hyphens)"
-      }).optional(),
-      order: external_exports.number().int().optional()
-    }).superRefine((value, ctx) => {
-      if (value.taskSidePanel && (value.type !== "detailTab" || !value.entityTypes?.includes("agent"))) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "taskSidePanel requires an agent detailTab", path: ["taskSidePanel"] });
-      }
-      const entityScopedTypes = ["detailTab", "taskDetailView", "contextMenuItem", "commentAnnotation", "commentContextMenuItem", "projectSidebarItem"];
-      if (entityScopedTypes.includes(value.type) && (!value.entityTypes || value.entityTypes.length === 0)) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `${value.type} slots require at least one entityType`,
-          path: ["entityTypes"]
-        });
-      }
-      if (value.type === "projectSidebarItem" && value.entityTypes && !value.entityTypes.includes("project")) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: 'projectSidebarItem slots require entityTypes to include "project"',
-          path: ["entityTypes"]
-        });
-      }
-      if (value.type === "commentAnnotation" && value.entityTypes && !value.entityTypes.includes("comment")) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: 'commentAnnotation slots require entityTypes to include "comment"',
-          path: ["entityTypes"]
-        });
-      }
-      if (value.type === "commentContextMenuItem" && value.entityTypes && !value.entityTypes.includes("comment")) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: 'commentContextMenuItem slots require entityTypes to include "comment"',
-          path: ["entityTypes"]
-        });
-      }
-      if (value.routePath && value.type !== "page" && value.type !== "routeSidebar" && value.type !== "companySettingsPage") {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "routePath is only supported for page, routeSidebar, and companySettingsPage slots",
-          path: ["routePath"]
-        });
-      }
-      if (value.type === "routeSidebar" && !value.routePath) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "routeSidebar slots require routePath",
-          path: ["routePath"]
-        });
-      }
-      if (value.type === "companySettingsPage" && !value.routePath) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "companySettingsPage slots require routePath",
-          path: ["routePath"]
-        });
-      }
-      if (value.routePath && PLUGIN_RESERVED_COMPANY_ROUTE_SEGMENTS.includes(value.routePath)) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `routePath "${value.routePath}" is reserved by the host`,
-          path: ["routePath"]
-        });
-      }
-      if (value.type === "companySettingsPage" && value.routePath && PLUGIN_RESERVED_COMPANY_SETTINGS_ROUTE_SEGMENTS.includes(value.routePath)) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `company settings routePath "${value.routePath}" is reserved by the host`,
-          path: ["routePath"]
-        });
-      }
-    });
-    entityScopedLauncherPlacementZones = [
-      "detailTab",
-      "taskDetailView",
-      "contextMenuItem",
-      "commentAnnotation",
-      "commentContextMenuItem",
-      "projectSidebarItem"
-    ];
-    launcherBoundsByEnvironment = {
-      hostInline: ["inline", "compact", "default"],
-      hostOverlay: ["compact", "default", "wide", "full"],
-      hostRoute: ["default", "wide", "full"],
-      external: [],
-      iframe: ["compact", "default", "wide", "full"]
-    };
-    pluginLauncherActionDeclarationSchema = external_exports.object({
-      type: external_exports.enum(PLUGIN_LAUNCHER_ACTIONS),
-      target: external_exports.string().min(1),
-      params: external_exports.record(external_exports.string(), external_exports.unknown()).optional()
-    }).superRefine((value, ctx) => {
-      if (value.type === "performAction" && value.target.includes("/")) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "performAction launchers must target an action key, not a route or URL",
-          path: ["target"]
-        });
-      }
-      if (value.type === "navigate" && /^https?:\/\//.test(value.target)) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "navigate launchers must target a host route, not an absolute URL",
-          path: ["target"]
-        });
-      }
-    });
-    pluginLauncherRenderDeclarationSchema = external_exports.object({
-      environment: external_exports.enum(PLUGIN_LAUNCHER_RENDER_ENVIRONMENTS),
-      bounds: external_exports.enum(PLUGIN_LAUNCHER_BOUNDS).optional()
-    }).superRefine((value, ctx) => {
-      if (!value.bounds) {
-        return;
-      }
-      const supportedBounds = launcherBoundsByEnvironment[value.environment];
-      if (!supportedBounds.includes(value.bounds)) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `bounds "${value.bounds}" is not supported for render environment "${value.environment}"`,
-          path: ["bounds"]
-        });
-      }
-    });
-    pluginLauncherDeclarationSchema = external_exports.object({
-      id: external_exports.string().min(1),
-      displayName: external_exports.string().min(1),
-      description: external_exports.string().optional(),
-      placementZone: external_exports.enum(PLUGIN_LAUNCHER_PLACEMENT_ZONES),
-      exportName: external_exports.string().min(1).optional(),
-      entityTypes: external_exports.array(external_exports.enum(PLUGIN_UI_SLOT_ENTITY_TYPES)).optional(),
-      order: external_exports.number().int().optional(),
-      action: pluginLauncherActionDeclarationSchema,
-      render: pluginLauncherRenderDeclarationSchema.optional()
-    }).superRefine((value, ctx) => {
-      if (entityScopedLauncherPlacementZones.some((zone) => zone === value.placementZone) && (!value.entityTypes || value.entityTypes.length === 0)) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `${value.placementZone} launchers require at least one entityType`,
-          path: ["entityTypes"]
-        });
-      }
-      if (value.placementZone === "projectSidebarItem" && value.entityTypes && !value.entityTypes.includes("project")) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: 'projectSidebarItem launchers require entityTypes to include "project"',
-          path: ["entityTypes"]
-        });
-      }
-      if (value.action.type === "performAction" && value.render) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "performAction launchers cannot declare render hints",
-          path: ["render"]
-        });
-      }
-      if (["openModal", "openDrawer", "openPopover"].includes(value.action.type) && !value.render) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `${value.action.type} launchers require render metadata`,
-          path: ["render"]
-        });
-      }
-      if (value.action.type === "openModal" && value.render?.environment === "hostInline") {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "openModal launchers cannot use the hostInline render environment",
-          path: ["render", "environment"]
-        });
-      }
-      if (value.action.type === "openDrawer" && value.render && !["hostOverlay", "iframe"].includes(value.render.environment)) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "openDrawer launchers must use hostOverlay or iframe render environments",
-          path: ["render", "environment"]
-        });
-      }
-      if (value.action.type === "openPopover" && value.render?.environment === "hostRoute") {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "openPopover launchers cannot use the hostRoute render environment",
-          path: ["render", "environment"]
-        });
-      }
-    });
-    pluginDatabaseDeclarationSchema = external_exports.object({
-      namespaceSlug: external_exports.string().regex(/^[a-z0-9][a-z0-9_]*$/, {
-        message: "namespaceSlug must be lowercase letters, digits, or underscores and start with a letter or digit"
-      }).max(40).optional(),
-      migrationsDir: external_exports.string().min(1).refine((value) => !value.startsWith("/") && !value.includes("..") && !/[\\]/.test(value), { message: "migrationsDir must be a relative package path without '..' or backslashes" }),
-      coreReadTables: external_exports.array(external_exports.enum(PLUGIN_DATABASE_CORE_READ_TABLES)).optional()
-    });
-    pluginApiRouteDeclarationSchema = external_exports.object({
-      routeKey: external_exports.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9._:-]*$/, {
-        message: "routeKey must be lowercase letters, digits, dots, colons, underscores, or hyphens"
-      }),
-      method: external_exports.enum(PLUGIN_API_ROUTE_METHODS),
-      transport: external_exports.literal("websocket").optional(),
-      path: external_exports.string().min(1).regex(/^\/[a-zA-Z0-9:_./-]*$/, {
-        message: "path must start with / and contain only path-safe literal or :param segments"
-      }).refine((value) => !value.includes("..") && !value.includes("//") && value !== "/api" && !value.startsWith("/api/") && value !== "/plugins" && !value.startsWith("/plugins/"), { message: "path must stay inside the plugin api namespace" }),
-      auth: external_exports.enum(PLUGIN_API_ROUTE_AUTH_MODES),
-      capability: external_exports.literal("api.routes.register"),
-      checkoutPolicy: external_exports.enum(PLUGIN_API_ROUTE_CHECKOUT_POLICIES).optional(),
-      companyResolution: external_exports.discriminatedUnion("from", [
-        external_exports.object({ from: external_exports.literal("body"), key: external_exports.string().min(1) }),
-        external_exports.object({ from: external_exports.literal("query"), key: external_exports.string().min(1) }),
-        external_exports.object({ from: external_exports.literal("issue"), param: external_exports.string().min(1) }),
-        external_exports.object({ from: external_exports.literal("agent"), param: external_exports.string().min(1) })
-      ]).optional()
-    }).refine((route) => !route.transport || route.method === "GET" && route.auth === "board", { message: "WebSocket routes require GET and board authentication" }).refine((route) => !route.transport || route.companyResolution?.from !== "body", {
-      message: "WebSocket routes cannot resolve company from a request body",
-      path: ["companyResolution"]
-    });
-    pluginObjectReferenceRefreshPolicySchema = external_exports.object({
-      defaultTtlSeconds: external_exports.number().int().positive().max(86400).optional(),
-      staleAfterSeconds: external_exports.number().int().positive().max(604800).optional()
-    }).superRefine((value, ctx) => {
-      if (value.defaultTtlSeconds != null && value.staleAfterSeconds != null && value.staleAfterSeconds < value.defaultTtlSeconds) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "staleAfterSeconds must be greater than or equal to defaultTtlSeconds",
-          path: ["staleAfterSeconds"]
-        });
-      }
-    });
-    pluginObjectReferenceProviderDeclarationSchema = external_exports.object({
-      providerKey: externalObjectProviderKeySchema,
-      displayName: external_exports.string().min(1).max(100),
-      objectTypes: external_exports.array(externalObjectTypeSchema).min(1),
-      urlPatterns: external_exports.array(external_exports.string().trim().min(1).max(500)).optional(),
-      refreshPolicy: pluginObjectReferenceRefreshPolicySchema.optional(),
-      webhookEndpointKeys: external_exports.array(external_exports.string().min(1)).optional()
-    }).superRefine((value, ctx) => {
-      const duplicateObjectTypes = value.objectTypes.filter((type, i) => value.objectTypes.indexOf(type) !== i);
-      if (duplicateObjectTypes.length > 0) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `Duplicate objectTypes: ${[...new Set(duplicateObjectTypes)].join(", ")}`,
-          path: ["objectTypes"]
-        });
-      }
-      const webhookKeys = value.webhookEndpointKeys ?? [];
-      const duplicateWebhookKeys = webhookKeys.filter((key, i) => webhookKeys.indexOf(key) !== i);
-      if (duplicateWebhookKeys.length > 0) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: `Duplicate webhookEndpointKeys: ${[...new Set(duplicateWebhookKeys)].join(", ")}`,
-          path: ["webhookEndpointKeys"]
-        });
-      }
-    });
-    pluginManifestV1Schema = external_exports.object({
-      id: external_exports.string().min(1).regex(/^[a-z0-9][a-z0-9._-]*$/, "Plugin id must start with a lowercase alphanumeric and contain only lowercase letters, digits, dots, hyphens, or underscores"),
-      apiVersion: external_exports.literal(1),
-      version: external_exports.string().min(1).regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/, "Version must follow semver (e.g. 1.0.0 or 1.0.0-beta.1)"),
-      displayName: external_exports.string().min(1).max(100),
-      description: external_exports.string().min(1).max(500),
-      author: external_exports.string().min(1).max(200),
-      categories: external_exports.array(external_exports.enum(PLUGIN_CATEGORIES)).min(1),
-      minimumHostVersion: external_exports.string().regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/, "minimumHostVersion must follow semver (e.g. 1.0.0)").optional(),
-      minimumPaperclipVersion: external_exports.string().regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/, "minimumPaperclipVersion must follow semver (e.g. 1.0.0)").optional(),
-      capabilities: external_exports.array(external_exports.enum(PLUGIN_CAPABILITIES)).min(1),
-      agentLifecycle: external_exports.literal(true).optional(),
-      workspaceProvider: external_exports.object({
-        finalizationVersion: external_exports.literal(1).optional(),
-        supportsMergeAncestry: external_exports.boolean().optional(),
-        recoveryPullRequestVersion: external_exports.literal(1).optional(),
-        freshWorkspaceVersion: external_exports.literal(1).optional(),
-        modes: external_exports.array(external_exports.enum(["shared_workspace", "isolated_workspace", "operator_branch"])).min(1).max(3),
-        strategies: external_exports.array(external_exports.enum(["project_primary", "git_worktree"])).min(1).max(2),
-        defaultForProjects: external_exports.object({
-          mode: external_exports.enum(["shared_workspace", "isolated_workspace", "operator_branch"]),
-          strategy: external_exports.enum(["project_primary", "git_worktree"])
-        }).strict().optional()
-      }).strict().optional(),
-      resourceLifecycle: external_exports.array(external_exports.enum(["agent", "project", "agent_runtime"])).min(1).max(3).optional(),
-      aiConnectionRouter: external_exports.object({ name: external_exports.string().trim().min(1).max(100), description: external_exports.string().trim().min(1).max(500) }).strict().optional(),
-      entrypoints: external_exports.object({
-        worker: external_exports.string().min(1),
-        ui: external_exports.string().min(1).optional()
-      }),
-      instanceConfigSchema: jsonSchemaSchema.optional(),
-      jobs: external_exports.array(pluginJobDeclarationSchema).optional(),
-      webhooks: external_exports.array(pluginWebhookDeclarationSchema).optional(),
-      tools: external_exports.array(pluginToolDeclarationSchema).optional(),
-      database: pluginDatabaseDeclarationSchema.optional(),
-      apiRoutes: external_exports.array(pluginApiRouteDeclarationSchema).optional(),
-      environmentDrivers: external_exports.array(pluginEnvironmentDriverDeclarationSchema).optional(),
-      agents: external_exports.array(pluginManagedAgentDeclarationSchema).optional(),
-      projects: external_exports.array(pluginManagedProjectDeclarationSchema).optional(),
-      routines: external_exports.array(pluginManagedRoutineDeclarationSchema).optional(),
-      skills: external_exports.array(pluginManagedSkillDeclarationSchema).optional(),
-      localFolders: external_exports.array(pluginLocalFolderDeclarationSchema).optional(),
-      objectReferences: external_exports.array(pluginObjectReferenceProviderDeclarationSchema).optional(),
-      launchers: external_exports.array(pluginLauncherDeclarationSchema).optional(),
-      ui: external_exports.object({
-        slots: external_exports.array(pluginUiSlotDeclarationSchema).min(1).optional(),
-        launchers: external_exports.array(pluginLauncherDeclarationSchema).optional()
-      }).optional()
-    }).superRefine((manifest, ctx) => {
-      if (manifest.environmentDrivers?.some((driver) => driver.requiresAgent) && !manifest.agentLifecycle) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "Agent-dependent environments require agent lifecycle participation", path: ["agentLifecycle"] });
-      }
-      if (manifest.agentLifecycle && !manifest.capabilities.includes("agents.lifecycle.manage")) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "Agent lifecycle participation requires agents.lifecycle.manage", path: ["capabilities"] });
-      }
-      if (manifest.workspaceProvider && (!manifest.capabilities.includes("workspaces.manage") || !manifest.resourceLifecycle?.includes("project"))) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["workspaceProvider"], message: "Workspace providers require workspaces.manage and project resource lifecycle" });
-      }
-      const defaults = manifest.workspaceProvider?.defaultForProjects;
-      if (defaults && (!manifest.workspaceProvider.modes.includes(defaults.mode) || !manifest.workspaceProvider.strategies.includes(defaults.strategy))) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["workspaceProvider", "defaultForProjects"], message: "Project defaults must use a declared workspace mode and strategy" });
-      }
-      if (manifest.resourceLifecycle && !manifest.capabilities.includes("events.subscribe")) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "Resource lifecycle delivery requires events.subscribe", path: ["capabilities"] });
-      }
-      const hasUiSlots = (manifest.ui?.slots?.length ?? 0) > 0;
-      const hasUiLaunchers = (manifest.ui?.launchers?.length ?? 0) > 0;
-      if ((hasUiSlots || hasUiLaunchers) && !manifest.entrypoints.ui) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "entrypoints.ui is required when ui.slots or ui.launchers are declared",
-          path: ["entrypoints", "ui"]
-        });
-      }
-      if (manifest.minimumHostVersion && manifest.minimumPaperclipVersion && manifest.minimumHostVersion !== manifest.minimumPaperclipVersion) {
-        ctx.addIssue({
-          code: external_exports.ZodIssueCode.custom,
-          message: "minimumHostVersion and minimumPaperclipVersion must match when both are declared",
-          path: ["minimumHostVersion"]
-        });
-      }
-      if (manifest.aiConnectionRouter && !manifest.capabilities.includes("ai.connections.route")) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "ai.connections.route is required for aiConnectionRouter", path: ["capabilities"] });
-      }
-      if (manifest.tools && manifest.tools.length > 0) {
-        if (!manifest.capabilities.includes("agent.tools.register")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'agent.tools.register' is required when tools are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      if (manifest.environmentDrivers && manifest.environmentDrivers.length > 0) {
-        if (!manifest.capabilities.includes("environment.drivers.register")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'environment.drivers.register' is required when environmentDrivers are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      for (const [index, driver] of (manifest.environmentDrivers ?? []).entries()) {
-        const keys = driver.skillKeys ?? [];
-        if (new Set(keys).size !== keys.length || keys.some((key) => !manifest.skills?.some((skill) => skill.skillKey === key))) {
-          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "Environment skill keys must be unique references to this plugin's managed skills", path: ["environmentDrivers", index, "skillKeys"] });
-        }
-      }
-      if (manifest.agents && manifest.agents.length > 0) {
-        if (!manifest.capabilities.includes("agents.managed")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'agents.managed' is required when managed agents are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      if (manifest.projects && manifest.projects.length > 0) {
-        if (!manifest.capabilities.includes("projects.managed")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'projects.managed' is required when managed projects are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      if (manifest.routines && manifest.routines.length > 0) {
-        if (!manifest.capabilities.includes("routines.managed")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'routines.managed' is required when managed routines are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      if (manifest.skills && manifest.skills.length > 0) {
-        if (!manifest.capabilities.includes("skills.managed")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'skills.managed' is required when managed skills are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      if (manifest.localFolders && manifest.localFolders.length > 0) {
-        if (!manifest.capabilities.includes("local.folders")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'local.folders' is required when local folders are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      if (manifest.jobs && manifest.jobs.length > 0) {
-        if (!manifest.capabilities.includes("jobs.schedule")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'jobs.schedule' is required when jobs are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      if (manifest.webhooks && manifest.webhooks.length > 0) {
-        if (!manifest.capabilities.includes("webhooks.receive")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'webhooks.receive' is required when webhooks are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      for (const [index, slot] of (manifest.ui?.slots ?? []).entries()) {
-        if (!slot.taskSidePanel)
-          continue;
-        const route = manifest.apiRoutes?.find((route2) => route2.path === slot.taskSidePanel.availabilityPath && route2.method === "GET");
-        if (!route || route.auth !== "board" || route.transport || route.companyResolution?.from !== "agent" || route.companyResolution.param !== "entityId") {
-          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "taskSidePanel availability requires a declared board GET route scoped to agent :entityId", path: ["ui", "slots", index, "taskSidePanel"] });
-        }
-      }
-      if (manifest.apiRoutes?.some((route) => route.transport === "websocket") && !manifest.capabilities.includes("http.outbound")) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "WebSocket routes require http.outbound", path: ["capabilities"] });
-      }
-      if (manifest.apiRoutes && manifest.apiRoutes.length > 0) {
-        if (!manifest.capabilities.includes("api.routes.register")) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: "Capability 'api.routes.register' is required when apiRoutes are declared",
-            path: ["capabilities"]
-          });
-        }
-      }
-      if (manifest.objectReferences && manifest.objectReferences.length > 0) {
-        for (const capability of ["external.objects.detect", "external.objects.read"]) {
-          if (!manifest.capabilities.includes(capability)) {
-            ctx.addIssue({
-              code: external_exports.ZodIssueCode.custom,
-              message: `Capability '${capability}' is required when objectReferences are declared`,
-              path: ["capabilities"]
-            });
-          }
-        }
-        const declaredWebhookKeys = new Set((manifest.webhooks ?? []).map((webhook) => webhook.endpointKey));
-        for (const [providerIndex, provider] of manifest.objectReferences.entries()) {
-          for (const endpointKey of provider.webhookEndpointKeys ?? []) {
-            if (!declaredWebhookKeys.has(endpointKey)) {
-              ctx.addIssue({
-                code: external_exports.ZodIssueCode.custom,
-                message: `objectReferences webhookEndpointKey "${endpointKey}" must match a declared webhook endpoint`,
-                path: ["objectReferences", providerIndex, "webhookEndpointKeys"]
-              });
-            }
-          }
-        }
-      }
-      if (manifest.database) {
-        const requiredCapabilities = [
-          "database.namespace.migrate",
-          "database.namespace.read"
-        ];
-        for (const capability of requiredCapabilities) {
-          if (!manifest.capabilities.includes(capability)) {
-            ctx.addIssue({
-              code: external_exports.ZodIssueCode.custom,
-              message: `Capability '${capability}' is required when database migrations are declared`,
-              path: ["capabilities"]
-            });
-          }
-        }
-        const coreReadTables = manifest.database.coreReadTables ?? [];
-        const duplicates = coreReadTables.filter((table, i) => coreReadTables.indexOf(table) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate database coreReadTables: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["database", "coreReadTables"]
-          });
-        }
-      }
-      if (manifest.jobs) {
-        const jobKeys = manifest.jobs.map((j) => j.jobKey);
-        const duplicates = jobKeys.filter((key, i) => jobKeys.indexOf(key) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate job keys: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["jobs"]
-          });
-        }
-      }
-      if (manifest.webhooks) {
-        const endpointKeys = manifest.webhooks.map((w) => w.endpointKey);
-        const duplicates = endpointKeys.filter((key, i) => endpointKeys.indexOf(key) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate webhook endpoint keys: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["webhooks"]
-          });
-        }
-      }
-      if (manifest.apiRoutes) {
-        const routeKeys = manifest.apiRoutes.map((route) => route.routeKey);
-        const duplicateKeys = routeKeys.filter((key, i) => routeKeys.indexOf(key) !== i);
-        if (duplicateKeys.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate api route keys: ${[...new Set(duplicateKeys)].join(", ")}`,
-            path: ["apiRoutes"]
-          });
-        }
-        const routeSignatures = manifest.apiRoutes.map((route) => `${route.method} ${route.path}`);
-        const duplicateRoutes = routeSignatures.filter((sig, i) => routeSignatures.indexOf(sig) !== i);
-        if (duplicateRoutes.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate api routes: ${[...new Set(duplicateRoutes)].join(", ")}`,
-            path: ["apiRoutes"]
-          });
-        }
-      }
-      if (manifest.tools) {
-        const toolNames = manifest.tools.map((t) => t.name);
-        const duplicates = toolNames.filter((name, i) => toolNames.indexOf(name) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate tool names: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["tools"]
-          });
-        }
-      }
-      if (manifest.environmentDrivers) {
-        const driverKeys = manifest.environmentDrivers.map((d) => d.driverKey);
-        const duplicates = driverKeys.filter((key, i) => driverKeys.indexOf(key) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate environment driver keys: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["environmentDrivers"]
-          });
-        }
-      }
-      if (manifest.localFolders) {
-        const folderKeys = manifest.localFolders.map((folder) => folder.folderKey);
-        const duplicates = folderKeys.filter((key, i) => folderKeys.indexOf(key) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate local folder keys: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["localFolders"]
-          });
-        }
-      }
-      if (manifest.agents) {
-        const agentKeys = manifest.agents.map((agent) => agent.agentKey);
-        const duplicates = agentKeys.filter((key, i) => agentKeys.indexOf(key) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate managed agent keys: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["agents"]
-          });
-        }
-      }
-      if (manifest.projects) {
-        const projectKeys = manifest.projects.map((project) => project.projectKey);
-        const duplicates = projectKeys.filter((key, i) => projectKeys.indexOf(key) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate managed project keys: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["projects"]
-          });
-        }
-      }
-      if (manifest.routines) {
-        const routineKeys = manifest.routines.map((routine) => routine.routineKey);
-        const duplicates = routineKeys.filter((key, i) => routineKeys.indexOf(key) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate managed routine keys: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["routines"]
-          });
-        }
-      }
-      if (manifest.skills) {
-        const skillKeys = manifest.skills.map((skill) => skill.skillKey);
-        const duplicates = skillKeys.filter((key, i) => skillKeys.indexOf(key) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate managed skill keys: ${[...new Set(duplicates)].join(", ")}`,
-            path: ["skills"]
-          });
-        }
-      }
-      if (manifest.objectReferences) {
-        const providerKeys = manifest.objectReferences.map((provider) => provider.providerKey);
-        const duplicateProviders = providerKeys.filter((key, i) => providerKeys.indexOf(key) !== i);
-        if (duplicateProviders.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate object reference provider keys: ${[...new Set(duplicateProviders)].join(", ")}`,
-            path: ["objectReferences"]
-          });
-        }
-      }
-      if (manifest.ui) {
-        if (manifest.ui.slots) {
-          const slotIds = manifest.ui.slots.map((s) => s.id);
-          const duplicates = slotIds.filter((id3, i) => slotIds.indexOf(id3) !== i);
-          if (duplicates.length > 0) {
-            ctx.addIssue({
-              code: external_exports.ZodIssueCode.custom,
-              message: `Duplicate UI slot ids: ${[...new Set(duplicates)].join(", ")}`,
-              path: ["ui", "slots"]
-            });
-          }
-        }
-      }
-      const allLaunchers = [
-        ...manifest.launchers ?? [],
-        ...manifest.ui?.launchers ?? []
-      ];
-      if (allLaunchers.length > 0) {
-        const launcherIds = allLaunchers.map((launcher) => launcher.id);
-        const duplicates = launcherIds.filter((id3, i) => launcherIds.indexOf(id3) !== i);
-        if (duplicates.length > 0) {
-          ctx.addIssue({
-            code: external_exports.ZodIssueCode.custom,
-            message: `Duplicate launcher ids: ${[...new Set(duplicates)].join(", ")}`,
-            path: manifest.ui?.launchers ? ["ui", "launchers"] : ["launchers"]
-          });
-        }
-      }
-    });
-    installPluginSchema = external_exports.object({
-      packageName: external_exports.string().min(1),
-      version: external_exports.string().min(1).optional(),
-      /** Set by loader for local-path installs so the worker can be resolved. */
-      packagePath: external_exports.string().min(1).optional()
-    });
-    upsertPluginConfigSchema = external_exports.object({
-      companyId: external_exports.string().guid(),
-      configJson: external_exports.record(external_exports.string(), external_exports.unknown())
-    });
-    patchPluginConfigSchema = external_exports.object({
-      companyId: external_exports.string().guid(),
-      configJson: external_exports.record(external_exports.string(), external_exports.unknown())
-    });
-    updatePluginStatusSchema = external_exports.object({
-      status: external_exports.enum(PLUGIN_STATUSES),
-      lastError: external_exports.string().nullable().optional()
-    });
-    uninstallPluginSchema = external_exports.object({
-      removeData: external_exports.boolean().optional().default(false)
-    });
-    pluginStateScopeKeySchema = external_exports.object({
-      scopeKind: external_exports.enum(PLUGIN_STATE_SCOPE_KINDS),
-      scopeId: external_exports.string().min(1).optional(),
-      namespace: external_exports.string().min(1).optional(),
-      stateKey: external_exports.string().min(1)
-    });
-    setPluginStateSchema = external_exports.object({
-      scopeKind: external_exports.enum(PLUGIN_STATE_SCOPE_KINDS),
-      scopeId: external_exports.string().min(1).optional(),
-      namespace: external_exports.string().min(1).optional(),
-      stateKey: external_exports.string().min(1),
-      /** JSON-serializable value to store. */
-      value: external_exports.unknown()
-    });
-    listPluginStateSchema = external_exports.object({
-      scopeKind: external_exports.enum(PLUGIN_STATE_SCOPE_KINDS).optional(),
-      scopeId: external_exports.string().min(1).optional(),
-      namespace: external_exports.string().min(1).optional()
-    });
-  }
-});
-
 // node_modules/@paperclipai/shared/dist/validators/tool-access.js
+function methodMintsCredentials(galleryKey, methodKey) {
+  if (typeof galleryKey !== "string" || typeof methodKey !== "string")
+    return false;
+  return Boolean(APP_DEFINITIONS.find((app) => app.slug === galleryKey)?.methods.find((method) => method.key === methodKey)?.credentialMinter);
+}
 function rejectSensitiveConfigKeys(value, ctx, path2 = []) {
   if (!value || typeof value !== "object")
     return;
@@ -25664,15 +35206,16 @@ function rejectUnsafeHeaderCredentials(credentialValues, ctx, path2) {
     }
   }
 }
-var toolApplicationTypeSchema, toolApplicationStatusSchema, toolConnectionTransportSchema, toolConnectionPurposeSchema, toolConnectionAuthKindSchema, toolConnectionOwnershipSchema, toolConnectionCredentialSourceSchema, vercelConnectCredentialSummarySchema, vercelConnectGrantSummarySchema, connectionGrantKindSchema, connectionGrantStatusSchema, createConnectionGrantDelegationSchema, toolConnectionCredentialPolicySchema, toolConnectionStatusSchema, toolConnectionInstallTargetTypeSchema, toolCredentialPlacementSchema, toolConnectionKindSchema, toolConnectionHealthStatusSchema, toolCatalogEntryKindSchema, toolCatalogEntryStatusSchema, toolRiskLevelSchema, toolProfileStatusSchema, toolProfileDefaultActionSchema, toolProfileEntrySelectorTypeSchema, toolProfileEntryEffectSchema, toolProfileBindingTargetTypeSchema, toolPolicyTypeSchema, toolPolicyDecisionSchema, toolInvocationStatusSchema, toolInvocationApprovalStateSchema, toolMcpGatewayStatusSchema, toolMcpGatewayDefaultProfileModeSchema, toolMcpGatewayContextScopeTypeSchema, toolMcpGatewayTokenSubjectTypeSchema, toolMcpGatewayTokenActionSchema, toolActionRequestStatusSchema, toolAuditEventTypeSchema, toolAuditOutcomeSchema, toolRuntimeKindSchema, toolRuntimeSlotStatusSchema, toolRateLimitWindowKindSchema, safeKeyPattern, sensitiveConfigKeyPattern, toolCredentialSecretRefSchema, mcpConnectionCredentialRefSchema, toolTransportConfigSchema, toolRedactedValueSummarySchema, createToolApplicationSchema, updateToolApplicationSchema, createToolConnectionSchema, updateToolConnectionSchema, connectionGrantSchema, putToolConnectionInstallsSchema, replaceConnectionGrantMembersSchema, connectionTokenIssuancePathSchema, connectionTokenScopeSchema, connectionTokenSubjectSchema, connectionTokenRequestSchema, startConnectionAuthorizationSchema, envKeyPattern, toolStdioTemplateToolSchema, createToolStdioCommandTemplateSchema, disableToolStdioCommandTemplateSchema, GENERIC_MCP_AUTH_MODES, genericMcpAuthModeSchema, genericMcpOAuthClientSchema, googleWorkspaceServiceSelectionSchema, connectToolAppSchema, reconnectToolAppSchema, finishToolAppSchema, finalizeOAuthAccessSchema, startToolOAuthSchema, upsertToolCatalogEntrySchema, createToolProfileSchema, updateToolProfileSchema, createToolProfileEntrySchema, createToolProfileEntryForProfileSchema, updateToolProfileEntrySchema, createToolProfileWithEntriesSchema, duplicateToolProfileSchema, updateToolProfileWithEntriesSchema, reviewToolProfileNewToolsSchema, deleteToolProfileSchema, createToolProfileBindingSchema, createToolProfileBindingForProfileSchema, unbindToolProfileBindingSchema, headerNameSchema, toolMcpGatewayAuthConfigSchema, toolMcpGatewayHeaderPolicySchema, toolMcpGatewayMetadataPolicySchema, toolMcpGatewayOnDemandToolsConfigSchema, createToolMcpGatewaySchema, updateToolMcpGatewaySchema, createToolMcpGatewayTokenSchema, argumentConditionSchema, timeWindowConditionSchema, actorConditionSchema, contextConditionSchema, credentialScopeConditionSchema, toolPolicyConditionsSchema, createToolPolicySchema, updateToolPolicySchema, reorderToolPoliciesSchema, duplicateToolPolicySchema, createToolInvocationSchema, createToolActionRequestSchema, toolConnectionTestCallSchema, importMcpJsonSchema, toolAccessSelectorSchema, toolRateLimitRuleSchema, toolTrustRuleArgumentFiltersSchema, toolTrustRuleScopeSchema, toolTrustRuleBatchApprovalSchema, createToolTrustRuleFromActionRequestSchema, revokeToolTrustRuleSchema, toolPolicyTestRequestSchema;
+var toolApplicationTypeSchema, toolApplicationStatusSchema, toolConnectionTransportSchema, toolConnectionPurposeSchema, toolConnectionAuthKindSchema, toolConnectionOwnershipSchema, toolConnectionCredentialSourceSchema, vercelConnectCredentialSummarySchema, vercelConnectGrantSummarySchema, connectionGrantKindSchema, connectionGrantStatusSchema, createConnectionGrantDelegationSchema, toolConnectionCredentialPolicySchema, toolConnectionStatusSchema, toolConnectionInstallTargetTypeSchema, toolCredentialPlacementSchema, toolConnectionKindSchema, toolConnectionHealthStatusSchema, toolCatalogEntryKindSchema, toolCatalogEntryStatusSchema, toolRiskLevelSchema, toolProfileStatusSchema, toolProfileDefaultActionSchema, toolProfileEntrySelectorTypeSchema, toolProfileEntryEffectSchema, toolProfileBindingTargetTypeSchema, toolPolicyTypeSchema, toolPolicyDecisionSchema, toolInvocationStatusSchema, toolInvocationApprovalStateSchema, toolMcpGatewayStatusSchema, toolMcpGatewayDefaultProfileModeSchema, toolMcpGatewayContextScopeTypeSchema, toolMcpGatewayTokenSubjectTypeSchema, toolMcpGatewayTokenActionSchema, toolActionRequestStatusSchema, toolAuditEventTypeSchema, toolAuditOutcomeSchema, toolRuntimeKindSchema, toolRuntimeSlotStatusSchema, toolRateLimitWindowKindSchema, safeKeyPattern, sensitiveConfigKeyPattern, toolCredentialSecretRefSchema, mcpConnectionCredentialRefSchema, toolTransportConfigSchema, toolRedactedValueSummarySchema, createToolApplicationSchema, updateToolApplicationSchema, createToolConnectionSchema, updateToolConnectionSchema, connectionGrantSchema, putToolConnectionInstallsSchema, replaceConnectionGrantMembersSchema, connectionTokenIssuancePathSchema, connectionTokenScopeSchema, connectionTokenSubjectSchema, connectionTokenRequestSchema, startConnectionAuthorizationSchema, envKeyPattern, toolStdioTemplateToolSchema, createToolStdioCommandTemplateSchema, disableToolStdioCommandTemplateSchema, GENERIC_MCP_AUTH_MODES, genericMcpAuthModeSchema, genericMcpOAuthClientSchema, MACHINE_SIGN_IN_METHODS, machineSignInMethodSchema, machineSignInScopesSchema, createMachineSignInSchema, testMachineSignInSchema, rotateMachineSignInSchema, googleWorkspaceServiceSelectionSchema, connectToolAppSchema, reconnectToolAppSchema, finishToolAppSchema, finalizeOAuthAccessSchema, startToolOAuthSchema, upsertToolCatalogEntrySchema, createToolProfileSchema, updateToolProfileSchema, createToolProfileEntrySchema, createToolProfileEntryForProfileSchema, updateToolProfileEntrySchema, createToolProfileWithEntriesSchema, duplicateToolProfileSchema, updateToolProfileWithEntriesSchema, reviewToolProfileNewToolsSchema, deleteToolProfileSchema, createToolProfileBindingSchema, createToolProfileBindingForProfileSchema, unbindToolProfileBindingSchema, headerNameSchema, toolMcpGatewayAuthConfigSchema, toolMcpGatewayHeaderPolicySchema, toolMcpGatewayMetadataPolicySchema, toolMcpGatewayOnDemandToolsConfigSchema, createToolMcpGatewaySchema, updateToolMcpGatewaySchema, createToolMcpGatewayTokenSchema, argumentConditionSchema, timeWindowConditionSchema, actorConditionSchema, contextConditionSchema, credentialScopeConditionSchema, toolPolicyConditionsSchema, createToolPolicySchema, updateToolPolicySchema, reorderToolPoliciesSchema, duplicateToolPolicySchema, createToolInvocationSchema, createToolActionRequestSchema, toolConnectionTestCallSchema, importMcpJsonSchema, toolAccessSelectorSchema, toolRateLimitRuleSchema, toolTrustRuleArgumentFiltersSchema, toolTrustRuleScopeSchema, toolTrustRuleBatchApprovalSchema, createToolTrustRuleFromActionRequestSchema, revokeToolTrustRuleSchema, toolPolicyTestRequestSchema;
 var init_tool_access = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/tool-access.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/tool-access.js"() {
     init_connection_instructions();
     init_remote_mcp_connectors();
+    init_app_definitions_generated();
     init_zod();
     init_constants();
     init_mcp_remote_headers();
-    init_plugin();
+    init_json_schema2();
     init_partial();
     toolApplicationTypeSchema = external_exports.enum(TOOL_APPLICATION_TYPES);
     toolApplicationStatusSchema = external_exports.enum(TOOL_APPLICATION_STATUSES);
@@ -25912,6 +35455,29 @@ var init_tool_access = __esm({
       clientId: external_exports.string().trim().min(1).max(4096),
       clientSecret: external_exports.string().min(1).max(16384).optional()
     }).strict();
+    MACHINE_SIGN_IN_METHODS = ["paperclip_key", "client_secret"];
+    machineSignInMethodSchema = external_exports.enum(MACHINE_SIGN_IN_METHODS);
+    machineSignInScopesSchema = external_exports.string().trim().max(2048).refine((value) => !/[\u0000-\u001f"\\]/.test(value), "Scopes can only contain letters, numbers and punctuation, separated by spaces.");
+    createMachineSignInSchema = external_exports.object({
+      link: external_exports.string().trim().url("Enter the server's full address, starting with https://").max(4096),
+      name: external_exports.string().trim().min(1).max(160).optional(),
+      /** The sign-in service's address, or its token URL. Omitted means "find it from the server". */
+      authorizationServer: external_exports.string().trim().url("Enter the sign-in service's full address, starting with https://").max(4096).optional(),
+      method: machineSignInMethodSchema,
+      clientId: external_exports.string().trim().min(1).max(4096).optional(),
+      clientSecret: external_exports.string().min(1).max(16384).optional(),
+      scopes: machineSignInScopesSchema.optional(),
+      applicationId: external_exports.string().uuid().optional()
+    }).strict();
+    testMachineSignInSchema = external_exports.object({
+      clientId: external_exports.string().trim().min(1).max(4096).optional(),
+      clientSecret: external_exports.string().min(1).max(16384).optional(),
+      scopes: machineSignInScopesSchema.optional()
+    }).strict();
+    rotateMachineSignInSchema = external_exports.discriminatedUnion("method", [
+      external_exports.object({ method: external_exports.literal("paperclip_key") }).strict(),
+      external_exports.object({ method: external_exports.literal("client_secret"), clientSecret: external_exports.string().min(1).max(16384) }).strict()
+    ]);
     googleWorkspaceServiceSelectionSchema = external_exports.object({
       gmail: external_exports.enum(["read", "write"]).optional(),
       drive: external_exports.enum(["read", "write"]).optional(),
@@ -25920,8 +35486,10 @@ var init_tool_access = __esm({
     connectToolAppSchema = external_exports.object({
       workspaceServices: googleWorkspaceServiceSelectionSchema.optional(),
       agentInstructions: connectionAgentInstructionsSchema.nullable().optional(),
-      galleryKey: external_exports.string().trim().min(1).max(120).optional(),
+      galleryKey: external_exports.string().trim().min(1).max(300).optional(),
       connectionMethodKey: external_exports.string().trim().min(1).max(120).optional(),
+      /** Per-connection settings of a plugin-served connector, checked against its `settingsSchema`. */
+      settings: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
       link: external_exports.string().trim().url().max(2e3).optional(),
       name: external_exports.string().trim().min(1).max(160).optional(),
       credentialValues: external_exports.record(external_exports.string().trim().min(1).max(200), external_exports.string().min(1)).optional(),
@@ -25958,8 +35526,8 @@ var init_tool_access = __esm({
       if (value.grantKind === "agent" !== Boolean(value.subjectAgentId)) {
         ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["subjectAgentId"], message: "subjectAgentId is required exactly for an agent grant" });
       }
-      if (value.saveDraft && !isRemoteMcpConnectorMethod(value.galleryKey, value.connectionMethodKey)) {
-        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["saveDraft"], message: "Draft saving requires a remote MCP connector" });
+      if (value.saveDraft && !isRemoteMcpConnectorMethod(value.galleryKey, value.connectionMethodKey) && !methodMintsCredentials(value.galleryKey, value.connectionMethodKey)) {
+        ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["saveDraft"], message: "Draft saving requires a remote MCP connector or a method with minted credentials" });
       }
       if (value.authMode && value.galleryKey && !isRemoteMcpConnectorMethod(value.galleryKey, value.connectionMethodKey)) {
         ctx.addIssue({
@@ -26418,7 +35986,7 @@ var init_tool_access = __esm({
 // node_modules/@paperclipai/shared/dist/types/chat-github.js
 var GITHUB_REVIEW_EVENTS;
 var init_chat_github = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/types/chat-github.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/types/chat-github.js"() {
     GITHUB_REVIEW_EVENTS = [
       "opened",
       "synchronize",
@@ -26433,7 +36001,7 @@ var init_chat_github = __esm({
 // node_modules/@paperclipai/shared/dist/validators/chat-github.js
 var githubIdSchema, githubCommitSchema, shortList, prompts, githubReviewPolicySchema, person, githubAllowedPersonSchema, githubChatConfigurationSchema, updateGitHubChatConfigurationSchema, githubReviewAssessmentSchema;
 var init_chat_github2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/chat-github.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/chat-github.js"() {
     init_zod();
     init_chat_github();
     githubIdSchema = external_exports.string().regex(/^[1-9][0-9]{0,19}$/);
@@ -26561,7 +36129,7 @@ var init_chat_github2 = __esm({
 // node_modules/@paperclipai/shared/dist/validators/chat-channels.js
 var chatExecutionDefaultsSchema, chatProviderSchema, chatEndpointStatusSchema, chatConcurrencyPolicySchema, chatEventKindSchema, chatDeliveryStateSchema, chatPublicationStateSchema, chatPrincipalKindSchema, chatIdentityLinkStatusSchema, chatResourceAvailabilitySchema, microsoftTeamsCredentialIdSchema, chatEndpointCredentialsSchema, slackAppConfigurationSchema, createChatEndpointSchema, updateChatEndpointSchema, photonProjectIdSchema, photonLineIdSchema, photonChannelConfigurationSchema, inspectPhotonProjectSchema, configureChatEndpointSchema, replaceChatEndpointResourcesSchema, gitHubRepositoryPageQuerySchema, toggleAllGitHubRepositoriesSchema, publishChatCommentSchema, publishChatBoardMessageSchema, publishChatPublicationSchema, resolveChatPublicationSchema, resolveChatActionSchema, createChatIdentityLinkIntentSchema, confirmChatIdentityLinkSchema, replayChatDeliverySchema, chatPublicEndpointIdSchema;
 var init_chat_channels2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/chat-channels.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/chat-channels.js"() {
     init_zod();
     init_text();
     init_task_workspace();
@@ -26716,19 +36284,19 @@ var init_chat_channels2 = __esm({
 
 // node_modules/@paperclipai/shared/dist/types/email.js
 var init_email = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/types/email.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/types/email.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/types/skill-source.js
 var init_skill_source = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/types/skill-source.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/types/skill-source.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/types/task-workspace.js
 var init_task_workspace2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/types/task-workspace.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/types/task-workspace.js"() {
   }
 });
 
@@ -26769,7 +36337,7 @@ function normalizeCents(value) {
 }
 var MONEY_SCALE, MAX_MONEY_UNITS;
 var init_money = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/money.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/money.js"() {
     MONEY_SCALE = 10000000n;
     MAX_MONEY_UNITS = 10n ** 24n - 1n;
   }
@@ -26778,7 +36346,7 @@ var init_money = __esm({
 // node_modules/@paperclipai/shared/dist/accounting.js
 var exactCentsSchema, pricingProvenanceSchema, importBillingInvoiceSchema, adjustCostSchema, repairAccountingSchema, retryAccountingSchema, importProviderCostsSchema;
 var init_accounting = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/accounting.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/accounting.js"() {
     init_zod();
     init_money();
     exactCentsSchema = external_exports.union([external_exports.string().max(160), external_exports.number().finite()]).transform((value, ctx) => {
@@ -26848,10 +36416,350 @@ var init_accounting = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/validators/secret.js
+function requireSecretRotationInput(value, ctx) {
+  if (!value.value?.trim() && !value.externalRef?.trim() && value.providerVersionRef == null && value.providerConfigId == null) {
+    ctx.addIssue({
+      code: external_exports.ZodIssueCode.custom,
+      path: ["value"],
+      message: "Secret rotation requires value, externalRef, providerVersionRef, or providerConfigId"
+    });
+  }
+}
+function rejectSensitiveProviderConfigKeys(value, ctx) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return;
+  for (const key of Object.keys(value)) {
+    if (!deniedProviderConfigKeyPattern.test(key))
+      continue;
+    ctx.addIssue({
+      code: external_exports.ZodIssueCode.custom,
+      path: ["config", key],
+      message: `Provider vault config cannot persist sensitive field: ${key}`
+    });
+  }
+}
+function rejectUnsafeVaultAddress(value, ctx) {
+  if (value === void 0 || value === null)
+    return;
+  const parsed = vaultAddressSchema.safeParse(value);
+  if (parsed.success)
+    return;
+  for (const issue2 of parsed.error.issues) {
+    ctx.addIssue({
+      ...issue2,
+      path: ["config", "address", ...issue2.path]
+    });
+  }
+}
+var secretKeySchema, secretVersionSelectorSchema, creatableSecretStatusSchema, envBindingPlainSchema, envBindingSecretRefSchema, envBindingUserSecretRefSchema, envBindingSchema, envConfigSchema, createSecretSchema, rotateSecretSchema, updateSecretSchema, secretBindingTargetSchema, createSecretBindingSchema, createUserSecretDefinitionSchema, updateUserSecretDefinitionSchema, createUserSecretValueSchema, updateUserSecretValueSchema, rotateUserSecretValueSchema, createUserSecretDeclarationSchema, safeShortText, optionalSafeShortText, deniedProviderConfigKeyPattern, localEncryptedProviderConfigSchema, awsSecretsManagerProviderConfigSchema, gcpSecretManagerProviderConfigSchema, vaultAddressSchema, vaultProviderConfigSchema, secretProviderConfigPayloadSchema, createSecretProviderConfigSchema, updateSecretProviderConfigSchema, remoteSecretImportPreviewSchema, secretProviderConfigDiscoveryPreviewSchema, remoteSecretImportSelectionSchema, remoteSecretImportSchema;
+var init_secret = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/secret.js"() {
+    init_zod();
+    init_constants();
+    secretKeySchema = external_exports.string().trim().min(1).max(120).regex(/^[a-zA-Z0-9_.-]+$/);
+    secretVersionSelectorSchema = external_exports.union([external_exports.literal("latest"), external_exports.number().int().positive()]);
+    creatableSecretStatusSchema = external_exports.enum(["active", "disabled", "archived"]);
+    envBindingPlainSchema = external_exports.object({
+      type: external_exports.literal("plain"),
+      value: external_exports.string()
+    });
+    envBindingSecretRefSchema = external_exports.object({
+      type: external_exports.literal("secret_ref"),
+      secretId: external_exports.string().guid(),
+      version: secretVersionSelectorSchema.optional(),
+      projectionClass: external_exports.enum(SECRET_PROJECTION_CLASSES).optional(),
+      projectionAllowlistKey: external_exports.string().trim().min(1).max(160).optional().nullable()
+    });
+    envBindingUserSecretRefSchema = external_exports.object({
+      type: external_exports.literal("user_secret_ref"),
+      key: secretKeySchema,
+      version: secretVersionSelectorSchema.optional(),
+      required: external_exports.boolean().optional().default(true),
+      allowMissingOverride: external_exports.boolean().optional().default(false)
+    });
+    envBindingSchema = external_exports.union([
+      external_exports.string(),
+      envBindingPlainSchema,
+      envBindingSecretRefSchema,
+      envBindingUserSecretRefSchema
+    ]);
+    envConfigSchema = external_exports.record(external_exports.string(), envBindingSchema);
+    createSecretSchema = external_exports.object({
+      name: external_exports.string().min(1),
+      key: secretKeySchema.optional(),
+      provider: external_exports.enum(SECRET_PROVIDERS).optional(),
+      providerConfigId: external_exports.string().guid().optional().nullable(),
+      managedMode: external_exports.enum(SECRET_MANAGED_MODES).optional(),
+      value: external_exports.string().min(1).optional().nullable(),
+      description: external_exports.string().optional().nullable(),
+      externalRef: external_exports.string().optional().nullable(),
+      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable(),
+      providerVersionRef: external_exports.string().optional().nullable()
+    }).superRefine((value, ctx) => {
+      if ((value.managedMode ?? "paperclip_managed") === "external_reference") {
+        if (!value.externalRef?.trim()) {
+          ctx.addIssue({
+            code: external_exports.ZodIssueCode.custom,
+            path: ["externalRef"],
+            message: "External reference secrets require externalRef"
+          });
+        }
+        return;
+      }
+      if (value.externalRef?.trim()) {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["externalRef"],
+          message: "Managed secrets cannot set externalRef"
+        });
+      }
+      if (!value.value?.trim()) {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["value"],
+          message: "Managed secrets require value"
+        });
+      }
+    });
+    rotateSecretSchema = external_exports.object({
+      value: external_exports.string().min(1).optional().nullable(),
+      externalRef: external_exports.string().optional().nullable(),
+      providerVersionRef: external_exports.string().optional().nullable(),
+      providerConfigId: external_exports.string().guid().optional().nullable()
+    }).superRefine(requireSecretRotationInput);
+    updateSecretSchema = external_exports.object({
+      name: external_exports.string().min(1).optional(),
+      key: secretKeySchema.optional(),
+      status: external_exports.enum(SECRET_STATUSES).optional(),
+      providerConfigId: external_exports.string().guid().optional().nullable(),
+      description: external_exports.string().optional().nullable(),
+      externalRef: external_exports.string().optional().nullable(),
+      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable()
+    });
+    secretBindingTargetSchema = external_exports.object({
+      targetType: external_exports.enum(SECRET_BINDING_TARGET_TYPES),
+      targetId: external_exports.string().min(1),
+      configPath: external_exports.string().min(1)
+    });
+    createSecretBindingSchema = secretBindingTargetSchema.extend({
+      secretId: external_exports.string().guid(),
+      versionSelector: secretVersionSelectorSchema.default("latest"),
+      required: external_exports.boolean().default(true),
+      label: external_exports.string().optional().nullable(),
+      projectionClass: external_exports.enum(SECRET_PROJECTION_CLASSES).optional(),
+      projectionAllowlistKey: external_exports.string().trim().min(1).max(160).optional().nullable()
+    });
+    createUserSecretDefinitionSchema = external_exports.object({
+      key: secretKeySchema,
+      name: external_exports.string().trim().min(1).max(160),
+      description: external_exports.string().trim().max(500).optional().nullable(),
+      status: creatableSecretStatusSchema.optional(),
+      provider: external_exports.enum(SECRET_PROVIDERS).optional(),
+      providerConfigId: external_exports.string().guid().optional().nullable(),
+      managedMode: external_exports.enum(SECRET_MANAGED_MODES).optional(),
+      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable(),
+      usageGuidance: external_exports.string().trim().max(1e3).optional().nullable()
+    });
+    updateUserSecretDefinitionSchema = external_exports.object({
+      name: external_exports.string().trim().min(1).max(160).optional(),
+      description: external_exports.string().trim().max(500).optional().nullable(),
+      status: external_exports.enum(SECRET_STATUSES).optional(),
+      providerConfigId: external_exports.string().guid().optional().nullable(),
+      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable(),
+      usageGuidance: external_exports.string().trim().max(1e3).optional().nullable()
+    });
+    createUserSecretValueSchema = external_exports.object({
+      definitionKey: secretKeySchema.optional(),
+      definitionId: external_exports.string().guid().optional(),
+      value: external_exports.string().min(1).optional().nullable(),
+      externalRef: external_exports.string().optional().nullable(),
+      providerVersionRef: external_exports.string().optional().nullable(),
+      providerConfigId: external_exports.string().guid().optional().nullable()
+    }).superRefine((value, ctx) => {
+      if (!value.definitionKey && !value.definitionId) {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["definitionId"],
+          message: "User secret value requires definitionId or definitionKey"
+        });
+      }
+      if (!value.value?.trim() && !value.externalRef?.trim()) {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["value"],
+          message: "User secret value requires value or externalRef"
+        });
+      }
+    });
+    updateUserSecretValueSchema = external_exports.object({
+      status: external_exports.enum(SECRET_STATUSES).optional(),
+      value: external_exports.string().min(1).optional().nullable(),
+      externalRef: external_exports.string().min(1).optional().nullable(),
+      providerVersionRef: external_exports.string().min(1).optional().nullable(),
+      providerConfigId: external_exports.string().guid().optional().nullable()
+    });
+    rotateUserSecretValueSchema = external_exports.object({
+      value: external_exports.string().min(1).optional().nullable(),
+      externalRef: external_exports.string().min(1).optional().nullable(),
+      providerVersionRef: external_exports.string().min(1).optional().nullable(),
+      providerConfigId: external_exports.string().guid().optional().nullable()
+    }).superRefine(requireSecretRotationInput);
+    createUserSecretDeclarationSchema = secretBindingTargetSchema.extend({
+      definitionKey: secretKeySchema,
+      envKey: external_exports.string().trim().min(1),
+      versionSelector: secretVersionSelectorSchema.default("latest"),
+      required: external_exports.boolean().default(true),
+      allowMissingOverride: external_exports.boolean().default(false),
+      label: external_exports.string().optional().nullable()
+    });
+    safeShortText = external_exports.string().trim().min(1).max(160);
+    optionalSafeShortText = safeShortText.optional().nullable();
+    deniedProviderConfigKeyPattern = /^(access[-_]?key([-_]?id)?|secret[-_]?access[-_]?key|secret[-_]?key|token|password|passwd|credential|credentials|private[-_]?key|pem|jwt|session[-_]?token|service[-_]?account([-_]?json)?|client[-_]?secret|secret[-_]?id|unseal[-_]?key|recovery[-_]?key|key[-_]?file([-_]?path)?|token[-_]?file([-_]?path)?)$/i;
+    localEncryptedProviderConfigSchema = external_exports.object({
+      backupReminderAcknowledged: external_exports.boolean().optional()
+    }).strict();
+    awsSecretsManagerProviderConfigSchema = external_exports.object({
+      region: external_exports.string().trim().regex(/^[a-z]{2}(?:-gov)?-[a-z]+-\d+$/, "Invalid AWS region"),
+      namespace: optionalSafeShortText,
+      secretNamePrefix: optionalSafeShortText,
+      kmsKeyId: external_exports.string().trim().min(1).max(512).optional().nullable(),
+      ownerTag: optionalSafeShortText,
+      environmentTag: optionalSafeShortText
+    }).strict();
+    gcpSecretManagerProviderConfigSchema = external_exports.object({
+      projectId: external_exports.string().trim().min(1).max(128).regex(/^[a-z][a-z0-9-]{4,127}$/).optional().nullable(),
+      location: optionalSafeShortText,
+      namespace: optionalSafeShortText,
+      secretNamePrefix: optionalSafeShortText
+    }).strict();
+    vaultAddressSchema = external_exports.preprocess((value) => typeof value === "string" ? value.trim() : value, external_exports.string().url().superRefine((value, ctx) => {
+      let url2;
+      try {
+        url2 = new URL(value);
+      } catch {
+        return;
+      }
+      const hasPath = url2.pathname !== "" && url2.pathname !== "/";
+      if (url2.protocol !== "http:" && url2.protocol !== "https:" || url2.username || url2.password || url2.search || url2.hash || hasPath) {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          message: "Vault address must be an origin-only HTTP(S) URL without credentials, path, query, or fragment"
+        });
+      }
+    }).transform((value) => new URL(value).origin));
+    vaultProviderConfigSchema = external_exports.object({
+      address: vaultAddressSchema.optional().nullable(),
+      namespace: optionalSafeShortText,
+      mountPath: optionalSafeShortText,
+      secretPathPrefix: optionalSafeShortText
+    }).strict();
+    secretProviderConfigPayloadSchema = external_exports.discriminatedUnion("provider", [
+      external_exports.object({ provider: external_exports.literal("local_encrypted"), config: localEncryptedProviderConfigSchema }),
+      external_exports.object({ provider: external_exports.literal("aws_secrets_manager"), config: awsSecretsManagerProviderConfigSchema }),
+      external_exports.object({ provider: external_exports.literal("gcp_secret_manager"), config: gcpSecretManagerProviderConfigSchema }),
+      external_exports.object({ provider: external_exports.literal("vault"), config: vaultProviderConfigSchema })
+    ]);
+    createSecretProviderConfigSchema = external_exports.object({
+      provider: external_exports.enum(SECRET_PROVIDERS),
+      displayName: external_exports.string().trim().min(1).max(120),
+      status: external_exports.enum(SECRET_PROVIDER_CONFIG_STATUSES).optional(),
+      isDefault: external_exports.boolean().optional(),
+      config: external_exports.record(external_exports.string(), external_exports.unknown()).default({})
+    }).superRefine((value, ctx) => {
+      rejectSensitiveProviderConfigKeys(value.config, ctx);
+      const parsed = secretProviderConfigPayloadSchema.safeParse({
+        provider: value.provider,
+        config: value.config
+      });
+      if (!parsed.success) {
+        for (const issue2 of parsed.error.issues) {
+          ctx.addIssue({
+            ...issue2,
+            path: issue2.path[0] === "config" ? issue2.path : ["config", ...issue2.path]
+          });
+        }
+      }
+      const status = value.status ?? (["gcp_secret_manager", "vault"].includes(value.provider) ? "coming_soon" : "ready");
+      if ((value.provider === "gcp_secret_manager" || value.provider === "vault") && status !== "coming_soon" && status !== "disabled") {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["status"],
+          message: `${value.provider} provider vaults are locked while coming soon`
+        });
+      }
+      if ((status === "coming_soon" || status === "disabled") && value.isDefault) {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["isDefault"],
+          message: "Only ready or warning provider vaults can be default"
+        });
+      }
+    });
+    updateSecretProviderConfigSchema = external_exports.object({
+      displayName: external_exports.string().trim().min(1).max(120).optional(),
+      status: external_exports.enum(SECRET_PROVIDER_CONFIG_STATUSES).optional(),
+      isDefault: external_exports.boolean().optional(),
+      config: external_exports.record(external_exports.string(), external_exports.unknown()).optional()
+    }).superRefine((value, ctx) => {
+      if (value.config !== void 0) {
+        rejectSensitiveProviderConfigKeys(value.config, ctx);
+        rejectUnsafeVaultAddress(value.config.address, ctx);
+      }
+      if ((value.status === "coming_soon" || value.status === "disabled") && value.isDefault) {
+        ctx.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["isDefault"],
+          message: "Only ready or warning provider vaults can be default"
+        });
+      }
+    });
+    remoteSecretImportPreviewSchema = external_exports.object({
+      providerConfigId: external_exports.string().guid(),
+      query: external_exports.string().trim().max(200).optional().nullable(),
+      nextToken: external_exports.string().trim().min(1).max(4096).optional().nullable(),
+      pageSize: external_exports.number().int().min(1).max(100).optional()
+    });
+    secretProviderConfigDiscoveryPreviewSchema = external_exports.object({
+      provider: external_exports.enum(SECRET_PROVIDERS),
+      config: external_exports.record(external_exports.string(), external_exports.unknown()).default({}),
+      query: external_exports.string().trim().max(200).optional().nullable(),
+      nextToken: external_exports.string().trim().min(1).max(4096).optional().nullable(),
+      pageSize: external_exports.number().int().min(1).max(100).optional()
+    }).superRefine((value, ctx) => {
+      rejectSensitiveProviderConfigKeys(value.config, ctx);
+      const parsed = secretProviderConfigPayloadSchema.safeParse({
+        provider: value.provider,
+        config: value.config
+      });
+      if (!parsed.success) {
+        for (const issue2 of parsed.error.issues) {
+          ctx.addIssue({
+            ...issue2,
+            path: issue2.path[0] === "config" ? issue2.path : ["config", ...issue2.path]
+          });
+        }
+      }
+    });
+    remoteSecretImportSelectionSchema = external_exports.object({
+      externalRef: external_exports.string().trim().min(1).max(2048),
+      name: external_exports.string().trim().min(1).max(160).optional().nullable(),
+      key: external_exports.string().trim().min(1).max(120).regex(/^[a-zA-Z0-9_.-]+$/).optional().nullable(),
+      description: external_exports.string().trim().max(500).optional().nullable(),
+      providerVersionRef: external_exports.string().trim().min(1).max(512).optional().nullable(),
+      providerMetadata: external_exports.record(external_exports.string(), external_exports.unknown()).optional().nullable()
+    });
+    remoteSecretImportSchema = external_exports.object({
+      providerConfigId: external_exports.string().guid(),
+      secrets: external_exports.array(remoteSecretImportSelectionSchema).min(1).max(100)
+    });
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/agent-appearance.js
 var AGENT_PALETTE_IDS, agentAppearanceSchema;
 var init_agent_appearance = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/agent-appearance.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/agent-appearance.js"() {
     init_zod();
     AGENT_PALETTE_IDS = ["bubblegum-sky", "pink-lemonade", "orchid-peach", "coral-mint", "lime-lagoon", "arctic-blue", "solar-flare", "violet-ember", "deep-tide", "coral-current", "golden-hour", "tangerine-cobalt", "electric-grove", "flamingo-jade", "cherry-pop", "turquoise-cherry", "ultraviolet-tide"];
     agentAppearanceSchema = external_exports.object({
@@ -26867,7 +36775,7 @@ var init_agent_appearance = __esm({
 // node_modules/@paperclipai/shared/dist/validators/adapter-skills.js
 var agentSkillStateSchema, agentSkillOriginSchema, agentSkillSyncModeSchema, agentSkillAssignmentModeSchema, agentDesiredSkillEntrySchema, agentDesiredSkillSelectionSchema, agentSkillEntrySchema, agentSkillSnapshotSchema, agentSkillSyncSchema;
 var init_adapter_skills = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/adapter-skills.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/adapter-skills.js"() {
     init_zod();
     agentSkillStateSchema = external_exports.enum([
       "available",
@@ -26935,7 +36843,7 @@ var init_adapter_skills = __esm({
 // node_modules/@paperclipai/shared/dist/ai-connection-router.js
 var aiConnectionRouterBindingSchema, aiRuntimeConnectionBindingSchema, aiConnectionPoolMemberSchema, aiConnectionPoolConfigSchema;
 var init_ai_connection_router = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/ai-connection-router.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/ai-connection-router.js"() {
     init_zod();
     init_ai_connections();
     aiConnectionRouterBindingSchema = external_exports.object({
@@ -26977,10 +36885,35 @@ var init_ai_connection_router = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/agent-interaction-permissions.js
+var AGENT_INTERACTION_PERMISSION_KEYS, shape, patchShape, agentInteractionPermissionsSchema, updateAgentInteractionPermissionsSchema;
+var init_agent_interaction_permissions = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/agent-interaction-permissions.js"() {
+    init_zod();
+    AGENT_INTERACTION_PERMISSION_KEYS = [
+      "canAssignTasksToAgents",
+      "canReceiveAssignmentsFromAgents",
+      "canAssignTasksToHumans",
+      "canMentionAgents",
+      "canReceiveMentionsFromAgents",
+      "canCommentOnOtherTasks",
+      "canReceiveCommentsFromAgents",
+      "canEditOtherTasks",
+      "canReceiveTaskEditsFromAgents",
+      "canConfigureOtherAgents",
+      "canReceiveConfigurationChangesFromAgents"
+    ];
+    shape = Object.fromEntries(AGENT_INTERACTION_PERMISSION_KEYS.map((key) => [key, external_exports.boolean().optional()]));
+    patchShape = Object.fromEntries(AGENT_INTERACTION_PERMISSION_KEYS.map((key) => [key, external_exports.boolean().nullable().optional()]));
+    agentInteractionPermissionsSchema = external_exports.object(shape).strict();
+    updateAgentInteractionPermissionsSchema = external_exports.object(patchShape).strict().refine((value) => Object.keys(value).length > 0, "Provide at least one interaction permission");
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/validators/agent.js
 var agentPermissionsSchema, agentInstructionsBundleModeSchema, updateAgentInstructionsBundleSchema, upsertAgentInstructionsFileSchema, restoreAgentInstructionSchema, adapterConfigSchema, createAgentInstructionsBundleSchema, agentRuntimeConfigSchema, createAgentSchema, builtInAgentProvisionSchema, builtInAgentEmptyMutationSchema, builtInAgentResetSchema, createAgentHireSchema, agentRuntimeSettingsPatchSchema, updateAgentSchema, qualifyAgentRunnerSchema, updateAgentInstructionsPathSchema, taskBridgeAgentKeyScopeSchema, standardAgentKeyScopeSchema, skillTestAgentKeyScopeSchema, agentApiKeyScopeSchema, createAgentKeySchema, agentMineInboxQuerySchema, wakeAgentSchema, resetAgentSessionSchema, testAdapterEnvironmentSchema, updateAgentPermissionsSchema, addAgentProjectAccessSchema, resolveAgentInstructionCandidateSchema;
 var init_agent = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/agent.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/agent.js"() {
     init_agent_appearance();
     init_ai_connection_router();
     init_zod();
@@ -26990,13 +36923,15 @@ var init_agent = __esm({
     init_trust_policy2();
     init_adapter_skills();
     init_partial();
+    init_agent_interaction_permissions();
     agentPermissionsSchema = external_exports.object({
       // No schema default: the server derives the default (enabled unless the
       // permissions record marks the agent low-trust) when the field is omitted.
       canCreateAgents: external_exports.boolean().optional(),
       canCreateSkills: external_exports.boolean().optional().default(true),
       trustPreset: trustPresetSchema.optional(),
-      authorizationPolicy: trustAuthorizationPolicySchema.optional()
+      authorizationPolicy: trustAuthorizationPolicySchema.optional(),
+      interactions: agentInteractionPermissionsSchema.optional()
     }).catchall(external_exports.unknown());
     agentInstructionsBundleModeSchema = external_exports.enum(["managed", "external"]);
     updateAgentInstructionsBundleSchema = external_exports.object({
@@ -27008,6 +36943,7 @@ var init_agent = __esm({
     });
     upsertAgentInstructionsFileSchema = external_exports.object({
       path: external_exports.string().min(1).max(512),
+      renameTo: external_exports.string().min(1).max(512).optional(),
       content: external_exports.string().max(1024 * 1024),
       baseRevisionId: external_exports.string().uuid().nullable().optional(),
       baseHash: external_exports.string().regex(/^[a-f0-9]{64}$/).nullable().optional(),
@@ -27219,7 +37155,8 @@ var init_agent = __esm({
       canCreateSkills: external_exports.boolean().optional(),
       canAssignTasks: external_exports.boolean(),
       trustPreset: trustPresetSchema.optional(),
-      authorizationPolicy: trustAuthorizationPolicySchema.optional()
+      authorizationPolicy: trustAuthorizationPolicySchema.optional(),
+      interactions: external_exports.never({ error: "Use /api/agents/:id/interaction-permissions to change interaction permissions" }).optional()
     });
     addAgentProjectAccessSchema = external_exports.object({
       projectIds: external_exports.array(external_exports.string().uuid()).min(1).max(100)
@@ -27270,7 +37207,7 @@ function normalizeSkillPolicySourceLocator(value) {
 }
 var SKILL_POLICY_ACTIONS, SKILL_POLICY_SOURCE_TYPES, skillPolicyActionSchema, skillPolicySourceTypeSchema, skillPolicyEffectSchema, nonEmptyUniqueStrings, skillPolicySourceLocatorSchema, skillPolicySubjectSchema, skillPolicyResourceSelectorSchema, skillPolicyRuleSchema, skillPolicyDocumentSchema, replaceSkillPolicySchema, skillPolicyEvaluationResourceSchema, evaluateSkillPolicySchema;
 var init_skill_policy = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/skill-policy.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/skill-policy.js"() {
     init_zod();
     SKILL_POLICY_ACTIONS = [
       "skills.create",
@@ -27342,7 +37279,7 @@ var init_skill_policy = __esm({
 // node_modules/@paperclipai/shared/dist/validators/provider-trace.js
 var providerTraceDirectionSchema, providerTraceDispositionSchema, providerTraceFieldMappingSchema, providerTraceStatusSchema, sha256DigestSchema, dateValueSchema, providerTraceFrameSchema, providerTraceInterpretationSchema, providerTraceMetadataSchema, runPresentationSourceSchema, runPresentationDecisionSchema;
 var init_provider_trace = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/provider-trace.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/provider-trace.js"() {
     init_zod();
     providerTraceDirectionSchema = external_exports.enum([
       "client_to_provider",
@@ -27446,7 +37383,7 @@ var init_provider_trace = __esm({
 // node_modules/@paperclipai/shared/dist/validators/email.js
 var address, addresses, emailAddressCheckSchema, emailEndpointSetupSchema, emailSendSchema, emailConnectionSchema;
 var init_email2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/email.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/email.js"() {
     init_zod();
     address = external_exports.string().trim().email().max(320);
     addresses = external_exports.array(address).max(50);
@@ -27529,14 +37466,14 @@ function parseGitHubSkillRepositoryUrl(value) {
   }
 }
 var init_github_skill_repository = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/github-skill-repository.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/github-skill-repository.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/validators/skill-source.js
 var repositoryUrl, repoPath, skillSourceDiscoverySchema, skillSourcePreviewSchema, skillSourceCreateSchema, skillSourceSelectionSchema, skillSourceSettingsSchema, skillSourceBranchesQuerySchema, projectSkillSourceAdoptSchema, skillSourceDisconnectSchema;
 var init_skill_source2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/skill-source.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/skill-source.js"() {
     init_zod();
     init_github_skill_repository();
     repositoryUrl = external_exports.string().trim().max(2048).refine((value) => parseGitHubSkillRepositoryUrl(value) !== null, "Enter an HTTPS GitHub repository or branch URL.");
@@ -27585,7 +37522,7 @@ var init_skill_source2 = __esm({
 // node_modules/@paperclipai/shared/dist/validators/agent-commentary.js
 var AGENT_COMMENTARY_MAX_LENGTH, AGENT_COMMENTARY_KINDS, agentCommentaryToolInputSchema, submitAgentCommentarySchema, agentCommentaryQuerySchema;
 var init_agent_commentary = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/agent-commentary.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/agent-commentary.js"() {
     init_zod();
     init_text();
     AGENT_COMMENTARY_MAX_LENGTH = 524288;
@@ -27610,14 +37547,14 @@ var init_agent_commentary = __esm({
 
 // node_modules/@paperclipai/shared/dist/types/voice-sessions.js
 var init_voice_sessions = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/types/voice-sessions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/types/voice-sessions.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/validators/voice-sessions.js
 var startVoiceSessionSchema, voiceCallbackPreferenceSchema, voiceSessionCursorSchema, voicePhoneConfigurationSchema, voiceInboundDecisionSchema;
 var init_voice_sessions2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/validators/voice-sessions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/validators/voice-sessions.js"() {
     init_zod();
     startVoiceSessionSchema = external_exports.object({
       endpointId: external_exports.string().uuid(),
@@ -27636,16 +37573,22 @@ var init_voice_sessions2 = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/attention-audience.js
+var init_attention_audience = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/attention-audience.js"() {
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/ai-connection-usage.js
 var init_ai_connection_usage = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/ai-connection-usage.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/ai-connection-usage.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/subscriptions.js
 var SUBSCRIPTION_CURRENCIES, subscriptionPriceSchema, mergeSubscriptionsSchema, SUBSCRIPTION_PLANS;
 var init_subscriptions = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/subscriptions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/subscriptions.js"() {
     init_zod();
     init_accounting();
     SUBSCRIPTION_CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "CHF"];
@@ -27671,9 +37614,9 @@ var init_subscriptions = __esm({
       ["anthropic", "max_20x", "Claude Max 20x", "20000", "https://claude.com/pricing"],
       ["xai", "supergrok", "SuperGrok", "3000", "https://x.ai/pricing"],
       ["xai", "supergrok_plus", "SuperGrok Plus", "10000", "https://x.ai/pricing"]
-    ].map(([provider, id3, name, monthlyCents, sourceUrl]) => ({
+    ].map(([provider, id4, name, monthlyCents, sourceUrl]) => ({
       provider,
-      id: id3,
+      id: id4,
       name,
       monthlyCents,
       sourceUrl,
@@ -27686,7 +37629,7 @@ var init_subscriptions = __esm({
 // node_modules/@paperclipai/shared/dist/announcements.js
 var ANNOUNCEMENT_MANIFEST_MAX_BYTES, ANNOUNCEMENT_IMAGE_MAX_BYTES, ANNOUNCEMENT_ANIMATION_MAX_BYTES, ANNOUNCEMENT_APP_ROUTES, announcementIdSchema, label, httpsUrl, announcementActionSchema, announcementSchema, announcementManifestSchema, dismissAnnouncementSchema;
 var init_announcements = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/announcements.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/announcements.js"() {
     init_zod();
     ANNOUNCEMENT_MANIFEST_MAX_BYTES = 64 * 1024;
     ANNOUNCEMENT_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
@@ -27749,7 +37692,7 @@ var init_announcements = __esm({
 // node_modules/@paperclipai/shared/dist/composio-search-catalog.json
 var composio_search_catalog_default;
 var init_composio_search_catalog = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/composio-search-catalog.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/composio-search-catalog.json"() {
     composio_search_catalog_default = {
       source: "https://docs.composio.dev/toolkits",
       verifiedAt: "2026-09-30",
@@ -29345,7 +39288,7 @@ var init_composio_search_catalog = __esm({
 // node_modules/@paperclipai/shared/dist/arcade-app-catalog.json
 var arcade_app_catalog_default;
 var init_arcade_app_catalog = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/arcade-app-catalog.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/arcade-app-catalog.json"() {
     arcade_app_catalog_default = {
       source: "https://docs.arcade.dev/en/resources/integrations",
       verifiedAt: "2026-10-02",
@@ -30970,7 +40913,7 @@ function add(name, slug, aliases, route) {
 }
 var SERVICE_IDENTITY_ALIASES, entries, AGGREGATOR_APP_CATALOG, COMPOSIO_APP_TOOLKITS;
 var init_aggregator_app_catalog = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/aggregator-app-catalog.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/aggregator-app-catalog.js"() {
     init_composio_search_catalog();
     init_arcade_app_catalog();
     SERVICE_IDENTITY_ALIASES = /* @__PURE__ */ new Map([
@@ -31006,16 +40949,24 @@ var init_aggregator_app_catalog = __esm({
 // node_modules/@paperclipai/shared/dist/connection-search.js
 var STOP_WORDS, GENERIC_NAMES;
 var init_connection_search = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/connection-search.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/connection-search.js"() {
     STOP_WORDS = new Set("a an and are as at be by can connect connection connections do find for from get help i in is it me my need not of on or our please real service services so some that the their them there this to tool tools use want we with would you your".split(" "));
     GENERIC_NAMES = /* @__PURE__ */ new Set([...STOP_WORDS, "contacts", "email"]);
   }
 });
 
 // node_modules/@paperclipai/shared/dist/connection-routing.js
-var REVIEWED_AGGREGATOR_SUPPORT, AGGREGATOR_SUPPORT_INDEX;
+function supportIdentity(entry) {
+  let identity = supportIdentities.get(entry);
+  if (identity === void 0) {
+    identity = aggregatorAppIdentity(entry.name);
+    supportIdentities.set(entry, identity);
+  }
+  return identity;
+}
+var REVIEWED_AGGREGATOR_SUPPORT, AGGREGATOR_SUPPORT_INDEX, supportIdentities;
 var init_connection_routing = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/connection-routing.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/connection-routing.js"() {
     init_composio_search_catalog();
     init_arcade_app_catalog();
     init_aggregator_app_catalog();
@@ -31196,8 +41147,10 @@ var init_connection_routing = __esm({
         });
       }
     }
+    supportIdentities = /* @__PURE__ */ new Map();
     for (const app of arcade_app_catalog_default.apps) {
-      const existing = AGGREGATOR_SUPPORT_INDEX.find((entry) => entry.slug === app.slug || aggregatorAppIdentity(entry.name) === aggregatorAppIdentity(app.name));
+      const appIdentity = aggregatorAppIdentity(app.name);
+      const existing = AGGREGATOR_SUPPORT_INDEX.find((entry) => entry.slug === app.slug || supportIdentity(entry) === appIdentity);
       if (existing) {
         existing.aliases = [.../* @__PURE__ */ new Set([...existing.aliases, app.slug, ...app.aliases])];
         existing.providers = { ...existing.providers, arcade: arcade_app_catalog_default.verifiedAt };
@@ -31237,7 +41190,7 @@ function tool2(name, description, properties, required2, read = false) {
 }
 var BROWSER_USE_IDLE_MS, browserUseViewportPresetSchema, browserUseViewerSchema, browserUseViewportSchema, browserUseSettingsSchema, browserUseControlSchema, session, task, BROWSER_USE_TOOLS;
 var init_browser_use = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/browser-use.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/browser-use.js"() {
     init_zod();
     BROWSER_USE_IDLE_MS = 10 * 60 * 1e3;
     browserUseViewportPresetSchema = external_exports.enum([
@@ -31303,7 +41256,7 @@ var init_browser_use = __esm({
 // node_modules/@paperclipai/shared/dist/public-mcp.js
 var mcpConsentSchema;
 var init_public_mcp = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/public-mcp.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/public-mcp.js"() {
     init_zod();
     mcpConsentSchema = external_exports.object({
       decision: external_exports.enum(["approve", "deny"]),
@@ -31316,14 +41269,14 @@ var init_public_mcp = __esm({
 
 // node_modules/@paperclipai/shared/dist/mcp-setup.js
 var init_mcp_setup = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/mcp-setup.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/mcp-setup.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/customer-success.js
 var MAX_INSPECTION_BYTES;
 var init_customer_success = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/customer-success.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/customer-success.js"() {
     MAX_INSPECTION_BYTES = 1024 * 1024;
   }
 });
@@ -31331,7 +41284,7 @@ var init_customer_success = __esm({
 // node_modules/@paperclipai/shared/dist/decision-models.js
 var updateDecisionModelSchema, instructions, decisionQuestionSchema, decisionRequestSchema;
 var init_decision_models = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/decision-models.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/decision-models.js"() {
     init_zod();
     updateDecisionModelSchema = external_exports.object({
       enabled: external_exports.boolean(),
@@ -31357,7 +41310,7 @@ var init_decision_models = __esm({
 // node_modules/@paperclipai/shared/dist/agent-avatar-upload.js
 var MAX_AGENT_AVATAR_BYTES, setAgentAvatarSchema;
 var init_agent_avatar_upload = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/agent-avatar-upload.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/agent-avatar-upload.js"() {
     init_zod();
     MAX_AGENT_AVATAR_BYTES = 512 * 1024;
     setAgentAvatarSchema = external_exports.object({
@@ -31367,9 +41320,9 @@ var init_agent_avatar_upload = __esm({
 });
 
 // node_modules/@paperclipai/shared/dist/muse-protocol.js
-var MUSE_PROTOCOL_VERSION, MUSE_CLIENT_VERSION, MUSE_MAX_BODY_BYTES, MUSE_TICKET_TTL_MS, MUSE_ACCESS_TTL_MS, MUSE_REFRESH_INACTIVITY_MS, MUSE_CLEANUP_TTL_MS, id, boundedId, nativeRequestId, utf8Encoder, nativeQuestionSet, progressText, envelope, operation, museCommandSchema, museQuerySchema, musePairSchema, museRefreshSchema, museStopBoundarySchema, museCleanupSchema, museDetectorCleanupSchema;
+var MUSE_PROTOCOL_VERSION, MUSE_CLIENT_VERSION, MUSE_MAX_BODY_BYTES, MUSE_TICKET_TTL_MS, MUSE_ACCESS_TTL_MS, MUSE_REFRESH_INACTIVITY_MS, MUSE_CLEANUP_TTL_MS, id2, boundedId, nativeRequestId, utf8Encoder, nativeQuestionSet, progressText, envelope, operation, museCommandSchema, museQuerySchema, musePairSchema, museRefreshSchema, museStopBoundarySchema, museCleanupSchema, museDetectorCleanupSchema;
 var init_muse_protocol = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/muse-protocol.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/muse-protocol.js"() {
     init_zod();
     init_issue();
     MUSE_PROTOCOL_VERSION = 1;
@@ -31379,59 +41332,59 @@ var init_muse_protocol = __esm({
     MUSE_ACCESS_TTL_MS = 15 * 6e4;
     MUSE_REFRESH_INACTIVITY_MS = 30 * 24 * 60 * 6e4;
     MUSE_CLEANUP_TTL_MS = 24 * 60 * 6e4;
-    id = external_exports.uuid();
+    id2 = external_exports.uuid();
     boundedId = external_exports.string().min(1).max(200);
     nativeRequestId = external_exports.string().min(1).max(160).refine((value) => /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(value), "Native request IDs must start with an ASCII letter or digit and contain only ASCII letters, digits, '.', '_', ':', or '-'.");
     utf8Encoder = new TextEncoder();
     nativeQuestionSet = paperclipQuestionSetPayloadSchema.refine((value) => utf8Encoder.encode(JSON.stringify(value)).byteLength <= 196 * 1024, "Question sets must not exceed Runner's 196 KiB durable UTF-8 byte bound.").refine((value) => value.questions.every((question) => question.textValidation?.pattern === void 0), "Native question patterns are unsupported by the bounded question bridge.");
     progressText = external_exports.string().trim().min(1).max(12e3).refine((value) => utf8Encoder.encode(value).byteLength <= 12e3, "Progress text must not exceed 12000 UTF-8 bytes.");
     envelope = { version: external_exports.literal(MUSE_PROTOCOL_VERSION) };
-    operation = { ...envelope, assignmentId: id, requestId: id };
+    operation = { ...envelope, assignmentId: id2, requestId: id2 };
     museCommandSchema = external_exports.discriminatedUnion("command", [
-      external_exports.object({ ...envelope, command: external_exports.literal("challenge.confirm"), nonce: external_exports.string().min(1).max(200), requestId: id }).strict(),
-      external_exports.object({ ...envelope, command: external_exports.literal("work.request"), issueId: id, requestId: id }).strict(),
-      external_exports.object({ ...envelope, command: external_exports.literal("turn.request"), prompt: external_exports.string().trim().min(1).max(16e3), requestId: id }).strict(),
-      external_exports.object({ ...envelope, command: external_exports.literal("task.create"), requestId: id, title: external_exports.string().trim().min(1).max(500), description: external_exports.string().max(16e3).optional(), parentId: id.optional(), projectId: id.optional() }).strict(),
-      external_exports.object({ ...envelope, command: external_exports.literal("task.comment"), requestId: id, issueId: id, body: external_exports.string().trim().min(1).max(16e3) }).strict(),
+      external_exports.object({ ...envelope, command: external_exports.literal("challenge.confirm"), nonce: external_exports.string().min(1).max(200), requestId: id2 }).strict(),
+      external_exports.object({ ...envelope, command: external_exports.literal("work.request"), issueId: id2, requestId: id2 }).strict(),
+      external_exports.object({ ...envelope, command: external_exports.literal("turn.request"), prompt: external_exports.string().trim().min(1).max(16e3), requestId: id2 }).strict(),
+      external_exports.object({ ...envelope, command: external_exports.literal("task.create"), requestId: id2, title: external_exports.string().trim().min(1).max(500), description: external_exports.string().max(16e3).optional(), parentId: id2.optional(), projectId: id2.optional() }).strict(),
+      external_exports.object({ ...envelope, command: external_exports.literal("task.comment"), requestId: id2, issueId: id2, body: external_exports.string().trim().min(1).max(16e3) }).strict(),
       external_exports.object({ ...operation, command: external_exports.literal("accept") }).strict(),
       external_exports.object({ ...operation, command: external_exports.literal("tool"), name: boundedId, arguments: external_exports.record(external_exports.string(), external_exports.unknown()) }).strict(),
       external_exports.object({ ...operation, command: external_exports.literal("progress"), text: progressText }).strict(),
       external_exports.object({ ...operation, command: external_exports.literal("finish"), result: external_exports.record(external_exports.string(), external_exports.unknown()) }).strict(),
       external_exports.object({ ...operation, command: external_exports.literal("renew"), expiresAtUnixMs: external_exports.number().int().positive() }).strict(),
       external_exports.object({ ...operation, command: external_exports.literal("request_user_input"), nativeRequestId, questionSet: nativeQuestionSet }).strict(),
-      external_exports.object({ ...operation, command: external_exports.literal("consume_input"), nativeRequestId, inputDigest: external_exports.string().regex(/^sha256:[a-f0-9]{64}$/), continuationReceiptId: id, continuationPersisted: external_exports.literal(true) }).strict()
+      external_exports.object({ ...operation, command: external_exports.literal("consume_input"), nativeRequestId, inputDigest: external_exports.string().regex(/^sha256:[a-f0-9]{64}$/), continuationReceiptId: id2, continuationPersisted: external_exports.literal(true) }).strict()
     ]);
     museQuerySchema = external_exports.discriminatedUnion("query", [
       external_exports.object({ ...envelope, query: external_exports.literal("identify"), clientVersion: external_exports.enum(["2", "3", "4", "5", "6", "7", "8", MUSE_CLIENT_VERSION]).optional() }).strict(),
       external_exports.object({ ...envelope, query: external_exports.literal("mailbox"), after: external_exports.number().int().nonnegative().default(0) }).strict(),
-      external_exports.object({ ...envelope, query: external_exports.literal("assignment.read"), assignmentId: id }).strict(),
-      external_exports.object({ ...envelope, query: external_exports.literal("input.pending"), assignmentId: id, nativeRequestId }).strict(),
-      external_exports.object({ ...envelope, query: external_exports.literal("operation.receipt"), assignmentId: id, requestId: id }).strict(),
-      external_exports.object({ ...envelope, query: external_exports.literal("task.list"), after: id.optional() }).strict(),
-      external_exports.object({ ...envelope, query: external_exports.literal("task.search"), text: external_exports.string().trim().min(1).max(500), after: id.optional() }).strict(),
-      external_exports.object({ ...envelope, query: external_exports.literal("task.read"), issueId: id }).strict(),
-      external_exports.object({ ...envelope, query: external_exports.literal("task.history"), issueId: id }).strict(),
-      external_exports.object({ ...envelope, query: external_exports.literal("task.document.read"), issueId: id, key: external_exports.string().min(1).max(100) }).strict()
+      external_exports.object({ ...envelope, query: external_exports.literal("assignment.read"), assignmentId: id2 }).strict(),
+      external_exports.object({ ...envelope, query: external_exports.literal("input.pending"), assignmentId: id2, nativeRequestId }).strict(),
+      external_exports.object({ ...envelope, query: external_exports.literal("operation.receipt"), assignmentId: id2, requestId: id2 }).strict(),
+      external_exports.object({ ...envelope, query: external_exports.literal("task.list"), after: id2.optional() }).strict(),
+      external_exports.object({ ...envelope, query: external_exports.literal("task.search"), text: external_exports.string().trim().min(1).max(500), after: id2.optional() }).strict(),
+      external_exports.object({ ...envelope, query: external_exports.literal("task.read"), issueId: id2 }).strict(),
+      external_exports.object({ ...envelope, query: external_exports.literal("task.history"), issueId: id2 }).strict(),
+      external_exports.object({ ...envelope, query: external_exports.literal("task.document.read"), issueId: id2, key: external_exports.string().min(1).max(100) }).strict()
     ]);
     musePairSchema = external_exports.object({ ...envelope, ticket: external_exports.string().min(20).max(200), clientVersion: external_exports.enum(["2", "3", "4", "5", "6", "7", "8", MUSE_CLIENT_VERSION]) }).strict();
     museRefreshSchema = external_exports.object({ ...envelope, refreshToken: external_exports.string().min(20).max(200) }).strict();
     museStopBoundarySchema = external_exports.object({
-      bindingId: id,
+      bindingId: id2,
       generation: external_exports.number().int().positive(),
-      assignmentId: id,
-      runId: id,
+      assignmentId: id2,
+      runId: id2,
       turnId: boundedId,
       assignmentRevision: external_exports.number().int().positive(),
-      stopNonce: id,
+      stopNonce: id2,
       operationBoundary: external_exports.string().max(200).nullable()
     }).strict();
     museCleanupSchema = external_exports.discriminatedUnion("command", [
       external_exports.object({ ...envelope, command: external_exports.literal("control.inspect") }).strict(),
-      external_exports.object({ ...envelope, command: external_exports.literal("worker.quiescent"), requestId: id, boundary: museStopBoundarySchema }).strict()
+      external_exports.object({ ...envelope, command: external_exports.literal("worker.quiescent"), requestId: id2, boundary: museStopBoundarySchema }).strict()
     ]);
     museDetectorCleanupSchema = external_exports.union([
-      external_exports.object({ ...envelope, requestId: id, bindingId: id, generation: external_exports.number().int().positive(), detectorRemoved: external_exports.literal(true) }).strict(),
-      external_exports.object({ ...envelope, requestId: id, bindingId: id, generation: external_exports.number().int().positive(), detectorRemovalRequested: external_exports.literal(true) }).strict()
+      external_exports.object({ ...envelope, requestId: id2, bindingId: id2, generation: external_exports.number().int().positive(), detectorRemoved: external_exports.literal(true) }).strict(),
+      external_exports.object({ ...envelope, requestId: id2, bindingId: id2, generation: external_exports.number().int().positive(), detectorRemovalRequested: external_exports.literal(true) }).strict()
     ]);
   }
 });
@@ -31439,7 +41392,7 @@ var init_muse_protocol = __esm({
 // node_modules/@paperclipai/shared/dist/muse-invitations.js
 var museDetectorCleanupAttestationSchema;
 var init_muse_invitations = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/muse-invitations.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/muse-invitations.js"() {
     init_zod();
     museDetectorCleanupAttestationSchema = external_exports.object({
       bindingId: external_exports.uuid(),
@@ -31463,7 +41416,7 @@ var init_muse_invitations = __esm({
 // node_modules/@paperclipai/shared/dist/fast-response.js
 var updateFastResponseSchema;
 var init_fast_response = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/fast-response.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/fast-response.js"() {
     init_zod();
     updateFastResponseSchema = external_exports.object({
       enabled: external_exports.boolean(),
@@ -31480,7 +41433,7 @@ var init_fast_response = __esm({
 // node_modules/@paperclipai/shared/dist/grok-bot.js
 var createGrokInvitationSchema, configureGrokRoutineSchema, verifyGrokRoutineSchema, retryGrokDeliverySchema, pairGrokBindingSchema, stopGrokWorkSchema, recoverGrokRoutineSchema;
 var init_grok_bot = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/grok-bot.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/grok-bot.js"() {
     init_zod();
     init_constants();
     createGrokInvitationSchema = external_exports.object({
@@ -31518,7 +41471,7 @@ function normalizeOtlpBaseUrl(value) {
 }
 var DEFAULT_AGENT_OBSERVABILITY_CAPTURE, agentObservabilityCaptureSchema, baseUrl, agentObservabilityDestinationSchema, forbiddenHeaders, headerName, headerValue, agentObservabilityHeadersSchema, common, keep, updateAgentObservabilitySchema, agentObservabilityRevisionSchema;
 var init_agent_observability = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/agent-observability.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/agent-observability.js"() {
     init_zod();
     DEFAULT_AGENT_OBSERVABILITY_CAPTURE = {
       userPrompts: true,
@@ -31586,7 +41539,7 @@ var init_agent_observability = __esm({
 // node_modules/@paperclipai/shared/dist/prompt-injection-prevention.js
 var PROMPT_INJECTION_MAX_REQUEST_BYTES, promptInjectionFindingSchema, promptInjectionVerdictSchema, updatePromptInjectionPreventionSchema;
 var init_prompt_injection_prevention = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/prompt-injection-prevention.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/prompt-injection-prevention.js"() {
     init_zod();
     PROMPT_INJECTION_MAX_REQUEST_BYTES = 256 * 1024;
     promptInjectionFindingSchema = external_exports.enum([
@@ -31611,7 +41564,7 @@ var init_prompt_injection_prevention = __esm({
 // node_modules/@paperclipai/shared/dist/workspace-provider.js
 var workspaceProviderBindingSchema;
 var init_workspace_provider = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/workspace-provider.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/workspace-provider.js"() {
     init_zod();
     workspaceProviderBindingSchema = external_exports.object({
       pluginId: external_exports.string().uuid(),
@@ -31627,7 +41580,7 @@ var init_workspace_provider = __esm({
 // node_modules/@paperclipai/shared/dist/workflows.js
 var createWorkflowSchema, updateWorkflowSchema, listWorkflowsSchema, readWorkflowQuerySchema;
 var init_workflows = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/workflows.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/workflows.js"() {
     init_zod();
     init_case_handoffs();
     createWorkflowSchema = external_exports.object({
@@ -31646,16 +41599,16 @@ var init_workflows = __esm({
 });
 
 // node_modules/@paperclipai/shared/dist/agent-configuration-resources.js
-var id2, filePath, agentConfigurationResourceShape, resources, tools, profileReferenceSchema, agentConfigurationInputResourceShape;
+var id3, filePath, agentConfigurationResourceShape, resources, tools, profileReferenceSchema, agentConfigurationInputResourceShape;
 var init_agent_configuration_resources = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/agent-configuration-resources.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/agent-configuration-resources.js"() {
     init_zod();
     init_agent();
     init_adapter_skills();
     init_tool_access();
     init_chat_channels2();
     init_secret();
-    id2 = external_exports.string().min(1);
+    id3 = external_exports.string().min(1);
     filePath = external_exports.string().min(1).max(512).refine((value) => !value.startsWith("/") && !value.includes("\\") && !value.split("/").some((part) => part === ".." || part === "." || !part), "Use a relative file path without traversal.");
     agentConfigurationResourceShape = {
       permissions: updateAgentPermissionsSchema.extend({
@@ -31670,9 +41623,9 @@ var init_agent_configuration_resources = __esm({
       }).strict().optional(),
       skills: external_exports.array(external_exports.union([agentDesiredSkillSelectionSchema.options[0], agentDesiredSkillEntrySchema.strict()])).optional(),
       tools: external_exports.object({
-        connections: external_exports.array(external_exports.object({ connectionId: id2, installed: external_exports.boolean() }).strict()),
+        connections: external_exports.array(external_exports.object({ connectionId: id3, installed: external_exports.boolean() }).strict()),
         profiles: external_exports.array(external_exports.object({
-          profileId: id2.nullable(),
+          profileId: id3.nullable(),
           updateSharedDefinition: external_exports.boolean().optional(),
           priority: external_exports.number().int().min(0).max(1e4),
           metadata: external_exports.record(external_exports.string(), external_exports.unknown()).nullable(),
@@ -31680,35 +41633,35 @@ var init_agent_configuration_resources = __esm({
             entries: external_exports.array(createToolProfileEntryForProfileSchema.strict()).max(250).optional()
           }).strict()
         }).strict()),
-        policies: external_exports.array(external_exports.object({ id: id2.nullable(), configuration: createToolPolicySchema.strict() }).strict())
+        policies: external_exports.array(external_exports.object({ id: id3.nullable(), configuration: createToolPolicySchema.strict() }).strict())
       }).strict().optional(),
       channels: external_exports.array(external_exports.object({
-        id: id2,
+        id: id3,
         provider: chatProviderSchema,
         settings: updateChatEndpointSchema,
         resources: external_exports.array(replaceChatEndpointResourcesSchema.shape.resources.element.strict())
       }).strict()).optional(),
-      apiKeys: external_exports.object({ create: external_exports.array(createAgentKeySchema.strict()), revoke: external_exports.array(id2) }).strict().optional(),
-      revisions: external_exports.object({ restore: id2.nullable() }).strict().optional(),
+      apiKeys: external_exports.object({ create: external_exports.array(createAgentKeySchema.strict()), revoke: external_exports.array(id3) }).strict().optional(),
+      revisions: external_exports.object({ restore: id3.nullable() }).strict().optional(),
       secrets: external_exports.object({
         create: external_exports.array(external_exports.object({
           secret: createSecretSchema.strict(),
           bind: external_exports.object({ env: external_exports.array(external_exports.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/)), api: external_exports.array(external_exports.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/)) }).strict()
         }).strict()),
-        rotate: external_exports.array(external_exports.object({ id: id2, input: rotateSecretSchema.strict() }).strict()),
-        update: external_exports.array(external_exports.object({ id: id2, input: updateSecretSchema.strict() }).strict()),
-        proposals: external_exports.array(external_exports.object({ id: id2, decision: external_exports.enum(["approve", "reject"]), reason: external_exports.string().optional() }).strict())
+        rotate: external_exports.array(external_exports.object({ id: id3, input: rotateSecretSchema.strict() }).strict()),
+        update: external_exports.array(external_exports.object({ id: id3, input: updateSecretSchema.strict() }).strict()),
+        proposals: external_exports.array(external_exports.object({ id: id3, decision: external_exports.enum(["approve", "reject"]), reason: external_exports.string().optional() }).strict())
       }).strict().optional(),
       channelOperations: external_exports.object({
         create: external_exports.array(external_exports.object(createChatEndpointSchema.shape).omit({ assignedAgentId: true }).strict().refine((value) => !value.slackApp && !value.slackSetupMethod || value.provider === "slack", { message: "Slack app details only apply to Slack connections", path: ["slackApp"] })),
-        setup: external_exports.array(external_exports.object({ id: id2, input: configureChatEndpointSchema }).strict()),
-        revokeIdentityLinks: external_exports.array(external_exports.object({ endpointId: id2, principalId: id2 }).strict())
+        setup: external_exports.array(external_exports.object({ id: id3, input: configureChatEndpointSchema }).strict()),
+        revokeIdentityLinks: external_exports.array(external_exports.object({ endpointId: id3, principalId: id3 }).strict())
       }).strict().optional()
     };
     resources = agentConfigurationResourceShape;
     tools = resources.tools.unwrap().shape;
     profileReferenceSchema = tools.profiles.element.partial().extend({
-      profileKey: id2.optional()
+      profileKey: id3.optional()
     }).refine((value) => value.profileId || value.profileKey || value.configuration, {
       message: "Specify profileKey, profileId, or a new profile configuration."
     }).refine((value) => value.profileId !== null || !value.profileKey, {
@@ -31737,7 +41690,7 @@ var init_agent_configuration_resources = __esm({
 // node_modules/@paperclipai/shared/dist/agent-configuration.js
 var agentConfigurationSpecSchema, agentConfigurationDocumentSchema, agentConfigurationInputSchema;
 var init_agent_configuration = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/agent-configuration.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/agent-configuration.js"() {
     init_zod();
     init_agent();
     init_partial();
@@ -31771,14 +41724,81 @@ var init_agent_configuration = __esm({
 
 // node_modules/@paperclipai/shared/dist/provider-rate-limits.js
 var init_provider_rate_limits = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/provider-rate-limits.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/provider-rate-limits.js"() {
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/run-failure-cause.js
+var init_run_failure_cause = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/run-failure-cause.js"() {
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/mcp-apps.js
+var MCP_APPS_EXTENSION_ID, MCP_APP_MIME_TYPE, MCP_APP_MAX_HTML_BYTES, MCP_APPS_CLIENT_CAPABILITY, mcpAppToolCallSchema, mcpAppMessageSentSchema, MCP_APP_MODEL_CONTEXT_MAX_BYTES, mcpAppModelContextUpdateSchema, MCP_ICON_MAX_DATA_URI_LENGTH;
+var init_mcp_apps = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/mcp-apps.js"() {
+    init_zod();
+    MCP_APPS_EXTENSION_ID = "io.modelcontextprotocol/ui";
+    MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
+    MCP_APP_MAX_HTML_BYTES = 4 * 1024 * 1024;
+    MCP_APPS_CLIENT_CAPABILITY = {
+      [MCP_APPS_EXTENSION_ID]: { mimeTypes: [MCP_APP_MIME_TYPE] }
+    };
+    mcpAppToolCallSchema = external_exports.object({
+      name: external_exports.string().min(1).max(256),
+      arguments: external_exports.record(external_exports.string(), external_exports.unknown()).optional()
+    }).strict();
+    mcpAppMessageSentSchema = external_exports.object({
+      /** The `clientRequestId` the viewer's comment was sent with. */
+      clientRequestId: external_exports.string().uuid()
+    }).strict();
+    MCP_APP_MODEL_CONTEXT_MAX_BYTES = 16 * 1024;
+    mcpAppModelContextUpdateSchema = external_exports.object({
+      content: external_exports.array(external_exports.unknown()).max(64).optional(),
+      structuredContent: external_exports.record(external_exports.string(), external_exports.unknown()).optional()
+    }).strict();
+    MCP_ICON_MAX_DATA_URI_LENGTH = 32 * 1024;
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/tool-call-progress.js
+var init_tool_call_progress = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/tool-call-progress.js"() {
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/mcp-skills.js
+var MCP_SKILLS_EXTENSION_ID, MCP_SKILLS_CLIENT_CAPABILITY, MCP_SKILL_MAX_TOTAL_BYTES, approveCompanyMcpSkillSchema, mcpSkillFileQuerySchema;
+var init_mcp_skills = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/mcp-skills.js"() {
+    init_zod();
+    MCP_SKILLS_EXTENSION_ID = "io.modelcontextprotocol/skills";
+    MCP_SKILLS_CLIENT_CAPABILITY = { [MCP_SKILLS_EXTENSION_ID]: {} };
+    MCP_SKILL_MAX_TOTAL_BYTES = 16 * 1024 * 1024;
+    approveCompanyMcpSkillSchema = external_exports.object({
+      /** The manifest digest the board reviewed. */
+      manifestDigest: external_exports.string().regex(/^sha256:[0-9a-f]{64}$/),
+      /** Also honor the skill's `allowed-tools`. */
+      allowTools: external_exports.boolean().optional()
+    }).strict();
+    mcpSkillFileQuerySchema = external_exports.object({ path: external_exports.string().min(1).max(1024) });
   }
 });
 
 // node_modules/@paperclipai/shared/dist/index.js
 var init_dist = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1117.0/node_modules/@paperclipai/shared/dist/index.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1202.0/node_modules/@paperclipai/shared/dist/index.js"() {
     init_slack_app_manifest();
+    init_analytics_consent();
+    init_routine_suggestions();
+    init_responsibility_automation();
+    init_standing_checks();
+    init_responsibility_bars();
+    init_responsibility_dashboard();
+    init_responsibility_metrics();
+    init_responsibility_runs();
+    init_responsibility_status_reports();
     init_google_workspace_connectors();
     init_github_connectors();
     init_asana_connectors();
@@ -31792,6 +41812,7 @@ var init_dist = __esm({
     init_voice_sessions();
     init_voice_sessions2();
     init_agent_appearance();
+    init_attention_audience();
     init_ai_connections();
     init_ai_connection_router();
     init_ai_connection_usage();
@@ -31828,10 +41849,30 @@ var init_dist = __esm({
     init_workflows();
     init_agent_configuration();
     init_provider_rate_limits();
+    init_agent_interaction_permissions();
+    init_run_failure_cause();
+    init_mcp_apps();
+    init_tool_call_progress();
+    init_mcp_skills();
   }
 });
 
 // node_modules/@paperclipai/plugin-sdk/dist/workspace-provider.js
+function parseWorkspacePrepareResult(params, value) {
+  const result = external_exports.discriminatedUnion("kind", [
+    external_exports.object({ kind: external_exports.literal("unsupported") }).strict(),
+    external_exports.object({ kind: external_exports.literal("pending"), deadline: external_exports.string().datetime() }).strict()
+  ]).safeParse(value);
+  if (result.success) {
+    if (result.data.kind === "unsupported" && params.phase !== "submit")
+      throw new Error("Workspace provider withdrew asynchronous preparation");
+    return result.data;
+  }
+  const prepared = parseWorkspaceProviderResult(params, value);
+  if (prepared.kind !== "prepared")
+    throw new Error("Workspace provider returned the wrong preparation result");
+  return prepared;
+}
 function parseWorkspaceProviderResult(params, value) {
   const result = workspaceProviderResultSchema.parse(value);
   const expected = params.operation.kind === "prepare" ? "prepared" : params.operation.kind === "inspect" ? "inspection" : params.operation.kind === "finalize" ? "finalized" : "removed";
@@ -31845,9 +41886,9 @@ function parseWorkspaceProviderResult(params, value) {
   }
   return result;
 }
-var recoveryFile, freshWorkspaceSchema, sha, workspaceRecoveryPullRequestSchema, destinationRef, workspaceProviderOperationSchema, workspaceProviderResultSchema, pluginWorkspaceParamsSchema;
+var recoveryFile, freshWorkspaceSchema, sha, workspaceRecoveryPullRequestSchema, destinationRef, workspaceProviderOperationSchema, workspaceProviderResultSchema, pluginWorkspaceParamsSchema, pluginWorkspacePrepareParamsSchema;
 var init_workspace_provider2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+plugin-sdk@2026.1117.0_react@19.3.1/node_modules/@paperclipai/plugin-sdk/dist/workspace-provider.js"() {
+  "../../node_modules/.pnpm/@paperclipai+plugin-sdk@2026.1202.0_react@19.3.1/node_modules/@paperclipai/plugin-sdk/dist/workspace-provider.js"() {
     init_zod();
     init_dist();
     recoveryFile = external_exports.object({
@@ -31892,7 +41933,8 @@ var init_workspace_provider2 = __esm({
         branchMode: external_exports.enum(["create", "existing"]).optional(),
         baseRef: external_exports.string().nullable(),
         existing: workspaceProviderBindingSchema.nullable(),
-        fresh: freshWorkspaceSchema.optional()
+        fresh: freshWorkspaceSchema.optional(),
+        verifyExisting: external_exports.literal(true).optional()
       }).strict(),
       // Verify the retained workspace and flush run writes. This does not certify
       // remote recoverability or authorize removal; dirty work is valid output.
@@ -31945,8 +41987,29 @@ var init_workspace_provider2 = __esm({
       deadline: external_exports.string().datetime(),
       runId: external_exports.string().uuid().nullable(),
       agentId: external_exports.string().uuid().nullable(),
+      /** Placement selected by Core for workspace work on the run's Launcher. */
+      taskLease: external_exports.object({
+        environmentId: external_exports.string().uuid(),
+        driverKey: external_exports.string().min(1).max(128),
+        providerLeaseId: external_exports.string().min(1).max(1024)
+      }).strict().optional(),
+      /**
+       * The run's selected environment, sent only when it is an environment driver
+       * of this same plugin and the provider declares
+       * `workspaceProvider.workspaceEnvironmentVersion: 1`. `config` is that
+       * environment's driver config, exactly as the driver's acquire receives it.
+       * It is not part of the operation identity.
+       */
+      environment: external_exports.object({
+        id: external_exports.string().uuid(),
+        driverKey: external_exports.string().min(1).max(128),
+        config: external_exports.record(external_exports.string(), external_exports.unknown())
+      }).strict().optional(),
       operation: workspaceProviderOperationSchema
     }).strict();
+    pluginWorkspacePrepareParamsSchema = pluginWorkspaceParamsSchema.extend({
+      phase: external_exports.enum(["submit", "poll"])
+    }).refine((input2) => input2.operation.kind === "prepare");
   }
 });
 
@@ -31954,6 +42017,153 @@ var init_workspace_provider2 = __esm({
 function definePlugin(definition) {
   return Object.freeze({ definition });
 }
+
+// node_modules/@paperclipai/plugin-sdk/dist/protocol.js
+var JSONRPC_VERSION = "2.0";
+var JSONRPC_ERROR_CODES = {
+  /** Invalid JSON was received by the server. */
+  PARSE_ERROR: -32700,
+  /** The JSON sent is not a valid Request object. */
+  INVALID_REQUEST: -32600,
+  /** The method does not exist or is not available. */
+  METHOD_NOT_FOUND: -32601,
+  /** Invalid method parameter(s). */
+  INVALID_PARAMS: -32602,
+  /** Internal JSON-RPC error. */
+  INTERNAL_ERROR: -32603
+};
+var PLUGIN_RPC_ERROR_CODES = {
+  /** The worker process is not running or not reachable. */
+  WORKER_UNAVAILABLE: -32e3,
+  /** The plugin does not have the required capability for this operation. */
+  CAPABILITY_DENIED: -32001,
+  /** The worker reported an unhandled error during method execution. */
+  WORKER_ERROR: -32002,
+  /** The method call timed out waiting for the worker response. */
+  TIMEOUT: -32003,
+  /** The worker does not implement the requested optional method. */
+  METHOD_NOT_IMPLEMENTED: -32004,
+  /** The worker→host call attempted to escape the current invocation company scope. */
+  INVOCATION_SCOPE_DENIED: -32005,
+  /**
+   * A `configChanged` delivery would have collapsed a single-tenant worker onto
+   * a second, distinct company's configuration. The worker fails closed instead
+   * of silently overwriting the already-applied tenant's config. A plugin that
+   * genuinely serves multiple companies from one worker must opt in via
+   * `multiCompanyConfig: true` on its definition.
+   */
+  CROSS_TENANT_CONFIG: -32006,
+  /** A catch-all for errors that do not fit other categories. */
+  UNKNOWN: -32099
+};
+var LOGIN_PTY_OUTPUT_NOTIFICATION = "loginPty.output";
+var LOGIN_PTY_EXIT_NOTIFICATION = "loginPty.exit";
+function encodeChannelBytes(bytes) {
+  return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
+}
+var DUPLEX_CHANNEL_DATA_NOTIFICATION = "duplexChannel.data";
+var DUPLEX_CHANNEL_EXIT_NOTIFICATION = "duplexChannel.exit";
+var _nextId = 1;
+var MAX_SAFE_RPC_ID = Number.MAX_SAFE_INTEGER - 1;
+function createRequest(method, params, id4) {
+  if (_nextId >= MAX_SAFE_RPC_ID) {
+    _nextId = 1;
+  }
+  return {
+    jsonrpc: JSONRPC_VERSION,
+    id: id4 ?? _nextId++,
+    method,
+    params
+  };
+}
+function createSuccessResponse(id4, result) {
+  return {
+    jsonrpc: JSONRPC_VERSION,
+    id: id4,
+    result
+  };
+}
+function createErrorResponse(id4, code, message2, data) {
+  const response = {
+    jsonrpc: JSONRPC_VERSION,
+    id: id4,
+    error: data !== void 0 ? { code, message: message2, data } : { code, message: message2 }
+  };
+  return response;
+}
+function createNotification(method, params) {
+  return {
+    jsonrpc: JSONRPC_VERSION,
+    method,
+    params
+  };
+}
+function isJsonRpcRequest(value) {
+  if (typeof value !== "object" || value === null)
+    return false;
+  const obj = value;
+  return obj.jsonrpc === JSONRPC_VERSION && typeof obj.method === "string" && "id" in obj && obj.id !== void 0 && obj.id !== null;
+}
+function isJsonRpcNotification(value) {
+  if (typeof value !== "object" || value === null)
+    return false;
+  const obj = value;
+  return obj.jsonrpc === JSONRPC_VERSION && typeof obj.method === "string" && !("id" in obj);
+}
+function isJsonRpcResponse(value) {
+  if (typeof value !== "object" || value === null)
+    return false;
+  const obj = value;
+  return obj.jsonrpc === JSONRPC_VERSION && "id" in obj && ("result" in obj || "error" in obj);
+}
+function isJsonRpcSuccessResponse(response) {
+  return "result" in response && !("error" in response && response.error !== void 0);
+}
+function isJsonRpcErrorResponse(response) {
+  return "error" in response && response.error !== void 0;
+}
+var MESSAGE_DELIMITER = "\n";
+function serializeMessage(message2) {
+  return JSON.stringify(message2) + MESSAGE_DELIMITER;
+}
+function parseMessage(line) {
+  const trimmed = line.trim();
+  if (trimmed.length === 0) {
+    throw new JsonRpcParseError("Empty message");
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    throw new JsonRpcParseError(`Invalid JSON: ${trimmed.slice(0, 200)}`);
+  }
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new JsonRpcParseError("Message must be a JSON object");
+  }
+  const obj = parsed;
+  if (obj.jsonrpc !== JSONRPC_VERSION) {
+    throw new JsonRpcParseError(`Invalid or missing jsonrpc version (expected "${JSONRPC_VERSION}", got ${JSON.stringify(obj.jsonrpc)})`);
+  }
+  return parsed;
+}
+var JsonRpcParseError = class extends Error {
+  name = "JsonRpcParseError";
+  constructor(message2) {
+    super(message2);
+  }
+};
+var JsonRpcCallError = class extends Error {
+  name = "JsonRpcCallError";
+  /** The JSON-RPC error code. */
+  code;
+  /** Optional structured error data from the response. */
+  data;
+  constructor(error62) {
+    super(error62.message);
+    this.code = error62.code;
+    this.data = error62.data;
+  }
+};
 
 // node_modules/@paperclipai/plugin-sdk/dist/worker-rpc-host.js
 init_workspace_provider2();
@@ -31988,12 +42198,36 @@ var githubBroker = external_exports.object({ url: external_exports.string().url(
     return false;
   }
 }, "Expected a credential-free HTTP broker URL"), token: credentialValue }).strict();
+var claudeCredentialEnvironment = external_exports.object({
+  CLAUDE_CODE_OAUTH_TOKEN: credentialValue.optional(),
+  ANTHROPIC_API_KEY: credentialValue.optional()
+}).strict().refine((env) => Object.values(env).filter(Boolean).length === 1, "Select one Claude credential");
+var MAX_CONFIGURED_ENVIRONMENT_KEYS = 128;
+var MAX_CONFIGURED_ENVIRONMENT_ENTRY_BYTES = 65536;
+var MAX_CONFIGURED_ENVIRONMENT_BYTES = 262144;
+var utf8 = new TextEncoder();
+var utf8Bytes = (value) => utf8.encode(value).byteLength;
+var environmentTaskConfiguredEnvironmentSchema = external_exports.record(external_exports.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,127}$/), external_exports.string().refine((value) => !value.includes("\0"), "Expected a NUL-free value")).superRefine((environment, ctx) => {
+  const entries2 = Object.entries(environment);
+  if (entries2.length > MAX_CONFIGURED_ENVIRONMENT_KEYS) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "Too many configured environment variables" });
+    return;
+  }
+  let total = 0;
+  for (const [name, value] of entries2) {
+    const size = utf8Bytes(name) + utf8Bytes(value);
+    total += size;
+    if (size > MAX_CONFIGURED_ENVIRONMENT_ENTRY_BYTES) {
+      ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "Configured environment variable is too large", path: [name] });
+    }
+  }
+  if (total > MAX_CONFIGURED_ENVIRONMENT_BYTES) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "Configured environment is too large" });
+  }
+});
 var environmentTaskCredentialSchema = external_exports.discriminatedUnion("type", [
   external_exports.object({ type: external_exports.literal("codex-auth-json"), authJson: credentialValue }).strict(),
-  external_exports.object({ type: external_exports.literal("claude-env"), environment: external_exports.object({
-    CLAUDE_CODE_OAUTH_TOKEN: credentialValue.optional(),
-    ANTHROPIC_API_KEY: credentialValue.optional()
-  }).strict().refine((env) => Object.values(env).filter(Boolean).length === 1, "Select one Claude credential") }).strict()
+  external_exports.object({ type: external_exports.literal("claude-env"), environment: claudeCredentialEnvironment }).strict()
 ]);
 var environmentRunnerLaunchRequirementsSchema = external_exports.object({
   schema: external_exports.literal("paperclip.runner.launch-requirements.v1"),
@@ -32036,6 +42270,8 @@ var environmentTaskOperationSchema = external_exports.discriminatedUnion("kind",
     resumeFrom: providerId.optional(),
     priorIdentity: durableIdentity.optional(),
     accountIdentity: external_exports.string().min(1).max(1024).optional(),
+    preparationDigest: external_exports.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
+    runDigest: external_exports.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
     projectIds: external_exports.array(external_exports.string().uuid()).max(64).refine((ids) => new Set(ids).size === ids.length, "Duplicate project IDs")
   }).strict(),
   external_exports.object({
@@ -32062,6 +42298,7 @@ var environmentTaskOperationSchema = external_exports.discriminatedUnion("kind",
     /** Stable account selection; distinct from its current credential revision. */
     accountIdentity: external_exports.string().min(1).max(1024).optional(),
     credential: environmentTaskCredentialSchema.optional(),
+    configuredEnvironment: environmentTaskConfiguredEnvironmentSchema.optional(),
     /** Core supplies these protected launch inputs for native agent runs. */
     launch: external_exports.object({
       runnerVersion: external_exports.string().min(1),
@@ -32101,14 +42338,52 @@ var environmentTaskOperationSchema = external_exports.discriminatedUnion("kind",
   external_exports.object({ kind: external_exports.literal("status") }).strict(),
   external_exports.object({ kind: external_exports.literal("connection") }).strict(),
   external_exports.object({ kind: external_exports.literal("release"), identity: durableIdentity }).strict(),
-  external_exports.object({ kind: external_exports.literal("resume"), identity: durableIdentity, bootstrapTicket: credentialValue }).strict(),
+  external_exports.object({
+    kind: external_exports.literal("resume"),
+    identity: durableIdentity,
+    bootstrapTicket: credentialValue,
+    handoffCredential: external_exports.object({ accountIdentity: external_exports.string().min(1).max(1024), environment: claudeCredentialEnvironment }).strict().optional(),
+    credential: environmentTaskCredentialSchema.optional(),
+    configuredEnvironment: environmentTaskConfiguredEnvironmentSchema.optional(),
+    relaunchedRunnerVersion: external_exports.literal(1).optional(),
+    runner: external_exports.object({ runId: runnerIdentity, turnId: runnerIdentity, itemId: runnerIdentity }).strict().optional()
+  }).strict(),
+  external_exports.object({
+    kind: external_exports.literal("ensure_ownership"),
+    operationId: external_exports.string().uuid(),
+    identity: durableIdentity,
+    sourceTaskId: providerId.max(1024),
+    sourceGeneration: providerId.max(1024),
+    targetGeneration: providerId.max(1024),
+    policy: external_exports.enum(["ordinary", "reclaim_if_needed"])
+  }).strict(),
   external_exports.object({ kind: external_exports.literal("complete") }).strict(),
   external_exports.object({ kind: external_exports.literal("stop") }).strict()
 ]);
+var runnerArtifact = external_exports.object({ version: external_exports.string().min(1), digest: external_exports.string().regex(/^sha256:[a-f0-9]{64}$/) }).strict();
 var environmentTaskResultSchema = external_exports.discriminatedUnion("kind", [
   external_exports.object({ kind: external_exports.literal("accepted"), taskId: providerId }).strict(),
+  external_exports.object({
+    kind: external_exports.literal("admission_rejected"),
+    taskId: providerId,
+    reason: external_exports.enum(["session_state_unavailable", "account_binding_mismatch"])
+  }).strict(),
   external_exports.object({ kind: external_exports.literal("released"), taskId: providerId }).strict(),
-  external_exports.object({ kind: external_exports.literal("resume"), taskId: providerId, outcome: external_exports.enum(["resumed", "unavailable"]) }).strict(),
+  external_exports.object({
+    kind: external_exports.literal("resume"),
+    taskId: providerId,
+    outcome: external_exports.enum(["resumed", "unavailable"]),
+    runner: runnerArtifact.optional(),
+    archivedState: external_exports.record(external_exports.string(), external_exports.unknown()).optional()
+  }).strict(),
+  external_exports.object({
+    kind: external_exports.literal("ownership"),
+    taskId: providerId,
+    operationId: external_exports.string().uuid(),
+    targetGeneration: providerId.max(1024),
+    status: external_exports.enum(["pending", "ready"]),
+    checkpointUnavailable: external_exports.literal(true).optional()
+  }).strict(),
   external_exports.object({
     kind: external_exports.literal("copilot_metadata"),
     taskId: providerId,
@@ -32130,7 +42405,13 @@ var environmentTaskResultSchema = external_exports.discriminatedUnion("kind", [
     sha256: external_exports.string().regex(/^[a-f0-9]{64}$/)
   }).strict(),
   external_exports.object({ kind: external_exports.literal("state"), taskId: providerId, state: external_exports.record(external_exports.string(), external_exports.unknown()) }).strict(),
-  external_exports.object({ kind: external_exports.literal("prepared"), taskId: providerId, launch: preparedLaunch, projectAuthCheckAtSubmit: external_exports.literal(true).optional() }).strict(),
+  external_exports.object({
+    kind: external_exports.literal("prepared"),
+    taskId: providerId,
+    launch: preparedLaunch,
+    projectAuthCheckAtSubmit: external_exports.literal(true).optional(),
+    projectAuthChecked: external_exports.literal(true).optional()
+  }).strict(),
   external_exports.object({
     kind: external_exports.literal("credentials"),
     taskId: providerId,
@@ -32140,9 +42421,10 @@ var environmentTaskResultSchema = external_exports.discriminatedUnion("kind", [
   external_exports.object({
     kind: external_exports.literal("description"),
     taskId: providerId,
-    runner: external_exports.object({ version: external_exports.string().min(1), digest: external_exports.string().regex(/^sha256:[a-f0-9]{64}$/) }).strict(),
+    runner: runnerArtifact,
     warmTaskVersion: external_exports.literal(1).optional(),
     releaseResumeVersion: external_exports.literal(1).optional(),
+    sessionHandoffVersion: external_exports.literal(1).optional(),
     launchPreparationVersion: external_exports.literal(1).optional(),
     executionContextVersion: external_exports.literal(1).optional(),
     /** Each version attests stopped-source recovery for its provider independently. */
@@ -32151,7 +42433,12 @@ var environmentTaskResultSchema = external_exports.discriminatedUnion("kind", [
     freshWorkspaceVersion: external_exports.literal(1).optional(),
     projectAuthCheckVersion: external_exports.literal(1).optional(),
     workspaceFileReadVersion: external_exports.literal(1).optional(),
-    githubCredentialBrokerVersion: external_exports.literal(1).optional()
+    githubCredentialBrokerVersion: external_exports.literal(1).optional(),
+    configuredEnvironmentVersion: external_exports.literal(1).optional(),
+    resumeLaunchInputsVersion: external_exports.literal(1).optional(),
+    resumeRelaunchedRunnerVersion: external_exports.literal(1).optional(),
+    resumeIdentityVersion: external_exports.literal(1).optional(),
+    launchDigestVersion: external_exports.literal(1).optional()
   }).strict(),
   external_exports.object({
     kind: external_exports.literal("status"),
@@ -32180,14 +42467,25 @@ var environmentTaskResultSchema = external_exports.discriminatedUnion("kind", [
 ]);
 function parseEnvironmentTaskResult(operation2, taskId, value) {
   const result = environmentTaskResultSchema.parse(value);
+  if (operation2.kind === "ensure_ownership") {
+    if (result.kind !== "ownership" || result.taskId !== taskId || result.operationId !== operation2.operationId || result.targetGeneration !== operation2.targetGeneration) {
+      throw new Error("Invalid plugin-provided session ownership response");
+    }
+    return result;
+  }
   const expected = operation2.kind === "release" ? "released" : operation2.kind === "resume" ? "resume" : operation2.kind === "read_file" ? "file" : operation2.kind === "describe" ? "description" : operation2.kind === "prepare" ? "prepared" : operation2.kind === "check_project_auth" ? "project_auth" : ["read_state", "archive_state"].includes(operation2.kind) ? "state" : ["status", "connection", "credentials", "copilot_metadata"].includes(operation2.kind) ? operation2.kind : "accepted";
-  if (result.taskId !== taskId || result.kind !== expected)
+  const rejectedSubmit = operation2.kind === "submit" && result.kind === "admission_rejected";
+  if (result.taskId !== taskId || result.kind !== expected && !rejectedSubmit)
     throw new Error("Invalid plugin-provided Runner execution response");
+  if (operation2.kind === "resume" && result.kind === "resume" && (operation2.runner ? result.outcome === "resumed" && (!result.runner || !result.archivedState) : result.archivedState !== void 0)) {
+    throw new Error("Invalid plugin-provided Runner execution response");
+  }
   return result;
 }
 
 // node_modules/@paperclipai/plugin-sdk/dist/environment-creation-cleanup.js
-var SCHEMA = "paperclip/environment-creation-cleanup/v1";
+var ENVIRONMENT_CREATION_CLEANUP_SCHEMA = "paperclip/environment-creation-cleanup/v1";
+var ENVIRONMENT_ACQUIRE_ERROR_SCHEMA = "paperclip/environment-acquire-error/v1";
 var ENVIRONMENT_ACQUISITION_PROVIDER_STATES = [
   "absent",
   "creating",
@@ -32201,11 +42499,18 @@ var ENVIRONMENT_ACQUISITION_PROVIDER_STATES = [
   "other",
   "unavailable"
 ];
+function acquisitionDiagnosticContainer(error62) {
+  if (error62 instanceof PluginEnvironmentAcquisitionError)
+    return error62;
+  if (readEnvironmentCreationCleanupError(error62)) {
+    return error62 instanceof PluginEnvironmentCreationCleanupError ? error62 : error62.data ?? null;
+  }
+  const data = error62 && typeof error62 === "object" ? Object.getOwnPropertyDescriptor(error62, "data")?.value : void 0;
+  return data && typeof data === "object" && Object.getOwnPropertyDescriptor(data, "schema")?.value === ENVIRONMENT_ACQUIRE_ERROR_SCHEMA ? data : null;
+}
 function readEnvironmentAcquisitionDiagnostic(error62) {
   try {
-    if (!readEnvironmentCreationCleanupError(error62))
-      return null;
-    const container = error62 instanceof PluginEnvironmentCreationCleanupError ? error62 : error62.data;
+    const container = acquisitionDiagnosticContainer(error62);
     const value = container && Object.getOwnPropertyDescriptor(container, "acquisitionDiagnostic")?.value;
     if (!value || typeof value !== "object" || Array.isArray(value))
       return null;
@@ -32237,16 +42542,24 @@ var PluginEnvironmentCreationCleanupError = class extends AggregateError {
     this.acquisitionDiagnostic = acquisitionDiagnostic;
   }
 };
+var PluginEnvironmentAcquisitionError = class extends Error {
+  acquisitionDiagnostic;
+  constructor(message2, acquisitionDiagnostic, cause) {
+    super(message2, { cause });
+    this.name = "PluginEnvironmentAcquisitionError";
+    this.acquisitionDiagnostic = acquisitionDiagnostic;
+  }
+};
 function environmentCreationCleanupErrorData(error62, includeAcquisitionDiagnostic = false) {
   if (!(error62 instanceof PluginEnvironmentCreationCleanupError))
     return void 0;
   const cleanup = readEnvironmentCreationCleanupError(error62);
   const acquisitionDiagnostic = includeAcquisitionDiagnostic ? readEnvironmentAcquisitionDiagnostic(error62) : null;
-  return cleanup ? { schema: SCHEMA, cleanup, ...acquisitionDiagnostic ? { acquisitionDiagnostic } : {} } : void 0;
+  return cleanup ? { schema: ENVIRONMENT_CREATION_CLEANUP_SCHEMA, cleanup, ...acquisitionDiagnostic ? { acquisitionDiagnostic } : {} } : void 0;
 }
 function readEnvironmentCreationCleanupError(error62) {
-  const data = error62 instanceof PluginEnvironmentCreationCleanupError ? { schema: SCHEMA, cleanup: error62.cleanup } : error62 && typeof error62 === "object" && "data" in error62 ? error62.data : null;
-  if (!data || typeof data !== "object" || !("schema" in data) || data.schema !== SCHEMA || !("cleanup" in data))
+  const data = error62 instanceof PluginEnvironmentCreationCleanupError ? { schema: ENVIRONMENT_CREATION_CLEANUP_SCHEMA, cleanup: error62.cleanup } : error62 && typeof error62 === "object" && "data" in error62 ? error62.data : null;
+  if (!data || typeof data !== "object" || !("schema" in data) || data.schema !== ENVIRONMENT_CREATION_CLEANUP_SCHEMA || !("cleanup" in data))
     return null;
   const value = data.cleanup;
   if (!value || typeof value !== "object" || Array.isArray(value))
@@ -32312,7 +42625,7 @@ async function withEnvironmentSyncErrorCapture(operation2) {
     }
   });
 }
-var SCHEMA2 = "paperclip/environment-sync-error/v1";
+var SCHEMA = "paperclip/environment-sync-error/v1";
 var ERROR_CODES = /* @__PURE__ */ new Set([
   "ENOENT",
   "EACCES",
@@ -32381,11 +42694,11 @@ function captureDiagnostic(error62) {
 }
 function environmentSyncErrorData(error62) {
   const diagnostic = captureDiagnostic(error62);
-  return diagnostic ? { schema: SCHEMA2, diagnostic } : void 0;
+  return diagnostic ? { schema: SCHEMA, diagnostic } : void 0;
 }
 
 // node_modules/@paperclipai/plugin-sdk/dist/environment-runner-ingress-error.js
-var SCHEMA3 = "paperclip/environment-runner-ingress-error/v1";
+var SCHEMA2 = "paperclip/environment-runner-ingress-error/v1";
 var PHASES = ["sandbox_lookup", "sandbox_start", "sandbox_refresh", "private_preview"];
 function field2(value, name) {
   if (!value || typeof value !== "object")
@@ -32415,11 +42728,11 @@ function environmentRunnerIngressErrorData(error62) {
   if (!(error62 instanceof PluginEnvironmentRunnerIngressError))
     return void 0;
   const failure2 = validate2(field2(error62, "failure"));
-  return failure2 ? { schema: SCHEMA3, failure: failure2 } : void 0;
+  return failure2 ? { schema: SCHEMA2, failure: failure2 } : void 0;
 }
 
 // node_modules/@paperclipai/plugin-sdk/dist/environment-stop-error.js
-var SCHEMA4 = "paperclip/environment-stop-error/v1";
+var SCHEMA3 = "paperclip/environment-stop-error/v1";
 var REASONS = ["resource_unrecoverable", "recovery_failed", "recovery_incomplete"];
 var TERMINAL_REASONS = /* @__PURE__ */ new Set(["resource_unrecoverable", "recovery_failed"]);
 var MESSAGES = {
@@ -32455,11 +42768,11 @@ function environmentStopErrorData(error62) {
   if (!(error62 instanceof PluginEnvironmentStopError))
     return void 0;
   const failure2 = validate3(field3(error62, "failure"));
-  return failure2 ? { schema: SCHEMA4, failure: { reason: failure2.reason } } : void 0;
+  return failure2 ? { schema: SCHEMA3, failure: { reason: failure2.reason } } : void 0;
 }
 
 // node_modules/@paperclipai/plugin-sdk/dist/environment-resume-error.js
-var SCHEMA5 = "paperclip/environment-resume-error/v1";
+var SCHEMA4 = "paperclip/environment-resume-error/v1";
 var ERROR_CODES2 = /* @__PURE__ */ new Set([
   "ECONNRESET",
   "ECONNREFUSED",
@@ -32470,8 +42783,21 @@ var ERROR_CODES2 = /* @__PURE__ */ new Set([
   "ENETUNREACH",
   "ABORT_ERR",
   "UND_ERR_CONNECT_TIMEOUT",
-  "UND_ERR_SOCKET"
+  "UND_ERR_SOCKET",
+  "CONNECTION_FAILED"
 ]);
+var RETRYABLE_ERROR_CODES = /* @__PURE__ */ new Set([
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ETIMEDOUT",
+  "EPIPE",
+  "EAI_AGAIN",
+  "ENETUNREACH",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_SOCKET",
+  "CONNECTION_FAILED"
+]);
+var KNOWN_HOST_RETRYABLE_ERROR_CODES = /* @__PURE__ */ new Set([...RETRYABLE_ERROR_CODES, "ENOTFOUND"]);
 function field4(value, key) {
   try {
     return value && typeof value === "object" ? value[key] : void 0;
@@ -32499,11 +42825,11 @@ function providerErrorDiagnostic(error62) {
 }
 function environmentResumeErrorData(error62) {
   const diagnostic = providerErrorDiagnostic(error62);
-  return diagnostic ? { schema: SCHEMA5, diagnostic } : void 0;
+  return diagnostic ? { schema: SCHEMA4, diagnostic } : void 0;
 }
 
 // node_modules/@paperclipai/plugin-sdk/dist/environment-acquire-error.js
-var SCHEMA6 = "paperclip/environment-acquire-error/v1";
+var SCHEMA5 = ENVIRONMENT_ACQUIRE_ERROR_SCHEMA;
 function environmentAcquireErrorData(error62) {
   const createError = error62 instanceof PluginEnvironmentCreationCleanupError ? error62.errors[0] : error62;
   const providerDiagnostic = providerErrorDiagnostic(createError);
@@ -32511,11 +42837,18 @@ function environmentAcquireErrorData(error62) {
   if (cleanup && typeof cleanup === "object") {
     return providerDiagnostic ? { ...cleanup, providerDiagnostic } : cleanup;
   }
-  return providerDiagnostic ? { schema: SCHEMA6, providerDiagnostic } : void 0;
+  const acquisitionDiagnostic = error62 instanceof PluginEnvironmentAcquisitionError ? readEnvironmentAcquisitionDiagnostic(error62) : null;
+  if (!providerDiagnostic && !acquisitionDiagnostic)
+    return void 0;
+  return {
+    schema: SCHEMA5,
+    ...providerDiagnostic ? { providerDiagnostic } : {},
+    ...acquisitionDiagnostic ? { acquisitionDiagnostic } : {}
+  };
 }
 
 // node_modules/@paperclipai/plugin-sdk/dist/environment-task-error.js
-var SCHEMA7 = "paperclip/environment-task-error/v1";
+var SCHEMA6 = "paperclip/environment-task-error/v1";
 function field5(value, key) {
   try {
     return value && typeof value === "object" ? value[key] : void 0;
@@ -32530,7 +42863,7 @@ function sanitize2(httpStatus, errorCode, reason) {
 }
 function environmentTaskErrorData(error62) {
   const diagnostic = sanitize2(field5(error62, "status"), field5(error62, "code"), field5(error62, "reason"));
-  return diagnostic ? { schema: SCHEMA7, diagnostic } : void 0;
+  return diagnostic ? { schema: SCHEMA6, diagnostic } : void 0;
 }
 var ENVIRONMENT_TASK_ERROR_CODES = ["runner_revision_mismatch"];
 var CODE_SCHEMA = "paperclip/environment-task-error-code/v1";
@@ -32589,7 +42922,7 @@ var WORKSPACE_OPERATION_FAILURE_REASONS = [
   /** The operation deadline passed. */
   "deadline_exceeded"
 ];
-var SCHEMA8 = "paperclip/workspace-operation-error/v1";
+var SCHEMA7 = "paperclip/workspace-operation-error/v1";
 function ownField2(value, name) {
   if (!value || typeof value !== "object")
     return void 0;
@@ -32604,7 +42937,7 @@ function validateReason(value) {
 }
 function workspaceOperationErrorData(error62) {
   const reason = validateReason(ownField2(error62, "workspaceFailureReason"));
-  return reason ? { schema: SCHEMA8, reason } : void 0;
+  return reason ? { schema: SCHEMA7, reason } : void 0;
 }
 
 // node_modules/@paperclipai/plugin-sdk/dist/invocation-tracer.js
@@ -32744,155 +43077,6 @@ import { AsyncLocalStorage as AsyncLocalStorage3 } from "node:async_hooks";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-
-// node_modules/@paperclipai/plugin-sdk/dist/protocol.js
-var JSONRPC_VERSION = "2.0";
-var JSONRPC_ERROR_CODES = {
-  /** Invalid JSON was received by the server. */
-  PARSE_ERROR: -32700,
-  /** The JSON sent is not a valid Request object. */
-  INVALID_REQUEST: -32600,
-  /** The method does not exist or is not available. */
-  METHOD_NOT_FOUND: -32601,
-  /** Invalid method parameter(s). */
-  INVALID_PARAMS: -32602,
-  /** Internal JSON-RPC error. */
-  INTERNAL_ERROR: -32603
-};
-var PLUGIN_RPC_ERROR_CODES = {
-  /** The worker process is not running or not reachable. */
-  WORKER_UNAVAILABLE: -32e3,
-  /** The plugin does not have the required capability for this operation. */
-  CAPABILITY_DENIED: -32001,
-  /** The worker reported an unhandled error during method execution. */
-  WORKER_ERROR: -32002,
-  /** The method call timed out waiting for the worker response. */
-  TIMEOUT: -32003,
-  /** The worker does not implement the requested optional method. */
-  METHOD_NOT_IMPLEMENTED: -32004,
-  /** The worker→host call attempted to escape the current invocation company scope. */
-  INVOCATION_SCOPE_DENIED: -32005,
-  /**
-   * A `configChanged` delivery would have collapsed a single-tenant worker onto
-   * a second, distinct company's configuration. The worker fails closed instead
-   * of silently overwriting the already-applied tenant's config. A plugin that
-   * genuinely serves multiple companies from one worker must opt in via
-   * `multiCompanyConfig: true` on its definition.
-   */
-  CROSS_TENANT_CONFIG: -32006,
-  /** A catch-all for errors that do not fit other categories. */
-  UNKNOWN: -32099
-};
-var LOGIN_PTY_OUTPUT_NOTIFICATION = "loginPty.output";
-var LOGIN_PTY_EXIT_NOTIFICATION = "loginPty.exit";
-function encodeChannelBytes(bytes) {
-  return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
-}
-var DUPLEX_CHANNEL_DATA_NOTIFICATION = "duplexChannel.data";
-var DUPLEX_CHANNEL_EXIT_NOTIFICATION = "duplexChannel.exit";
-var _nextId = 1;
-var MAX_SAFE_RPC_ID = Number.MAX_SAFE_INTEGER - 1;
-function createRequest(method, params, id3) {
-  if (_nextId >= MAX_SAFE_RPC_ID) {
-    _nextId = 1;
-  }
-  return {
-    jsonrpc: JSONRPC_VERSION,
-    id: id3 ?? _nextId++,
-    method,
-    params
-  };
-}
-function createSuccessResponse(id3, result) {
-  return {
-    jsonrpc: JSONRPC_VERSION,
-    id: id3,
-    result
-  };
-}
-function createErrorResponse(id3, code, message2, data) {
-  const response = {
-    jsonrpc: JSONRPC_VERSION,
-    id: id3,
-    error: data !== void 0 ? { code, message: message2, data } : { code, message: message2 }
-  };
-  return response;
-}
-function createNotification(method, params) {
-  return {
-    jsonrpc: JSONRPC_VERSION,
-    method,
-    params
-  };
-}
-function isJsonRpcRequest(value) {
-  if (typeof value !== "object" || value === null)
-    return false;
-  const obj = value;
-  return obj.jsonrpc === JSONRPC_VERSION && typeof obj.method === "string" && "id" in obj && obj.id !== void 0 && obj.id !== null;
-}
-function isJsonRpcNotification(value) {
-  if (typeof value !== "object" || value === null)
-    return false;
-  const obj = value;
-  return obj.jsonrpc === JSONRPC_VERSION && typeof obj.method === "string" && !("id" in obj);
-}
-function isJsonRpcResponse(value) {
-  if (typeof value !== "object" || value === null)
-    return false;
-  const obj = value;
-  return obj.jsonrpc === JSONRPC_VERSION && "id" in obj && ("result" in obj || "error" in obj);
-}
-function isJsonRpcSuccessResponse(response) {
-  return "result" in response && !("error" in response && response.error !== void 0);
-}
-function isJsonRpcErrorResponse(response) {
-  return "error" in response && response.error !== void 0;
-}
-var MESSAGE_DELIMITER = "\n";
-function serializeMessage(message2) {
-  return JSON.stringify(message2) + MESSAGE_DELIMITER;
-}
-function parseMessage(line) {
-  const trimmed = line.trim();
-  if (trimmed.length === 0) {
-    throw new JsonRpcParseError("Empty message");
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(trimmed);
-  } catch {
-    throw new JsonRpcParseError(`Invalid JSON: ${trimmed.slice(0, 200)}`);
-  }
-  if (typeof parsed !== "object" || parsed === null) {
-    throw new JsonRpcParseError("Message must be a JSON object");
-  }
-  const obj = parsed;
-  if (obj.jsonrpc !== JSONRPC_VERSION) {
-    throw new JsonRpcParseError(`Invalid or missing jsonrpc version (expected "${JSONRPC_VERSION}", got ${JSON.stringify(obj.jsonrpc)})`);
-  }
-  return parsed;
-}
-var JsonRpcParseError = class extends Error {
-  name = "JsonRpcParseError";
-  constructor(message2) {
-    super(message2);
-  }
-};
-var JsonRpcCallError = class extends Error {
-  name = "JsonRpcCallError";
-  /** The JSON-RPC error code. */
-  code;
-  /** Optional structured error data from the response. */
-  data;
-  constructor(error62) {
-    super(error62.message);
-    this.code = error62.code;
-    this.data = error62.data;
-  }
-};
-
-// node_modules/@paperclipai/plugin-sdk/dist/worker-rpc-host.js
 var DEFAULT_RPC_TIMEOUT_MS = 3e4;
 function realpathOrResolvedPath(filePath2) {
   const resolvedPath = path.resolve(filePath2);
@@ -32960,6 +43144,9 @@ function startWorkerRpcHost(options) {
   const dataHandlers = /* @__PURE__ */ new Map();
   const actionHandlers = /* @__PURE__ */ new Map();
   const toolHandlers = /* @__PURE__ */ new Map();
+  const connectorToolHandlers = /* @__PURE__ */ new Map();
+  const connectorToolListers = /* @__PURE__ */ new Map();
+  const connectorKey = (appSlug, toolName) => `${appSlug}\0${toolName}`;
   const sessionEventCallbacks = /* @__PURE__ */ new Map();
   const pendingRequests = /* @__PURE__ */ new Map();
   let nextOutboundId = 1;
@@ -32983,8 +43170,8 @@ function startWorkerRpcHost(options) {
       if (nextOutboundId >= MAX_OUTBOUND_ID) {
         nextOutboundId = 1;
       }
-      const id3 = nextOutboundId++;
-      unsettledHostCalls.set(id3, idleDrain.begin());
+      const id4 = nextOutboundId++;
+      unsettledHostCalls.set(id4, idleDrain.begin());
       const timeout = timeoutMs ?? rpcTimeoutMs;
       let settled = false;
       const settle2 = (fn, value) => {
@@ -32992,7 +43179,7 @@ function startWorkerRpcHost(options) {
           return;
         settled = true;
         clearTimeout(timer);
-        pendingRequests.delete(id3);
+        pendingRequests.delete(id4);
         fn(value);
       };
       const timer = setTimeout(() => {
@@ -33001,7 +43188,7 @@ function startWorkerRpcHost(options) {
           message: `Worker\u2192host call "${method}" timed out after ${timeout}ms`
         }));
       }, timeout);
-      pendingRequests.set(id3, {
+      pendingRequests.set(id4, {
         resolve: (response) => {
           if (isJsonRpcSuccessResponse(response)) {
             settle2(resolve, response.result);
@@ -33016,13 +43203,13 @@ function startWorkerRpcHost(options) {
       try {
         const activeInvocation = invocationContextStorage.getStore();
         const request = {
-          ...createRequest(method, params, id3),
+          ...createRequest(method, params, id4),
           ...activeInvocation ? { paperclipInvocationId: activeInvocation.id } : {}
         };
         sendMessage(request);
       } catch (err) {
-        unsettledHostCalls.get(id3)?.();
-        unsettledHostCalls.delete(id3);
+        unsettledHostCalls.get(id4)?.();
+        unsettledHostCalls.delete(id4);
         settle2(reject, err instanceof Error ? err : new Error(String(err)));
       }
     });
@@ -33269,6 +43456,15 @@ function startWorkerRpcHost(options) {
         },
         async getInstanceSecrets(projectId, companyId) {
           return callHost("projects.getInstanceSecrets", { projectId, companyId });
+        },
+        async readSnapshots(projectIds, companyId, entityType) {
+          try {
+            return await callHost("projects.readSnapshots", { projectIds, companyId, entityType });
+          } catch (error62) {
+            if (error62 instanceof JsonRpcCallError && error62.code === JSONRPC_ERROR_CODES.METHOD_NOT_FOUND)
+              return null;
+            throw error62;
+          }
         },
         async listWorkspaces(projectId, companyId) {
           return callHost("projects.listWorkspaces", { projectId, companyId });
@@ -33870,6 +44066,14 @@ function startWorkerRpcHost(options) {
           toolHandlers.set(name, { declaration, fn });
         }
       },
+      connectors: {
+        register(appSlug, toolName, fn) {
+          connectorToolHandlers.set(connectorKey(appSlug, toolName), fn);
+        },
+        listTools(appSlug, fn) {
+          connectorToolListers.set(appSlug, fn);
+        }
+      },
       metrics: {
         async write(name, value, tags) {
           await callHost("metrics.write", { name, value, tags });
@@ -33947,7 +44151,7 @@ function startWorkerRpcHost(options) {
     return handleHostRequestInScope(request);
   }
   async function handleHostRequestInScope(request) {
-    const { id: id3, method, params } = request;
+    const { id: id4, method, params } = request;
     let done;
     try {
       if (method !== "prepareIdleSleep" && method !== "releaseIdleSleep" && method !== "shutdown") {
@@ -33955,13 +44159,13 @@ function startWorkerRpcHost(options) {
       }
       const invoke = () => withSpan("plugin.worker", () => dispatchMethod(method, params));
       const result = request.paperclipInvocation ? await invocationContextStorage.run(request.paperclipInvocation, invoke) : await invoke();
-      sendMessage(createSuccessResponse(id3, result ?? null));
+      sendMessage(createSuccessResponse(id4, result ?? null));
     } catch (err) {
       const input2 = params;
       const taskError = method === "environmentTask" && input2?.operation?.kind === "submit" && input2.operation.resumeFrom ? environmentTaskErrorData(err) : void 0;
       const errorMessage = taskError ? "Plugin Runner source state unavailable" : err instanceof Error ? err.message : String(err);
       const errorCode = typeof err?.code === "number" ? err.code : PLUGIN_RPC_ERROR_CODES.WORKER_ERROR;
-      sendMessage(createErrorResponse(id3, errorCode, errorMessage, method === "environmentAcquireLease" ? environmentAcquireErrorData(err) : method === "environmentDestroyLease" ? environmentCreationCleanupErrorData(err) : method === "environmentSyncOut" ? environmentSyncErrorData(err) : method === "environmentRunnerIngressEndpoint" ? environmentRunnerIngressErrorData(err) : method === "environmentStopLease" ? environmentStopErrorData(err) : method === "environmentResumeLease" ? environmentResumeErrorData(err) : method === "environmentTask" ? taskError ?? environmentTaskErrorCodeData(err) : method === "workspaceOperation" ? workspaceOperationErrorData(err) : void 0));
+      sendMessage(createErrorResponse(id4, errorCode, errorMessage, method === "environmentAcquireLease" ? environmentAcquireErrorData(err) : method === "environmentDestroyLease" ? environmentCreationCleanupErrorData(err) : method === "environmentSyncOut" ? environmentSyncErrorData(err) : method === "environmentRunnerIngressEndpoint" ? environmentRunnerIngressErrorData(err) : method === "environmentStopLease" ? environmentStopErrorData(err) : method === "environmentResumeLease" ? environmentResumeErrorData(err) : method === "environmentTask" ? taskError ?? environmentTaskErrorCodeData(err) : method === "workspaceOperation" || method === "workspacePrepare" ? workspaceOperationErrorData(err) : void 0));
     } finally {
       done?.();
     }
@@ -34000,8 +44204,21 @@ function startWorkerRpcHost(options) {
         return handlePerformAction(params);
       case "executeTool":
         return handleExecuteTool(params);
+      case "listConnectorTools": {
+        const input2 = params;
+        const lister = connectorToolListers.get(input2.appSlug);
+        if (!lister)
+          throw methodNotImplemented("listConnectorTools");
+        return { tools: await lister(input2.connection) };
+      }
       case "detectExternalObjects":
         return handleDetectExternalObjects(params);
+      case "workspacePrepare": {
+        if (!plugin2.definition.onWorkspacePrepare)
+          throw methodNotImplemented("workspacePrepare");
+        const input2 = pluginWorkspacePrepareParamsSchema.parse(params);
+        return parseWorkspacePrepareResult(input2, await plugin2.definition.onWorkspacePrepare(input2));
+      }
       case "workspaceOperation": {
         if (!plugin2.definition.onWorkspaceOperation)
           throw methodNotImplemented("workspaceOperation");
@@ -34079,6 +44296,8 @@ function startWorkerRpcHost(options) {
         return handleLoginPtyOpen(params);
       case "loginPtyInput":
         return handleLoginPtyInput(params);
+      case "loginPtyReadCredential":
+        return handleLoginPtyReadCredential(params);
       case "loginPtyStop":
         return handleLoginPtyStop(params);
       case "loginPtyClose":
@@ -34106,6 +44325,22 @@ function startWorkerRpcHost(options) {
     currentConfig = params.config;
     databaseNamespace = params.databaseNamespace ?? null;
     await plugin2.definition.setup(ctx);
+    for (const app of manifest.apps ?? []) {
+      for (const method of app.methods) {
+        if (method.transport !== "plugin" || !method.tools)
+          continue;
+        if (method.tools.kind === "dynamic") {
+          if (!connectorToolListers.has(app.slug))
+            throw new Error(`Connector "${app.slug}" declares dynamic tools but registers no ctx.connectors.listTools handler`);
+          continue;
+        }
+        for (const tool3 of method.tools.list) {
+          if (!connectorToolHandlers.has(connectorKey(app.slug, tool3.name))) {
+            throw new Error(`Connector "${app.slug}" declares tool "${tool3.name}" but registers no ctx.connectors.register handler for it`);
+          }
+        }
+      }
+    }
     initialized = true;
     const supportedMethods = [];
     if (plugin2.definition.onValidateConfig)
@@ -34122,6 +44357,8 @@ function startWorkerRpcHost(options) {
       supportedMethods.push("handleApiRequest");
     if (plugin2.definition.onDetectExternalObjects)
       supportedMethods.push("detectExternalObjects");
+    if (plugin2.definition.onWorkspacePrepare)
+      supportedMethods.push("workspacePrepare");
     if (plugin2.definition.onWorkspaceOperation)
       supportedMethods.push("workspaceOperation");
     if (plugin2.definition.onResourceLifecycle)
@@ -34177,6 +44414,8 @@ function startWorkerRpcHost(options) {
       supportedMethods.push("loginPtyOpen");
     if (plugin2.definition.onLoginPtyInput)
       supportedMethods.push("loginPtyInput");
+    if (plugin2.definition.onLoginPtyReadCredential)
+      supportedMethods.push("loginPtyReadCredential");
     if (plugin2.definition.onLoginPtyStop)
       supportedMethods.push("loginPtyStop");
     if (plugin2.definition.onLoginPtyClose)
@@ -34312,6 +44551,16 @@ function startWorkerRpcHost(options) {
     }, actionContextFromParams(params));
   }
   async function handleExecuteTool(params) {
+    if (params.appSlug !== void 0 || params.runContext.connection) {
+      const connection = params.runContext.connection;
+      if (!connection || !params.appSlug || connection.appSlug !== params.appSlug) {
+        throw new Error("A connector tool call requires its connection");
+      }
+      const handler = connectorToolHandlers.get(connectorKey(params.appSlug, params.toolName));
+      if (!handler)
+        throw new Error(`No connector tool handler registered for "${params.appSlug}/${params.toolName}"`);
+      return handler(params.parameters, { ...params.runContext, connection });
+    }
     const entry = toolHandlers.get(params.toolName);
     if (!entry) {
       throw new Error(`No tool handler registered for "${params.toolName}"`);
@@ -34447,6 +44696,11 @@ function startWorkerRpcHost(options) {
     }
     return plugin2.definition.onLoginPtyInput(params);
   }
+  async function handleLoginPtyReadCredential(params) {
+    if (!plugin2.definition.onLoginPtyReadCredential)
+      throw methodNotImplemented("loginPtyReadCredential");
+    return plugin2.definition.onLoginPtyReadCredential(params);
+  }
   async function handleLoginPtyStop(params) {
     if (!plugin2.definition.onLoginPtyStop) {
       throw methodNotImplemented("loginPtyStop");
@@ -34503,16 +44757,16 @@ function startWorkerRpcHost(options) {
     return true;
   }
   function handleHostResponse(response) {
-    const id3 = response.id;
-    if (id3 === null || id3 === void 0)
+    const id4 = response.id;
+    if (id4 === null || id4 === void 0)
       return;
-    unsettledHostCalls.get(id3)?.();
-    unsettledHostCalls.delete(id3);
-    const pending = pendingRequests.get(id3);
+    unsettledHostCalls.get(id4)?.();
+    unsettledHostCalls.delete(id4);
+    const pending = pendingRequests.get(id4);
     if (!pending)
       return;
     clearTimeout(pending.timer);
-    pendingRequests.delete(id3);
+    pendingRequests.delete(id4);
     pending.resolve(response);
   }
   function handleLine(line) {
@@ -34577,9 +44831,9 @@ function startWorkerRpcHost(options) {
       readline.close();
       readline = null;
     }
-    for (const [id3, pending] of pendingRequests) {
+    for (const [id4, pending] of pendingRequests) {
       clearTimeout(pending.timer);
-      pending.resolve(createErrorResponse(id3, PLUGIN_RPC_ERROR_CODES.WORKER_UNAVAILABLE, "Worker RPC host is shutting down"));
+      pending.resolve(createErrorResponse(id4, PLUGIN_RPC_ERROR_CODES.WORKER_UNAVAILABLE, "Worker RPC host is shutting down"));
     }
     pendingRequests.clear();
     sessionEventCallbacks.clear();
@@ -34849,24 +45103,24 @@ var OdooClient = class {
     return { ok: true, data: res.data ?? [] };
   }
   /** Read a fixed field set for one product template. */
-  async read(id3, fields) {
-    const res = await this.execute("product.template", "read", [[id3], fields]);
+  async read(id4, fields) {
+    const res = await this.execute("product.template", "read", [[id4], fields]);
     if (!res.ok) return res;
     const rows = res.data;
-    if (!rows || rows.length === 0) return { ok: false, error: `product ${id3} not found` };
+    if (!rows || rows.length === 0) return { ok: false, error: `product ${id4} not found` };
     return { ok: true, data: rows[0] };
   }
-  async write(id3, vals) {
-    const res = await this.execute("product.template", "write", [[id3], vals]);
+  async write(id4, vals) {
+    const res = await this.execute("product.template", "write", [[id4], vals]);
     if (!res.ok) return res;
     return { ok: true, data: Boolean(res.data) };
   }
   /** Post an internal note (mail.mt_note) to the product chatter. */
-  async postNote(id3, bodyHtml) {
+  async postNote(id4, bodyHtml) {
     const res = await this.execute(
       "product.template",
       "message_post",
-      [[id3]],
+      [[id4]],
       { body: bodyHtml, message_type: "comment", subtype_xmlid: "mail.mt_note" }
     );
     if (!res.ok) return res;
@@ -35079,7 +45333,7 @@ function factToString(v) {
   if (typeof v === "number") return v === 0 ? "" : String(v);
   return String(v);
 }
-function toProductView(id3, rec) {
+function toProductView(id4, rec) {
   const facts = {};
   for (const f of FACT_FIELDS) facts[f] = factToString(rec[f]);
   const emptyFillable = FILLABLE_FACT_FIELDS.filter(
@@ -35088,7 +45342,7 @@ function toProductView(id3, rec) {
   const categ = rec.categ_id;
   const category = Array.isArray(categ) && categ.length === 2 ? String(categ[1]) : "";
   return {
-    id: id3,
+    id: id4,
     name: factToString(rec.name),
     botanicalName: facts.grove_botanical_name ?? "",
     category,
@@ -35180,14 +45434,14 @@ async function runRequestBatch(deps) {
   if (!search.ok) return { ...summary, error: `search failed: ${search.error}` };
   const ids = search.data;
   summary.scanned = ids.length;
-  for (const id3 of ids) {
-    const read = await odoo.read(id3, READ_FIELDS);
+  for (const id4 of ids) {
+    const read = await odoo.read(id4, READ_FIELDS);
     if (!read.ok) {
-      logger?.info("content-drafter: read failed; skipping", { productId: id3, error: read.error });
+      logger?.info("content-drafter: read failed; skipping", { productId: id4, error: read.error });
       continue;
     }
-    const marker = versionMarker(id3, factToString(read.data.write_date));
-    const productKey = productOriginId(id3);
+    const marker = versionMarker(id4, factToString(read.data.write_date));
+    const productKey = productOriginId(id4);
     if (await issues.openRequestExistsForProduct(productKey)) {
       summary.skippedOpen++;
       continue;
@@ -35196,15 +45450,15 @@ async function runRequestBatch(deps) {
       summary.skippedDrafted++;
       continue;
     }
-    const product = toProductView(id3, read.data);
+    const product = toProductView(id4, read.data);
     const body = buildRequestBody(buildSystemPrompt(cfg.houseRules), buildUserPrompt(product), marker);
     const created = await issues.createRequestIssue({
-      title: `Draft listing content: ${product.name || `product ${id3}`}`,
+      title: `Draft listing content: ${product.name || `product ${id4}`}`,
       description: body,
       originId: productKey
     });
     await state.setRequest(created.id, {
-      productId: id3,
+      productId: id4,
       marker,
       status: "open",
       attempts: 0,
@@ -35212,7 +45466,7 @@ async function runRequestBatch(deps) {
       createdAt: now.toISOString()
     });
     summary.requested++;
-    logger?.info("content-drafter: opened draft request", { productId: id3, issueId: created.id, marker });
+    logger?.info("content-drafter: opened draft request", { productId: id4, issueId: created.id, marker });
   }
   return summary;
 }
