@@ -227,3 +227,17 @@ branch-protection endpoint answers "Branch not protected" and is misleading.
 A green PR can still be `BLOCKED` because `auto-approve.yml` declined it on
 policy (size caps, sensitive path). Since GOL-2815 it says so in a PR comment;
 if there is no such comment, the block is not a policy decline.
+
+## Closing a PR — say why, and verify a close/reopen actually reopened
+
+- **Closing a pull request requires a comment stating why.** A close with no
+  reason is indistinguishable from the auto-close logic misfiring, so it leaves
+  nobody able to tell a deliberate close from a lost PR. When you close a PR only
+  to force checks to re-run (the close/reopen re-trigger — the one lever your App
+  token has when `actions: write` is `403`, see *Red CI / hanging deploy* above),
+  **verify afterward that the PR is open again, and reopen it if the close did not
+  take.**
+- Why it exists: on 2026-10-21 `grove-odoo-modules#375` was closed by the shared
+  bot App identity with no comment and never reopened — a plausible "close
+  without the reopen" that silently discarded an armed, green, reviewed PR. Full
+  incident: GOL-3597.
