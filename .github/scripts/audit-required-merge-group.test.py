@@ -19,6 +19,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(
@@ -300,6 +301,54 @@ jobs:
         rc, out = run_audit({"ci.yml": "on: [merge_group]\njobs: {}\n"}, ["Ghost"])
         self.assertEqual(rc, 1, out)
         self.assertIn("produced by NO workflow", out)
+
+
+class ReconcileTests(unittest.TestCase):
+    """Live reconcile: needs only the default token, and never skips on a failed read."""
+
+    CLASSIC = {"protection": {"enabled": True, "required_status_checks": {"contexts": ["A"], "checks": []}}}
+    OFF = {"protection": {"enabled": False, "required_status_checks": {"contexts": [], "checks": []}}}
+    RULES = [
+        {"type": "deletion"},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "B"}]}},
+    ]
+
+    def reconcile(self, declared, branch, rules):
+        root = tempfile.mkdtemp(prefix="rc-reconcile-")
+        os.makedirs(os.path.join(root, ".github"))
+        with open(os.path.join(root, ".github", "required-checks.json"), "w") as f:
+            json.dump({"branch": "main", "required_contexts": declared}, f)
+
+        def fake_get(url, _token):
+            self.assertNotIn("/protection", url)  # repo-admin only
+            return rules if "/rules/" in url else branch
+
+        buf = io.StringIO()
+        with (
+            mock.patch.object(audit, "_api_get", fake_get),
+            mock.patch.dict(os.environ, {"GH_TOKEN": "t", "GH_REPO": "o/r"}),
+            contextlib.redirect_stdout(buf),
+        ):
+            return audit.reconcile(root=root), buf.getvalue()
+
+    def test_classic_and_ruleset_contexts_are_unioned(self):
+        rc, out = self.reconcile(["A", "B"], (self.CLASSIC, None), (self.RULES, None))
+        self.assertEqual(rc, 0, out)
+
+    def test_declared_but_not_enforced_is_drift(self):
+        rc, out = self.reconcile(["A", "B"], (self.OFF, None), (self.RULES, None))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("drift", out)
+
+    def test_unreadable_source_fails_instead_of_skipping(self):
+        for branch, rules in (
+            ((None, 401), (self.RULES, None)),
+            ((self.OFF, None), (None, 403)),
+            (({}, None), (self.RULES, None)),
+        ):
+            rc, out = self.reconcile(["B"], branch, rules)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("could not read", out)
 
 
 if __name__ == "__main__":
