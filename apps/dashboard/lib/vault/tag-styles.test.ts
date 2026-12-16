@@ -48,20 +48,21 @@ const DARK_SURFACE = "#1a1714";
 const LIGHT_SURFACE = "#f7f4f0";
 
 /**
- * Brand gold is a canonical brand colour, so its contrast fix needs the brand
- * owner's sign-off and is tracked on GOL-2979 rather than landed here. Listing
- * it explicitly — instead of loosening the 3:1 floor — keeps the exception
- * visible and self-expiring: the pin below fails the moment the value moves,
- * which forces whoever lands #b69000 to delete this set at the same time.
+ * Brand gold (#b69000) is the one fill with an accepted light-backdrop
+ * residual: 2.74:1 on #f7f4f0, board-approved on GOL-2979 (2026-12-16)
+ * because shape, label, legend and rim carry category. It still has to clear
+ * 3:1 on the dark surface and on the spec'd #ffffff light surface; it is only
+ * excused from the #f7f4f0 floor. Do not add a >=3:1-on-#f7f4f0 assertion for
+ * it, and do not extend this exception to any other tag.
  */
-const HELD_PENDING_BRAND_SIGNOFF: ReadonlySet<string> = new Set(["#c9a227"]);
+const ACCEPTED_LIGHT_RESIDUAL = "#b69000";
 
 describe("TAG_STYLE_SCALE colour values", () => {
   it("is the GOL-2989 lightness-only re-tint of the brand ramp", () => {
     expect(TAG_STYLE_SCALE.map((s) => s.color)).toEqual([
       "#5c8938", // farm / moss green
       "#7452b8", // software / brand plum
-      "#c9a227", // marketing / brand gold — HELD, see GOL-2979
+      "#b69000", // marketing / brand gold (GOL-2979 sign-off)
       "#a54d00", // video / ember
       "#506586", // concepts / slate blue
       "#ba77a6", // personal / mallow
@@ -72,26 +73,26 @@ describe("TAG_STYLE_SCALE colour values", () => {
   it("holds >=3:1 against both theme surfaces, so each fill is a perceivable graphical object", () => {
     const measured = [...TAG_STYLE_SCALE, OTHER_TAG_STYLE]
       .map((s) => s.color)
-      .filter((color) => !HELD_PENDING_BRAND_SIGNOFF.has(color))
+      .filter((color) => color !== ACCEPTED_LIGHT_RESIDUAL)
       .map((color) => ({
         color,
         onDark: Number(contrastRatio(color, DARK_SURFACE).toFixed(2)),
         onLight: Number(contrastRatio(color, LIGHT_SURFACE).toFixed(2)),
       }));
 
-    // Every non-held value, not just "most of them".
+    // Every other value, not just "most of them".
     expect(measured).toHaveLength(6);
 
     const failures = measured.filter((m) => m.onDark < 3 || m.onLight < 3);
     expect(failures).toEqual([]);
   });
 
-  it("pins the held brand gold, so landing GOL-2979 must also retire the exception", () => {
-    // If this fails because gold moved: apply the new value, then delete
-    // HELD_PENDING_BRAND_SIGNOFF and this test. Do not widen the set.
-    expect([...HELD_PENDING_BRAND_SIGNOFF]).toEqual(["#c9a227"]);
-    expect(TAG_STYLE_SCALE[2].color).toBe("#c9a227");
-    expect(contrastRatio("#c9a227", LIGHT_SURFACE)).toBeLessThan(3);
+  it("keeps brand gold above 3:1 everywhere except its accepted #f7f4f0 residual", () => {
+    expect(TAG_STYLE_SCALE[2].color).toBe(ACCEPTED_LIGHT_RESIDUAL);
+    expect(contrastRatio(ACCEPTED_LIGHT_RESIDUAL, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(ACCEPTED_LIGHT_RESIDUAL, "#ffffff")).toBeGreaterThanOrEqual(3);
+    // The residual itself, pinned so a silent move shows up in review.
+    expect(contrastRatio(ACCEPTED_LIGHT_RESIDUAL, LIGHT_SURFACE)).toBeCloseTo(2.74, 2);
   });
 });
 
