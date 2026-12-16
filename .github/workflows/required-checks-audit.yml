@@ -63,12 +63,8 @@ jobs:
 
   reconcile:
     name: Reconcile declared vs live required checks
-    # Live branch-protection read needs a repo-admin token. The default
-    # GITHUB_TOKEN can never read branch protection (no `administration` scope
-    # exists for it), so this leg only does real work when an elevated secret
-    # `REQUIRED_CHECKS_ADMIN_TOKEN` is provisioned; without it the reconcile
-    # step soft-skips with a warning instead of hard-failing. Runs only on the
-    # schedule / manual paths, never on untrusted PR events.
+    # Needs only the default GITHUB_TOKEN: both live reads are covered by
+    # contents/metadata read. Runs only on the schedule / manual paths.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -83,11 +79,6 @@ jobs:
         run: python3 -m pip install --quiet pyyaml
       - name: Static audit + live reconcile
         env:
-          # Falls back to GITHUB_TOKEN so the static audit still runs; the live
-          # reconcile self-skips when the token lacks branch-protection admin.
-          GH_TOKEN: ${{ secrets.REQUIRED_CHECKS_ADMIN_TOKEN || secrets.GITHUB_TOKEN }}
-          # Boolean-only signal (never the secret value) so the script can tell an
-          # under-scoped admin token from an absent one and hard-fail the former.
-          REQUIRED_CHECKS_ADMIN_TOKEN_SET: ${{ secrets.REQUIRED_CHECKS_ADMIN_TOKEN != '' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: python3 .github/scripts/audit-required-merge-group.py --reconcile
