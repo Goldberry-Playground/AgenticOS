@@ -53,6 +53,7 @@
         "PHP syntax check",
         "YAML lint (config + workflows)",
         "Secret scan (gitleaks)",
+        "Consult CI (lint, type-check, test)",
         "Required-checks audit"
       ]
     },
