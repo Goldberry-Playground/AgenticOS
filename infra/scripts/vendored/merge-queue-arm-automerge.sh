@@ -90,7 +90,8 @@
 #   GH_TOKEN_BROKER_URL    broker base URL      (default http://gh-token-broker:9099)
 #   GH_BROKER_API_KEY_FILE broker API key path  (default /paperclip/gh-broker.key)
 #   REPO                   owner/name           (default Goldberry-Playground/grove-sites)
-#   BRANCH                 queue branch         (default main)
+#   BRANCH                 queue branch; PRs targeting any other branch are
+#                          skipped              (default main)
 #   APP_LOGIN              arming identity      (default agenticos-developer)
 #   APP_AUTHOR_LOGIN       PR-author login to match (default $APP_LOGIN)
 #   ARM_UNAPPROVED         1 = arm PRs that are not approved yet (default 0)
@@ -158,7 +159,7 @@ log "repo=$REPO branch=$BRANCH app=$APP_LOGIN arm_unapproved=$ARM_UNAPPROVED arm
 # Query bodies are built with printf, not a nested heredoc: a heredoc inside
 # command substitution silently yields an empty body here (same trap as
 # merge-queue-rescue.sh).
-PR_FIELDS='number id headRefOid isDraft state reviewDecision mergeable author{login} autoMergeRequest{enabledBy{login}} files(first:100){totalCount nodes{path}}'
+PR_FIELDS='number id headRefOid baseRefName isDraft state reviewDecision mergeable author{login} autoMergeRequest{enabledBy{login}} files(first:100){totalCount nodes{path}}'
 QUERY="$(printf '{"query":"query{repository(owner:\\"%s\\",name:\\"%s\\"){pullRequests(states:OPEN,first:100){nodes{%s}} mergeQueue(branch:\\"%s\\"){entries(first:100){nodes{pullRequest{number}}}}}}"}' \
   "$OWNER" "$NAME" "$PR_FIELDS" "$BRANCH")"
 
@@ -227,10 +228,11 @@ fi
 # SC1073s on the rest of the sentence, which swallows the whole file. That
 # is how this very comment went red once, in odoocker PR #861.)
 APP_AUTHOR_LOGIN="${APP_AUTHOR_LOGIN:-$APP_LOGIN}"
-DECISIONS="$(env APP_LOGIN="$APP_LOGIN" APP_AUTHOR_LOGIN="$APP_AUTHOR_LOGIN" ARM_UNAPPROVED="$ARM_UNAPPROVED" ARM_PROTECTED="$ARM_PROTECTED" CARVEOUT="$CARVEOUT" GRAPH_JSON="$GRAPH" python3 <<'PYEOF'
+DECISIONS="$(env BRANCH="$BRANCH" APP_LOGIN="$APP_LOGIN" APP_AUTHOR_LOGIN="$APP_AUTHOR_LOGIN" ARM_UNAPPROVED="$ARM_UNAPPROVED" ARM_PROTECTED="$ARM_PROTECTED" CARVEOUT="$CARVEOUT" GRAPH_JSON="$GRAPH" python3 <<'PYEOF'
 import json, os, subprocess
 
 app = os.environ["APP_LOGIN"]
+branch = os.environ.get("BRANCH", "main")
 # The App's PR-author login has no "[bot]" suffix in GraphQL's `author.login`,
 # while `enabledBy.login` on an auto-merge request matches APP_LOGIN exactly.
 # Both read `agenticos-developer` here, but they are different fields and are
@@ -298,6 +300,15 @@ def classify(pr):
     # explicit "not yet" from its author.
     if pr.get("isDraft"):
         return "skip", "draft"
+    # A stacked PR targets another PR's branch, which has no merge queue and no
+    # branch protection, so GitHub refuses auto-merge on it ("unstable status"
+    # while checks run, "clean status" after). Trying anyway fails the whole
+    # run on every tick until the parent merges: grove-odoo-modules #490 did so
+    # for four hours on 2026-12-18. GitHub retargets it when the parent's branch
+    # is deleted, and the next sweep then sees it here as an ordinary PR.
+    base = pr.get("baseRefName")
+    if base != branch:
+        return "skip", "stacked: targets %s, not %s" % (base, branch)
     # auto-approve.yml deliberately approves maintainer PRs but never
     # enqueues/merges them -- "the human keeps full control over WHEN their PR
     # merges". Arming auto-merge on someone else's PR would take exactly that
@@ -388,7 +399,7 @@ while IFS=$'\t' read -r num node sha; do
   # expectedHeadOid: if the head moved since the query, the mutation fails
   # instead of arming a head nobody has reviewed.
   MUT="$(printf '{"query":"mutation{enablePullRequestAutoMerge(input:{pullRequestId:\\"%s\\",mergeMethod:SQUASH,expectedHeadOid:\\"%s\\"}){pullRequest{number}}}"}' "$node" "$sha")"
-  if OUT="$(gh_graphql "$MUT" 2>&1)" && ! printf '%s' "$OUT" | grep -q '"errors"'; then
+  if OUT="$(gh_graphql "$MUT" 2>&1)" && ! grep -q '"errors"' <<<"$OUT"; then
     log "armed #$num (head ${sha:0:9}) as $APP_LOGIN"
   else
     # Never fatal: one PR GitHub refuses to arm (clean status, stale head,
