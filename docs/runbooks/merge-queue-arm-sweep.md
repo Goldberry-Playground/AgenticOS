@@ -257,7 +257,8 @@ Last line is the summary: `done: mode=apply armed=N failed_repos=M`.
 | Alert | Cause | Action |
 |---|---|---|
 | `could not reach gh-token-broker` / `/health failed` | broker container down for longer than the retry budget (6 tries, 10 s apart — a deploy's `--force-recreate` is waited out silently) | `docker compose up -d gh-token-broker`; the next tick self-heals |
-| `merge-queue arm sweep had failures in: <repos>` | a repo's sweep exited non-zero | read the log block for that repo; a single PR GitHub refuses to arm is already non-fatal to the others |
+| `merge-queue arm sweep had failures in: <repo>#<PR>` | a repo's sweep exited non-zero; the PR is named when GitHub refused to arm it | read the log block for that repo; a single PR GitHub refuses to arm is already non-fatal to the others |
+| `merge-queue arm sweep is clean again` | the failure above resolved | none: this is the all-clear |
 | `vendor drift: … is now <sha> but AgenticOS vendors <sha>` | grove-sites changed the canonical sweep | re-vendor into `infra/scripts/vendored/` and bump `CANONICAL_SHA256` in the wrapper + `vendored/README.md` |
 | `no longer matches its pin … edited in place` | someone edited the vendored copy | revert the edit, or re-vendor and bump the pin |
 | `… is back in sync with …@main` | the drift above resolved | none: this is the all-clear |
@@ -274,6 +275,12 @@ an in-place edit, and once as an all-clear when it is back in sync. Unresolved
 drift gets a reminder every 24h (`DRIFT_REALERT_SECONDS`, `0` = never). Every
 tick still logs its drift line to `merge-queue-arm.log`. `--dry-run` never posts
 or records drift. To force a re-alert, delete the state file.
+
+Sweep failures follow the same rule, with their state in `sweep.state` next to
+it: one post when the set of failing repos or PRs changes, one all-clear, and a
+reminder every 24h (`SWEEP_REALERT_SECONDS`, `0` = never). The log line and the
+non-zero exit code still happen on every tick. Stacked PRs (base branch other
+than `main`) are skipped, not counted as failures.
 
 ## Turning it off
 

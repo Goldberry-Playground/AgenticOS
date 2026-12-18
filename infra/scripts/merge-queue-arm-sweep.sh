@@ -61,6 +61,8 @@
 #   SKIP_DRIFT_CHECK      1 = skip the cross-repo vendor drift compare
 #   DRIFT_STATE_FILE      last-alerted drift state (default /var/lib/agenticos/merge-queue-arm/drift.state)
 #   DRIFT_REALERT_SECONDS re-alert interval for unresolved drift; 0 = never (default 86400)
+#   SWEEP_STATE_FILE      last-alerted sweep failure (default /var/lib/agenticos/merge-queue-arm/sweep.state)
+#   SWEEP_REALERT_SECONDS re-alert interval for an unresolved failure; 0 = never (default 86400)
 set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-/opt/agenticos/repo}"
@@ -73,7 +75,7 @@ SKIP_DRIFT_CHECK="${SKIP_DRIFT_CHECK:-0}"
 
 # Pin: sha256 of grove-sites scripts/ci/merge-queue-arm-automerge.sh at the
 # commit vendor/README.md records. Advisory only — see drift_check().
-CANONICAL_SHA256="${CANONICAL_SHA256:-66c23d2e4db717a123782baa0469435d2263d30d172a8da67f621447c69afbf1}"
+CANONICAL_SHA256="${CANONICAL_SHA256:-710a49eae360de8ae16843212385c832674b3f674cf14c64607144e25b6be8c8}"
 CANONICAL_REPO="${CANONICAL_REPO:-Goldberry-Playground/grove-sites}"
 CANONICAL_PATH="${CANONICAL_PATH:-scripts/ci/merge-queue-arm-automerge.sh}"
 
@@ -280,6 +282,7 @@ drift_check
 # --- the sweep ------------------------------------------------------------
 armed_total=0
 failed_repos=()
+failed_detail=()   # "owner/name" or "owner/name#12,#34" when the sweep named the PRs
 for repo in ${TARGET_REPOS}; do
   log "--- ${repo}"
   out=""
@@ -293,6 +296,8 @@ for repo in ${TARGET_REPOS}; do
     :
   else
     failed_repos+=("${repo}")
+    prs="$(printf '%s\n' "${out}" | sed -nE 's/^.*WARN could not arm (#[0-9]+):?.*$/\1/p' | sort -u | paste -sd, - || true)"
+    failed_detail+=("${repo}${prs}")
   fi
   printf '%s\n' "${out}" | sed 's/^/    /'
   n="$(printf '%s\n' "${out}" | grep -c '^[0-9:]*Z armed #' || true)"
@@ -301,8 +306,56 @@ done
 
 log "done: mode=${MODE} armed=${armed_total} failed_repos=${#failed_repos[@]}"
 
+# Same rule as the drift alert: post when the failure CHANGES, not on every tick.
+# One PR GitHub refused to arm (grove-odoo-modules #490, 2026-12-18) posted every
+# 5 minutes for hours. The key is which repos failed and which PRs the sweep
+# named, so a new failing PR still alerts at once. The log gets a line every tick
+# and the exit code stays 1 while anything is failing. If the state file cannot
+# be written, this falls back to alerting every tick: loud, never silent.
+SWEEP_STATE_FILE="${SWEEP_STATE_FILE:-/var/lib/agenticos/merge-queue-arm/sweep.state}"
+SWEEP_REALERT_SECONDS="${SWEEP_REALERT_SECONDS:-86400}"
+
+sweep_state_get() { # $1 = field
+  [ -r "${SWEEP_STATE_FILE}" ] || return 0
+  grep -E "^$1=" "${SWEEP_STATE_FILE}" 2>/dev/null | tail -n1 | cut -d= -f2- || true
+}
+
+sweep_state_put() { # $1 = key, $2 = last-alert epoch
+  local dir tmp
+  dir="$(dirname "${SWEEP_STATE_FILE}")"
+  if mkdir -p "${dir}" 2>/dev/null && tmp="$(mktemp "${dir}/.sweep.state.XXXXXX" 2>/dev/null)" \
+     && printf 'key=%s\nalerted=%s\n' "$1" "$2" >"${tmp}" && mv -f "${tmp}" "${SWEEP_STATE_FILE}"; then
+    return 0
+  fi
+  [ -n "${tmp:-}" ] && rm -f "${tmp}"
+  log "WARN could not write ${SWEEP_STATE_FILE}; failure alerts will repeat every tick until it is writable" >&2
+}
+
+report_sweep() { # $1 = "ok" or the failure key
+  local key="$1" prev alerted now msg
+  prev="$(sweep_state_get key)"; alerted="$(sweep_state_get alerted)"
+  now="${SWEEP_NOW:-$(date +%s)}"
+  case "${alerted}" in ''|*[!0-9]*) alerted=0 ;; esac
+  msg=":warning: **${HOSTNAME_SHORT}** merge-queue arm sweep had failures in: ${key} — see \`/var/log/agenticos/merge-queue-arm.log\`. Unarmed agent PRs can wedge the sequential merge queue (GOL-3125)."
+
+  if [ "${key}" = "${prev}" ]; then
+    [ "${key}" != ok ] && [ "${SWEEP_REALERT_SECONDS}" -gt 0 ] \
+      && [ $(( now - alerted )) -ge "${SWEEP_REALERT_SECONDS}" ] || return 0
+    msg="${msg} _(still failing — reminder every $(( SWEEP_REALERT_SECONDS / 3600 ))h)_"
+  elif [ "${key}" = ok ]; then
+    msg=":white_check_mark: **${HOSTNAME_SHORT}** merge-queue arm sweep is clean again (was failing in: ${prev})."
+    [ -n "${prev}" ] || msg=""   # first run ever: nothing to clear
+  fi
+  if [ "${MODE}" != apply ]; then
+    log "dry-run: sweep state ${prev:-none} -> ${key} (not recorded, not posted)"; return 0
+  fi
+  [ -z "${msg}" ] || post_discord "${msg}"
+  sweep_state_put "${key}" "${now}"
+}
+
 if [ "${#failed_repos[@]}" -gt 0 ]; then
-  post_discord ":warning: **${HOSTNAME_SHORT}** merge-queue arm sweep had failures in: ${failed_repos[*]} — see \`/var/log/agenticos/merge-queue-arm.log\`. Unarmed agent PRs can wedge the sequential merge queue (GOL-3125)."
+  report_sweep "${failed_detail[*]}"
   exit 1
 fi
+report_sweep ok
 exit 0
