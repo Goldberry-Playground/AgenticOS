@@ -189,7 +189,7 @@ variable "github_ci_secrets_repo" {
 }
 
 variable "github_ci_token" {
-  description = "GitHub token used to push Actions secrets to github_ci_secrets_repo. Needs Actions:Secrets WRITE when manage_github_ci_secrets = true. Sourced from op://Goldberry Grove - Admin/Grove Infra/github_token, which is currently Contents/PR-scoped only (no secrets write) — the GOL-252 governance gate. Empty default keeps the provider inert when the gate is off."
+  description = "GitHub token used to push Actions secrets to github_ci_secrets_repo. Needs Actions:Secrets WRITE when manage_github_ci_secrets = true. Mint an agenticos-developer App token with tools/gh-app-token.sh (Secrets: write; GOL-4335 retired the Grove Infra PAT). Empty default keeps the provider inert when the gate is off."
   type        = string
   sensitive   = true
   default     = ""
