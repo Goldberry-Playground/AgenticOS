@@ -35,17 +35,28 @@ mkwt dirtypush  b-dirtypush;  pushed dirtypush b-dirtypush; echo s >"$ROOT/dirty
 mkwt recent     b-recent
 mkwt live       b-live;       pushed live b-live
 mkwt locked     b-locked;     pushed locked b-locked; git -C "$ROOT/repo" worktree lock "$ROOT/locked"
+# GitHub's "Update branch" moves the PR head past the local HEAD; a PR closed
+# without merging is only findable by branch name.
+mkwt updated    b-updated
+mkwt closedpr   b-closedpr
+mkwt diverged   b-diverged
 mkdir -p "$ROOT/proj"; git -C "$ROOT/repo" worktree add -q -b b-dotwt "$ROOT/proj/.wt-x" origin/main >/dev/null 2>&1
-for w in finished lossless wip dirtypush live locked; do age "$w"; done
+for w in finished lossless wip dirtypush live locked updated closedpr diverged; do age "$w"; done
 age proj
 
 # Stub GitHub: `finished` and `recent` have a merged PR whose head is their HEAD.
 FIN=$(git -C "$ROOT/finished" rev-parse HEAD); REC=$(git -C "$ROOT/recent" rev-parse HEAD)
+UPD=$(git -C "$ROOT/updated" rev-parse HEAD); CLO=$(git -C "$ROOT/closedpr" rev-parse HEAD); DIV=$(git -C "$ROOT/diverged" rev-parse HEAD)
 cat >"$TMP/stub" <<EOF
 #!/usr/bin/env bash
 case "\$2" in
   $FIN) echo '[{"number":7,"state":"closed","merged_at":"2026-10-01T00:00:00Z","head":{"sha":"$FIN"}}]' ;;
   $REC) echo '[{"number":8,"state":"closed","merged_at":null,"head":{"sha":"$REC"}}]' ;;
+  $UPD) echo '[{"number":9,"state":"closed","merged_at":"2026-10-01T00:00:00Z","head":{"sha":"newhead"}}]' ;;
+  $DIV) echo '[{"number":10,"state":"closed","merged_at":"2026-10-01T00:00:00Z","head":{"sha":"otherhead"}}]' ;;
+  branch:b-closedpr) echo '[{"number":11,"state":"closed","merged_at":null,"head":{"sha":"$CLO"}}]' ;;
+  compare:$UPD...newhead) echo '{"status":"ahead"}' ;;
+  compare:$DIV...otherhead) echo '{"status":"diverged"}' ;;
   *) echo '[]' ;;
 esac
 EOF
@@ -59,6 +70,9 @@ out=$(bash "$SCRIPT" --root="$ROOT" 2>&1) || true
 echo "$out" | sed 's/^/    /'
 has "finished PR with edits is reapable"   "WOULD REAP  ${ROOT#/}/finished"  "$out"
 has "edits on finished PR are archived"    "1 modified + 1 untracked file(s) archived" "$out"
+has "merged PR that moved past HEAD"        "WOULD REAP  ${ROOT#/}/updated"   "$out"
+has "PR closed without merging"             "WOULD REAP  ${ROOT#/}/closedpr"  "$out"
+has "PR that lacks HEAD is skipped"         "SKIP  ${ROOT#/}/diverged"        "$out"
 has "pushed + clean is reapable"            "WOULD REAP  ${ROOT#/}/lossless"  "$out"
 has "unpushed, no PR is skipped"            "SKIP  ${ROOT#/}/wip"             "$out"
 has "pushed but untracked, no PR skipped"   "SKIP  ${ROOT#/}/dirtypush"       "$out"
@@ -69,8 +83,8 @@ if printf '%s' "$out" | grep -q '\.wt-x'; then bad ".wt-* left to reap-stale-wor
 [ -d "$ROOT/finished" ] && [ ! -d "$TMP/archives" ] && pass "dry-run deletes and archives nothing" || bad "dry-run touched disk"
 
 out2=$(bash "$SCRIPT" --root="$ROOT" --apply 2>&1) || true
-for w in finished lossless; do [ -d "$ROOT/$w" ] && bad "apply removed $w" || pass "apply removed $w"; done
-for w in wip dirtypush recent live locked proj/.wt-x repo; do [ -d "$ROOT/$w" ] && pass "apply kept $w" || bad "apply kept $w"; done
+for w in finished lossless updated closedpr; do [ -d "$ROOT/$w" ] && bad "apply removed $w" || pass "apply removed $w"; done
+for w in wip dirtypush diverged recent live locked proj/.wt-x repo; do [ -d "$ROOT/$w" ] && pass "apply kept $w" || bad "apply kept $w"; done
 if git -C "$ROOT/repo" worktree list --porcelain | grep -q "$ROOT/finished"; then bad "worktree admin entry pruned"; else pass "worktree admin entry pruned"; fi
 git -C "$ROOT/repo" rev-parse --verify -q refs/heads/b-finished >/dev/null && pass "branch survives reaping" || bad "branch survives reaping"
 

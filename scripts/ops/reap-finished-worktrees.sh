@@ -13,8 +13,9 @@
 #   2. no live process has its cwd, or an open fd, inside it
 #   3. the worktree is not `git worktree lock`ed
 #   4. its work is provably elsewhere, by ONE of:
-#      a. FINISHED -- a closed or merged GitHub PR has exactly this HEAD as its
-#         head commit. Leftover edits are allowed: the tracked diff and the
+#      a. FINISHED -- a closed or merged GitHub PR contains this HEAD: it is the
+#         PR's head commit, or an ancestor of it ("Update branch" moves the PR
+#         head past the local one). Leftover edits are allowed: the tracked diff and the
 #         untracked files are first saved to ARCHIVE_DIR as
 #         <name>-<date>.tar.gz (patch + files), then the worktree goes. If the
 #         untracked files exceed ARCHIVE_MAX_MB it is skipped instead.
@@ -38,8 +39,8 @@
 #
 # Knobs: --root=<dir> (repeatable; default /paperclip/work and
 # /paperclip/instances/default/projects), --min-age-hours=N (48),
-# PR_LOOKUP_CMD (tests: a command run as `$PR_LOOKUP_CMD <owner/repo> <sha>`
-# that prints the JSON of GET /repos/<o>/<r>/commits/<sha>/pulls).
+# PR_LOOKUP_CMD (tests: a command run as `$PR_LOOKUP_CMD <owner/repo> <what>`
+# that prints the JSON pr_lookup would; see there for <what>).
 set -euo pipefail
 
 ROOTS=()
@@ -82,7 +83,13 @@ owner_repo() {
 }
 
 declare -A TOKENS=()
-pr_lookup() { # $1 owner/repo, $2 sha -> JSON array on stdout, non-zero on failure
+# $1 owner/repo, $2 one of:
+#   <sha>             PRs GitHub associates with the commit (merged or open only)
+#   branch:<name>     closed PRs from that branch; the only way to find a PR that
+#                     was closed without merging
+#   compare:<a>...<b> .status is "ahead" or "identical" when b contains a
+# JSON on stdout, non-zero on failure.
+pr_lookup() {
   if [ -n "${PR_LOOKUP_CMD}" ]; then
     ${PR_LOOKUP_CMD} "$1" "$2"
     return
@@ -94,9 +101,32 @@ pr_lookup() { # $1 owner/repo, $2 sha -> JSON array on stdout, non-zero on failu
   fi
   tok="${TOKENS[$owner]}"
   [ -n "$tok" ] || return 1
+  local api="https://api.github.com/repos/$1" q=()
+  case "$2" in
+    branch:*)  q=(-G --data-urlencode "head=${owner}:${2#branch:}" -d state=closed "${api}/pulls") ;;
+    compare:*) q=("${api}/compare/${2#compare:}") ;;
+    *)         q=("${api}/commits/$2/pulls") ;;
+  esac
   curl -fsS -m 20 --noproxy '*' -H "Authorization: token ${tok}" \
-    -H 'Accept: application/vnd.github+json' \
-    "https://api.github.com/repos/$1/commits/$2/pulls"
+    -H 'Accept: application/vnd.github+json' "${q[@]}"
+}
+
+# Prints "#N merged|closed" for a closed PR whose head is, or contains, $2.
+finished_pr() { # $1 owner/repo, $2 HEAD sha, $3 branch ("HEAD" when detached)
+  local what prs num state sha
+  for what in "$2" "branch:$3"; do
+    [ "$what" != "branch:HEAD" ] || continue
+    prs=$(pr_lookup "$1" "$what" 2>/dev/null) || continue
+    while read -r num state sha; do
+      [ -n "$sha" ] || continue
+      if [ "$sha" = "$2" ] || pr_lookup "$1" "compare:$2...$sha" 2>/dev/null \
+           | jq -e '.status == "ahead" or .status == "identical"' >/dev/null 2>&1; then
+        echo "#$num $state"; return 0
+      fi
+    done < <(printf '%s' "$prs" | jq -r '.[] | select(.state == "closed")
+      | "\(.number) \(if .merged_at then "merged" else "closed" end) \(.head.sha)"' 2>/dev/null || true)
+  done
+  return 0
 }
 
 # Collect worktree roots: a directory whose `.git` is a FILE (linked worktree).
@@ -174,16 +204,12 @@ while IFS= read -r wt; do
   head=$(git -C "$wt" rev-parse HEAD 2>/dev/null || true)
   branch=$(git -C "$wt" rev-parse --abbrev-ref HEAD 2>/dev/null || echo HEAD)
 
-  # 4a. finished: a closed/merged PR whose head is exactly this HEAD
+  # 4a. finished: a closed/merged PR that contains this HEAD
   why=""
   repo=$(owner_repo "$(git -C "$wt" remote get-url origin 2>/dev/null || true)")
   if [ -n "$repo" ] && [ -n "$head" ]; then
-    if prs=$(pr_lookup "$repo" "$head" 2>/dev/null); then
-      hit=$(printf '%s' "$prs" | jq -r --arg h "$head" \
-        '[.[] | select(.head.sha == $h and .state == "closed")][0]
-         | if . == null then empty else "#\(.number) \(if .merged_at then "merged" else "closed" end)" end' 2>/dev/null || true)
-      [ -n "$hit" ] && why="PR ${repo}${hit} is finished"
-    fi
+    hit=$(finished_pr "$repo" "$head" "$branch")
+    [ -z "$hit" ] || why="PR ${repo}${hit} is finished"
   fi
   # 4b. lossless: HEAD is on a remote-tracking branch and the tree is clean
   if [ -z "$why" ]; then
