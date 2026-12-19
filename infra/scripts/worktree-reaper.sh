@@ -34,7 +34,7 @@
 # process, is not detached, and whose branch still resolves in the parent repo —
 # so every removal is recoverable with `git worktree add <path> <branch>`.
 #
-# GOL-3255 added two more janitors to the same nightly run, same mechanics
+# GOL-3255 and later added more janitors to the same nightly run, same mechanics
 # (piped in over stdin, `-u node`, dry-run then --apply):
 #   * scripts/ops/reap-finished-worktrees.sh -- the ad-hoc `gol<N>-wt`
 #     worktrees in /paperclip/work and <project>/_default that the .wt-* reaper
@@ -43,6 +43,8 @@
 #     been idle 48h, and no process is inside it.
 #   * scripts/ops/run-log-retention.sh -- gzip heartbeat run logs after 7d,
 #     delete after 30d. Files only; `heartbeat_runs` rows are never touched.
+#   * scripts/ops/reap-agent-tmp.sh -- idle scratch and fully pushed checkouts
+#     in the container's own /tmp, which sits outside the paperclip-data volume.
 # Riding this already-installed timer means the new retention needs no root
 # install on the host: deploy-host-scripts.yml refreshes the clone and the next
 # 03:40 run picks them up. A failure in one janitor never skips the others.
@@ -62,7 +64,7 @@
 # the hourly paperclip-volume-guard already pages if headroom is actually at
 # risk. Runs nightly via agenticos-worktree-reaper.timer.
 #
-# Knobs: DRY_RUN=1 (skip every apply pass), MIN_AGE_HOURS, BACKUP_KEEP_NEWEST,
+# Knobs: DRY_RUN=1 (skip every apply pass), MIN_AGE_HOURS, TMP_MIN_AGE_HOURS, BACKUP_KEEP_NEWEST,
 # CONTAINER, REPO, ROOT.
 set -euo pipefail
 
@@ -71,11 +73,13 @@ CONTAINER="${CONTAINER:-paperclip-server}"
 REAPER="${REPO}/scripts/ops/reap-stale-worktrees.sh"
 FINISHED_REAPER="${REPO}/scripts/ops/reap-finished-worktrees.sh"
 RUN_LOG_RETENTION="${REPO}/scripts/ops/run-log-retention.sh"
+TMP_REAPER="${REPO}/scripts/ops/reap-agent-tmp.sh"
 BACKUP_RETENTION="${REPO}/infra/scripts/paperclip-backup-retention.py"
 BACKUP_KEEP_NEWEST="${BACKUP_KEEP_NEWEST:-6}"
 # 48h, not the reaper's own 24h default: this run is unattended, so give an
 # idle-but-not-dead agent a second full day before its worktree is eligible.
 MIN_AGE_HOURS="${MIN_AGE_HOURS:-48}"
+TMP_MIN_AGE_HOURS="${TMP_MIN_AGE_HOURS:-72}"
 ROOT="${ROOT:-/paperclip/instances/default/projects}"
 DRY_RUN="${DRY_RUN:-0}"
 
@@ -125,6 +129,9 @@ janitor "stale .wt-* worktrees (root=${ROOT} min-age=${MIN_AGE_HOURS}h)" "${REAP
 janitor "finished worktrees (min-age=${MIN_AGE_HOURS}h)" "${FINISHED_REAPER}" \
   "--min-age-hours=${MIN_AGE_HOURS}"
 janitor "run-log retention" "${RUN_LOG_RETENTION}"
+# After the worktree reapers: pruning a worktree can make a /tmp clone lossless.
+janitor "agent /tmp (min-age=${TMP_MIN_AGE_HOURS}h)" "${TMP_REAPER}" \
+  "--min-age-hours=${TMP_MIN_AGE_HOURS}"
 
 # Host-side janitor: same dry-run-then-apply contract and the same isolation
 # (its exit status is logged, never propagated). Runs as this unit's user

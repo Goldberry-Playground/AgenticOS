@@ -26,7 +26,13 @@ case "\$*" in
   *) exec /bin/df "\$@" ;;
 esac
 EOF
-printf '#!/usr/bin/env bash\nexit 1\n' >"$TMP/bin/docker"
+# docker shim: answers only the /tmp size probe, and only while $TMP/tmp-mb exists.
+cat >"$TMP/bin/docker" <<EOF
+#!/usr/bin/env bash
+case "\$*" in *"du -smx /tmp"*) [ -f "$TMP/tmp-mb" ] && printf '%s\t/tmp\n' "\$(cat "$TMP/tmp-mb")" && exit 0 ;; esac
+exit 1
+EOF
+echo 5081 >"$TMP/tmp-mb"
 # curl shim: records each payload; fails when $TMP/curl-fail exists.
 cat >"$TMP/bin/curl" <<EOF
 #!/usr/bin/env bash
@@ -52,10 +58,15 @@ run 86
 grep -q 'run-logs' "$TMP/posts" && pass "message names run-logs" || bad "run-logs missing from message"
 grep -q 'gol1-wt' "$TMP/posts" && pass "message names the worktree" || bad "worktree missing from message"
 grep -q '`/instances`' "$TMP/posts" && bad "explained parent /instances listed" || pass "explained parents are dropped"
+grep -q 'paperclip-server.*5.0G' "$TMP/posts" && pass "message names container /tmp" || bad "container /tmp missing from message"
 run 88
 [ "$(posts)" = 0 ] && pass "sustained warn: silent" || bad "sustained warn posted"
 run 95
 [ "$(posts)" = 1 ] && grep -q 'rotating_light' "$TMP/posts" && pass "warn->crit posts" || bad "warn->crit"
+grep -q '5.0G' "$TMP/posts" || bad "crit message lacks container /tmp"
+rm -f "$TMP/state/level" "$TMP/tmp-mb"; run 86
+[ "$(posts)" = 1 ] && ! grep -q 'Agent scratch' "$TMP/posts" && pass "container down: still posts, no /tmp line" || bad "container down"
+echo crit >"$TMP/state/level"
 touch "$TMP/curl-fail"; run 60; rm -f "$TMP/curl-fail"
 [ "$(cat "$TMP/state/level")" = crit ] && pass "failed post keeps old level" || bad "level advanced without delivery"
 run 60

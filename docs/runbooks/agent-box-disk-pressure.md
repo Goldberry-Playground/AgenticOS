@@ -14,7 +14,8 @@ Run `df -h /` first, then attack in this order — cheapest and safest first.
 | 1 | Abandoned agent worktrees `.wt-*` | 1GB each | none if clean |
 | 2 | Workspaces of terminated agents | 2–5GB | low, archive first |
 | 3 | `data/backups` orphaned partial `.sql` | GBs | none (pruned by nothing) |
-| 4 | `data/run-logs` | GBs | **platform audit trail — escalate** |
+| 4 | Agent scratch in the container's `/tmp` | GBs | none via the script; **never `rm -rf` by hand** |
+| 5 | `data/run-logs` | GBs | **platform audit trail — escalate** |
 
 Note only part of the volume is visible from inside an agent container.
 `du -sh /paperclip` will under-report versus `df`; the remainder is host-side
@@ -90,6 +91,24 @@ working, not a failure.
 other names (`/paperclip/work/gol<N>-wt`, `<project>/_default/gol<N>-wt`) are
 deliberately out of scope and still need manual reclamation — widening the glob
 would put hand-made scratch checkouts inside an unattended delete path.
+
+### Agent scratch in `/tmp`
+
+`/tmp` in `paperclip-server` is the container's writable layer, not the
+`paperclip-data` volume, so neither `du /paperclip` nor `docker system prune`
+accounts for it. `docker ps --size` on the host does.
+
+`scripts/ops/reap-agent-tmp.sh` runs in the same nightly pass. It removes entries
+idle for 72h, and keeps anything a live process uses and any git checkout with
+edits, a stash, or commits that the remote does not list. Skips are logged with
+the reason. `/tmp/pnpm-store` is kept because pnpm's `store-dir` points there.
+
+Recreating the container also empties `/tmp`, **including unpushed commits in
+those checkouts**, so check the skip list first:
+
+```bash
+docker exec -i -u node paperclip-server bash -s -- < /opt/agenticos/repo/scripts/ops/reap-agent-tmp.sh
+```
 
 ## 2. Workspace of a terminated agent
 

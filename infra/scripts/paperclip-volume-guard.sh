@@ -184,7 +184,8 @@ log "paperclip-data mountpoint: ${MOUNT}"
 #   * maps it to a level: ok < WARN_PCT <= warn < CRIT_PCT <= crit,
 #   * posts ONLY when the level changes (up or down, like GOL-3226's vendor
 #     guard), so a sustained 86% is one message, not one every REPAGE_MIN,
-#   * and puts the biggest directories INSIDE paperclip-data in the message.
+#   * and puts the biggest directories INSIDE paperclip-data in the message,
+#     plus paperclip-server's own /tmp, which `du` on the volume cannot see.
 # The level is kept in STATE_DIR (persistent, unlike the /run stamps), so a
 # reboot does not re-announce a level we already announced.
 CRIT_PCT="${CRIT_PCT:-92}"
@@ -233,6 +234,16 @@ for mb, p in out:
 ' "${MOUNT}" "${TOP_N}" || true
 }
 
+# Agent scratch lives in the container's writable layer. Empty when the container
+# is down or du is slow; the alert must still go out.
+container_tmp() {
+  local mb
+  mb="$(timeout 120 docker exec paperclip-server du -smx /tmp 2>/dev/null | cut -f1 || true)"
+  case "${mb}" in ''|*[!0-9]*) return 0 ;; esac
+  awk -v m="${mb}" 'BEGIN { printf "Agent scratch in paperclip-server `/tmp` (outside the volume): "
+    if (m >= 1024) printf "%.1fG\n", m / 1024; else printf "%dM\n", m }'
+}
+
 LEVEL="$(level_of "${WORST_PCT}")"
 PREV="$(cat "${STATE_DIR}/level" 2>/dev/null || echo ok)"
 log "headroom level ${PREV} -> ${LEVEL}"
@@ -245,10 +256,12 @@ if [ "${LEVEL}" != "${PREV}" ]; then
   msg="${icon} **${HOSTNAME_SHORT}** disk ${what}, avail ${AVAIL_H} (was ${PREV})."
   if [ "${LEVEL}" != ok ]; then
     top="$(top_consumers)"
+    ctmp="$(container_tmp)"
     msg="${msg}
 Biggest inside paperclip-data:
-${top:-• (du timed out)}
-Nightly retention (worktree-reaper.sh) removes finished worktrees and ages run-logs; Docker objects are disk-reclaim.yml's job (GOL-3255)."
+${top:-• (du timed out)}${ctmp:+
+${ctmp}}
+Nightly retention (worktree-reaper.sh) removes finished worktrees and idle /tmp scratch, and ages run-logs; Docker objects are disk-reclaim.yml's job (GOL-3255)."
   fi
   if [ "${DRY_RUN}" = "1" ]; then
     log "DRY_RUN would post: ${msg}"
