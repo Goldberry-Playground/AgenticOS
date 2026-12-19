@@ -30,39 +30,6 @@ write_files:
     content: "placeholder so keyrings dir exists before runcmd"
     permissions: "0644"
 
-  - path: /etc/systemd/system/agenticos-curator.service
-    permissions: "0644"
-    content: |
-      [Unit]
-      Description=AgenticOS Curator nightly run
-      After=network-online.target docker.service
-      Wants=network-online.target
-
-      [Service]
-      Type=oneshot
-      User=deploy
-      WorkingDirectory=/opt/agenticos/repo
-      ExecStart=/bin/bash -lc '/opt/agenticos/repo/scripts/run-curator.sh'
-      StandardOutput=append:/var/log/agenticos/curator.log
-      StandardError=append:/var/log/agenticos/curator.log
-
-      [Install]
-      WantedBy=multi-user.target
-
-  - path: /etc/systemd/system/agenticos-curator.timer
-    permissions: "0644"
-    content: |
-      [Unit]
-      Description=Run AgenticOS Curator nightly at 03:00 local
-
-      [Timer]
-      OnCalendar=*-*-* 03:00:00
-      Persistent=true
-      Unit=agenticos-curator.service
-
-      [Install]
-      WantedBy=timers.target
-
   - path: /etc/systemd/system/agenticos-pg-backup.service
     permissions: "0644"
     content: |
@@ -1033,9 +1000,8 @@ runcmd:
   - ufw allow in on eth1 to any port 7779 proto tcp   # vault-server
   - ufw allow in on eth1 to any port 5432 proto tcp   # Postgres (AGENTICOS_DB_URL)
 
-  # --- Curator timer (won't actually fire usefully until `claude /login` is done) ---
+  # --- Pick up the systemd units written by write_files before enabling them ---
   - systemctl daemon-reload
-  - systemctl enable --now agenticos-curator.timer
 
   # --- Postgres backup timer (daily pg_dump → /opt/backups, 14-day retention) ---
   - systemctl enable --now agenticos-pg-backup.timer
