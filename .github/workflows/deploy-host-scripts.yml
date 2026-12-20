@@ -3,9 +3,9 @@ name: Deploy Host Scripts
 # GOL-1965: refresh the Droplet git clone at /opt/agenticos/repo when the host
 # scripts change on main.
 #
-# The six scheduled host jobs (systemd timers installed by
-# infra/scripts/install-backup-timers.sh + install-disk-hygiene.sh, and the
-# curator timer) all `ExecStart` out of /opt/agenticos/repo — a real git
+# The scheduled host jobs (systemd timers installed by
+# infra/scripts/install-backup-timers.sh + install-disk-hygiene.sh) all
+# `ExecStart` out of /opt/agenticos/repo — a real git
 # checkout, NOT the /opt/agenticos rsync/tarball snapshot that deploy-droplet.yml
 # ships to. Nothing kept that clone current on a host-script change:
 #

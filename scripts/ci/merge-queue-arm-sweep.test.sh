@@ -20,7 +20,8 @@
 #      on TRANSITIONS only (GOL-3226): N drifted ticks = 1 post, a new remote sha
 #      = 1 more, back in sync = 1 all-clear, 24h unresolved = 1 reminder, and
 #      --dry-run never posts or records,
-#   6. one failing repo does not stop the others, and the run exits 1,
+#   6. one failing repo does not stop the others, and the run exits 1; the same
+#      failure alerts once, not every tick, and clears once,
 #   7. the installer's unit bodies == cloud-init's inline unit bodies,
 #   11. the installer installs WITHOUT root, via `systemctl link` under the
 #       deploy user's passwordless-systemctl sudoers rule — never writing
@@ -102,7 +103,8 @@ printf 'REPO=%s ARM_UNAPPROVED=%s ARM_PROTECTED=%s BROKER=%s KEY=%s ARGV=%s\n' \
   "${GH_TOKEN_BROKER_URL:-}" "${GH_BROKER_API_KEY_FILE:-}" "$*" >>"$FAKE_SWEEP_LOG"
 echo "12:00:00Z repo=${REPO} apply"
 if [ "${FAKE_SWEEP_FAIL_REPO:-}" = "${REPO}" ]; then
-  echo "12:00:00Z WARN could not arm #1"; exit 1
+  for n in ${FAKE_SWEEP_FAIL_PRS-1}; do echo "12:00:00Z WARN could not arm #$n: {\"errors\":[]}"; done
+  exit 1
 fi
 echo "12:00:01Z armed #101 (head abcdef123) as agenticos-developer"
 exit 0
@@ -135,7 +137,7 @@ run_wrapper() { # extra env as KEY=VAL..., then flags after `--`
   # docker-inspect resolution under test and quietly pass test 4.
   PATH="$BIN:$PATH" env -u GH_TOKEN_BROKER_URL -u GH_BROKER_API_KEY_FILE \
     -u ARM_PROTECTED -u ARM_UNAPPROVED -u TARGET_REPOS -u SKIP_DRIFT_CHECK \
-    -u DRIFT_REALERT_SECONDS -u DRIFT_NOW \
+    -u DRIFT_REALERT_SECONDS -u DRIFT_NOW -u SWEEP_REALERT_SECONDS -u SWEEP_NOW \
     REPO_DIR="$WORK" \
     ENV_FILE="$WORK/.env" \
     BROKER_KEY_FILE="$WORK/secrets/gh-broker-client.key" \
@@ -148,6 +150,7 @@ run_wrapper() { # extra env as KEY=VAL..., then flags after `--`
     FAKE_DISCORD_LOG="$WORK/discord.log" \
     FAKE_REMOTE_FILE="$WORK/remote-in-sync.sh" \
     DRIFT_STATE_FILE="$WORK/drift.state" \
+    SWEEP_STATE_FILE="$WORK/sweep.state" \
     "${envs[@]}" \
     bash "$WRAPPER" "${flags[@]+"${flags[@]}"}" >"$WORK/out.txt" 2>&1
   RC=$?
@@ -311,6 +314,47 @@ check "exits 1" "$RC" "1"
 check "all 3 still swept" "$(wc -l <"$WORK/sweep.log" | tr -d ' ')" "3"
 grep -q 'failed_repos=1' "$WORK/out.txt" && ok "reports 1 failed repo" || bad "failed_repos wrong"
 grep -q 'o/b' "$WORK/discord.log" && ok "alert names the failing repo" || bad "alert does not name o/b"
+
+echo "== 6b. the same failure alerts once, not every tick"
+rm -f "$WORK/sweep.state"
+F="FAKE_SWEEP_FAIL_REPO=o/b"
+run_wrapper TARGET_REPOS="o/a o/b" $F FAKE_SWEEP_FAIL_PRS=490 SWEEP_NOW=$T0
+check "entering failure = 1 post" "$(posts)" "1"
+grep -q 'o/b#490' "$WORK/discord.log" && ok "alert names the PR" || bad "alert: $(cat "$WORK/discord.log")"
+TOTAL=0; RCS=0
+for i in 1 2 3 4 5; do
+  run_wrapper TARGET_REPOS="o/a o/b" $F FAKE_SWEEP_FAIL_PRS=490 SWEEP_NOW=$(( T0 + i*300 ))
+  TOTAL=$(( TOTAL + $(posts) )); RCS=$(( RCS + RC ))
+done
+check "5 more ticks of the same failure = 0 posts" "$TOTAL" "0"
+check "...but every tick still exits 1" "$RCS" "5"
+run_wrapper TARGET_REPOS="o/a o/b" $F FAKE_SWEEP_FAIL_PRS="490 491" SWEEP_NOW=$(( T0 + 1800 ))
+check "a second failing PR = 1 post" "$(posts)" "1"
+grep -q 'o/b#490,#491' "$WORK/discord.log" && ok "names both PRs" || bad "alert: $(cat "$WORK/discord.log")"
+run_wrapper TARGET_REPOS="o/a o/b" $F FAKE_SWEEP_FAIL_PRS="490 491" SWEEP_NOW=$(( T0 + 1800 + 86400 ))
+check "24h unresolved = 1 reminder" "$(posts)" "1"
+grep -q 'still failing' "$WORK/discord.log" && ok "reminder says it is a reminder" || bad "reminder text unclear"
+run_wrapper TARGET_REPOS="o/a o/b" $F FAKE_SWEEP_FAIL_PRS="490 491" SWEEP_NOW=$(( T0 + 2100 + 86400 ))
+check "...and the reminder clock resets" "$(posts)" "0"
+run_wrapper TARGET_REPOS="o/a o/b" SWEEP_NOW=$(( T0 + 90000 )) -- --dry-run
+check "dry-run = 0 posts" "$(posts)" "0"
+grep -q '^key=o/b' "$WORK/sweep.state" && ok "dry-run left the state alone" || bad "dry-run wrote state"
+run_wrapper TARGET_REPOS="o/a o/b" SWEEP_NOW=$(( T0 + 90300 ))
+check "recovered: exits 0" "$RC" "0"
+check "recovered = 1 all-clear" "$(posts)" "1"
+run_wrapper TARGET_REPOS="o/a o/b" SWEEP_NOW=$(( T0 + 90600 + 86400 ))
+check "still clean = 0 posts" "$(posts)" "0"
+# A sweep that dies before naming a PR (token mint, GraphQL) still alerts.
+run_wrapper TARGET_REPOS="o/a o/b" $F FAKE_SWEEP_FAIL_PRS="" SWEEP_NOW=$(( T0 + 200000 ))
+check "failure with no PR named: exits 1" "$RC" "1"
+check "failure with no PR named = 1 post" "$(posts)" "1"
+TOTAL=0
+for i in 1 2; do
+  run_wrapper TARGET_REPOS="o/b" $F SWEEP_STATE_FILE=/dev/null/nope/sweep.state
+  TOTAL=$(( TOTAL + $(posts) ))
+done
+check "unwritable state alerts every tick (loud, not silent)" "$TOTAL" "2"
+rm -f "$WORK/sweep.state"
 
 echo "== 7. installer unit bodies == cloud-init inline unit bodies"
 python3 - "$INSTALLER" "$CLOUDINIT" <<'PY'

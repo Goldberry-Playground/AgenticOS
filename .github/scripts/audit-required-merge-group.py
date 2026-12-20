@@ -11,24 +11,8 @@ that failure mode a loud, pre-merge error instead of a silent production wedge.
 Two modes:
 
   static (default)  Parse .github/workflows/*.y[a]ml and .github/required-checks.json.
-                    For each declared required context, find the workflow(s) that
-                    produce it — either a job whose `name:` (or id) equals the
-                    context, OR a commit status posted via the statuses API with
-                    that exact `context: '...'` literal (e.g. github-script
-                    repos.createCommitStatus) — and assert at least one such
-                    workflow lists `merge_group` in `on:`. No network, no token,
-                    safe on PRs and on `merge_group` itself.
-
-  --reconcile       Additionally call the GitHub API (needs GH_TOKEN + GH_REPO=
-                    owner/repo) and fail if the live *required* contexts differ
-                    from required-checks.json. Required checks may live in classic
-                    branch protection OR in a repo ruleset (both are read and
-                    unioned), so this works whichever mechanism a repo uses.
-                    Reading either needs a repo-admin token — the default Actions
-                    GITHUB_TOKEN cannot — so if BOTH reads come back
-                    unauthorized (401/403) this leg soft-skips with a warning
-                    instead of hard-failing. Run on a schedule / workflow_dispatch,
-                    where an elevated REQUIRED_CHECKS_ADMIN_TOKEN is available.
+                    The default Actions GITHUB_TOKEN can read both. A read
+                    that fails is an error, never a skip.
 
 Exit non-zero on any failure.
 """
@@ -377,6 +361,34 @@ def _api_get(url, token):
         return None, e.code
 
 
+def _classic_contexts(branch):
+    """Required contexts from a `GET /branches/{branch}` body (classic protection).
+
+    Returns None when the body carries no `protection` object, so an unexpected
+    response is never read as "nothing is required".
+    """
+    prot = branch.get("protection") if isinstance(branch, dict) else None
+    if not isinstance(prot, dict):
+        return None
+    if not prot.get("enabled"):
+        return set()
+    rsc = prot.get("required_status_checks") or {}
+    return set(rsc.get("contexts") or []) | {c["context"] for c in rsc.get("checks") or []}
+
+
+def _ruleset_contexts(rules):
+    """Required contexts from a `GET /rules/branches/{branch}` body, or None if malformed."""
+    if not isinstance(rules, list):
+        return None
+    return {
+        c["context"]
+        for r in rules
+        if r.get("type") == "required_status_checks"
+        for c in r.get("parameters", {}).get("required_status_checks", [])
+        if c.get("context")
+    }
+
+
 def reconcile(root=ROOT):
     token = os.environ.get("GH_TOKEN")
     repo = os.environ.get("GH_REPO")
@@ -388,78 +400,33 @@ def reconcile(root=ROOT):
     branch = manifest.get("branch", "main")
     declared = sorted(manifest.get("required_contexts", []))
 
+    # Both reads answer to the default GITHUB_TOKEN. `/branches/{b}` carries the
+    # classic required contexts in its `protection` object; only the separate
+    # `/branches/{b}/protection/...` endpoints need repo-admin.
+    base = f"https://api.github.com/repos/{repo}"
     live = set()
-    auth_failures = 0
-    sources = 0
-
-    # 1) Classic branch protection required status checks.
-    prot, err = _api_get(
-        f"https://api.github.com/repos/{repo}/branches/{branch}"
-        f"/protection/required_status_checks", token)
-    if prot is not None:
-        sources += 1
-        for c in prot.get("checks", []):
-            live.add(c["context"])
-    elif err in (401, 403):
-        auth_failures += 1
-    # 404 == branch simply has no classic protection (config lives in a ruleset);
-    # that is a legitimate empty source, not an auth failure.
-
-    # 2) Ruleset-based required status checks effective on the branch.
-    rules, err = _api_get(
-        f"https://api.github.com/repos/{repo}/rules/branches/{branch}", token)
-    if rules is not None:
-        sources += 1
-        if isinstance(rules, list):
-            for r in rules:
-                if r.get("type") == "required_status_checks":
-                    for c in r.get("parameters", {}).get("required_status_checks", []):
-                        ctx = c.get("context")
-                        if ctx:
-                            live.add(ctx)
-    elif err in (401, 403):
-        auth_failures += 1
-
-    # We can only trust `live` if BOTH admin-gated reads completed without an
-    # authorization rejection. If ANY read returned 401/403 the live picture is
-    # partial, and comparing it against `declared` would emit a *phantom* drift:
-    # the ruleset endpoint (/rules/branches) needs only metadata:read and happily
-    # answers 200 for the default GITHUB_TOKEN, while the classic-protection
-    # endpoint 403s — so a classic-protection repo read without an admin token
-    # yields sources>=1 with live=[] and false-reports "drift" (GOL-1907: this is
-    # exactly the phantom `live=[]` the pre-token weekly cron produced). So on any
-    # auth failure we never compare; we decide skip-vs-fail purely on whether an
-    # admin token was provisioned.
-    if auth_failures:
-        # An admin token that is present but rejected is a hard error — a silent
-        # skip is how the reconcile leg stayed invisible fleet-wide, and how an
-        # expired fine-grained PAT (capped at 1yr) would silently revert every
-        # repo on a one-year timer. Absence of the token is the legitimate
-        # opt-out: the default GITHUB_TOKEN provably cannot read classic branch
-        # protection, so soft-skip with a notice.
-        if os.environ.get("REQUIRED_CHECKS_ADMIN_TOKEN_SET") == "true":
-            print(f"::error::--reconcile FAILED: REQUIRED_CHECKS_ADMIN_TOKEN is set "
-                  f"but was rejected (401/403) reading branch-protection / rulesets "
-                  f"on {repo}@{branch}. The credential is present but under-scoped or "
-                  f"expired — grant it fine-grained Administration: read (or a classic "
-                  f"token with `repo` scope + admin) so the live drift check can run. "
-                  f"Refusing to soft-skip a present-but-insufficient token.")
+    for url, parse in (
+        (f"{base}/branches/{branch}", _classic_contexts),
+        (f"{base}/rules/branches/{branch}?per_page=100", _ruleset_contexts),
+    ):
+        body, err = _api_get(url, token)
+        contexts = parse(body) if err is None else None
+        if contexts is None:
+            # Comparing a partial live picture would report phantom drift (GOL-1907),
+            # and skipping would hide that the check is not running. Fail instead.
+            print(f"::error::--reconcile FAILED: could not read {url} (HTTP {err or '200, unexpected body'}).")
             return 1
-        print(f"::warning::--reconcile skipped: no REQUIRED_CHECKS_ADMIN_TOKEN "
-              f"provisioned; the default GITHUB_TOKEN cannot read branch-protection "
-              f"on {repo}@{branch}. Provision an admin-scoped "
-              f"REQUIRED_CHECKS_ADMIN_TOKEN secret (fine-grained: Administration "
-              f"read) to enable the live drift check; the static audit above still "
-              f"gates.")
-        return 0
+        live |= contexts
 
     live = sorted(live)
     if live == declared:
         print(f"PASS: required-checks.json matches live required checks: {live}")
         return 0
-    print(f"::error::required-checks.json drift — declared={declared} live={live}")
-    print("Update .github/required-checks.json to match, then re-run the static "
-          "audit so the new checks are verified against merge_group.")
+    print(f"::error::required-checks.json drift: declared={declared} live={live}")
+    print(
+        "Update .github/required-checks.json to match, then re-run the static "
+        "audit so the new checks are verified against merge_group."
+    )
     return 1
 
 

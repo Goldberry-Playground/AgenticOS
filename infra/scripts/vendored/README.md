@@ -13,8 +13,8 @@ pin in the consuming wrapper.
 | | |
 |---|---|
 | Canonical | `Goldberry-Playground/grove-sites` → `scripts/ci/merge-queue-arm-automerge.sh` @ `main` |
-| Vendored at | commit `70a01e5ed8f06e0b468ec821ca223929542349f0` (2026-10-06) |
-| `sha256` | `66c23d2e4db717a123782baa0469435d2263d30d172a8da67f621447c69afbf1` |
+| Vendored at | Goldberry-Playground/grove-sites#1350 (2026-12-18) |
+| `sha256` | `710a49eae360de8ae16843212385c832674b3f674cf14c64607144e25b6be8c8` |
 | Consumer | `infra/scripts/merge-queue-arm-sweep.sh` (host wrapper, run by `agenticos-merge-queue-arm.timer`) |
 | Ticket | GOL-3125 (vehicle) / GOL-3118 (the mechanism it implements) |
 

@@ -41,7 +41,7 @@ export interface TagStyle {
  * brand-derived ramp** — re-hueing a user-facing ramp is a brand-visual call
  * and GOL-2979 decided against it. What changed (GOL-2989) is lightness only:
  * each swatch was recomputed in OKLCh with its hue and chroma frozen and only
- * `L` moved, to land every fill inside the one luminance window where it
+ * `L` moved, to land each fill inside the one luminance window where it
  * clears 3:1 as a graphical object against *both* theme surfaces — the dark
  * `--surface: #1a1714` and the light theme's `#ffffff`. Measured |Δhue| is
  * ≤ 1.2° and |Δchroma| ≤ 0.007, i.e. these are the same colours, re-tinted.
@@ -68,6 +68,9 @@ export interface TagStyle {
  * shape (not luminance) carries the colour-blind channel here. Do not "fix"
  * flat grayscale by pushing these values apart; that just re-breaks contrast.
  *
+ * One entry sits just outside the window by board decision: brand gold
+ * (#b69000, Y 29.9) is 2.74:1 on #f7f4f0. See its comment below.
+ *
  * Side effect of using the full window instead of bunching inside it: worst-
  * case CIEDE2000 separation under simulated CVD improves across the board —
  * deuteranopia 5.5 -> 8.1, protanopia 6.4 -> 11.2, tritanopia 7.8 -> 11.6.
@@ -80,12 +83,17 @@ export const TAG_STYLE_SCALE: readonly TagStyle[] = [
   // render this category gold and collide with the gold below. Canvas needs a
   // resolved string for `ctx.fillStyle` anyway.
   { color: "#7452b8", shape: "diamond" }, // brand plum  (was #8c6bce)
-  // HELD at the shipped value. Brand gold is a canonical brand colour and
-  // re-tinting it is the brand owner's call, not a contrast fix: #c9a227 is
-  // 2.42:1 on #ffffff and is the one scale entry outside the window above.
-  // TODO(GOL-2979): swap to #b69000 (5.93 / 3.01) once Abigail signs off, and
-  // drop the matching exception in tag-styles.test.ts.
-  { color: "#c9a227", shape: "triangle" }, // brand gold (unchanged, see above)
+  // Brand gold, re-tinted for this internal graph only (board sign-off on
+  // GOL-2979, 2026-12-16; brand tokens and public sites keep #c9a227). OKLCh
+  // hue 89.7° -> 89.8°, chroma 0.138 -> 0.137, Y 38.4 -> 29.9.
+  //
+  // Known residual, accepted: 5.93:1 on #1a1714 and 3.01:1 on #ffffff, but
+  // 2.74:1 on the real light backdrop #f7f4f0, i.e. just above the window.
+  // Do not re-hue to clear it: the gold that does (#ac8800, 3.05:1) lands on
+  // Y 26.4, exactly `personal`'s grayscale luminance, and is outside what the
+  // board approved. Shape, `#tag` label, legend and the `--text-secondary`
+  // rim (GOL-2960) carry category, so this fill's contrast is not load-bearing.
+  { color: "#b69000", shape: "triangle" }, // brand gold  (was #c9a227)
   { color: "#a54d00", shape: "triangle-down" }, // ember   (was #d97c3f)
   { color: "#506586", shape: "hexagon" }, // slate blue  (was #8aa0c4)
   { color: "#ba77a6", shape: "cross" }, // mallow        (was #c47fae)
