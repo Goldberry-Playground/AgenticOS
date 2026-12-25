@@ -9,9 +9,10 @@ variable "do_token" {
 }
 
 variable "github_token" {
-  description = "GitHub token with Actions:Secrets Read+Write + Metadata:Read on var.github_secrets_repo (fine-grained), or classic with `repo` scope. Sourced from 1Password AgenticOS Infra/github_token."
+  description = "GitHub token with Actions:Secrets Read+Write on var.github_secrets_repo. Only needed when manage_github_secrets = true. Mint an agenticos-developer App token with tools/gh-app-token.sh (GOL-4335: the 1Password github_token PATs are retired)."
   type        = string
   sensitive   = true
+  default     = ""
 }
 
 # The DO Terraform provider's bucket resources (digitalocean_spaces_bucket and
@@ -41,7 +42,7 @@ variable "github_secrets_repo" {
 }
 
 variable "manage_github_secrets" {
-  description = "Whether to push the bucket-scoped key to GitHub Actions secrets (SPACES_ACCESS_KEY_ID / SPACES_SECRET_ACCESS_KEY) on var.github_secrets_repo. Requires a github_token with Actions:Secrets write. Defaults false because the AgenticOS Infra github_token is Contents/PR-scoped only; the key is stored in 1Password instead. Flip to true when a secrets-scoped token is available."
+  description = "Whether to push the bucket-scoped key to GitHub Actions secrets (SPACES_ACCESS_KEY_ID / SPACES_SECRET_ACCESS_KEY) on var.github_secrets_repo. Requires a github_token with Actions:Secrets write (an App token from tools/gh-app-token.sh has it). Defaults false; the key's durable home is 1Password."
   type        = bool
   default     = false
 }

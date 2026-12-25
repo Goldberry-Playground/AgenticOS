@@ -42,8 +42,8 @@ DigitalOcean Spaces speaks the **S3 protocol**, not the DO REST API. So:
   `tfstate_spaces_secret_key`). Optionally it is also pushed to GitHub Actions
   secrets `SPACES_ACCESS_KEY_ID` / `SPACES_SECRET_ACCESS_KEY` when
   `manage_github_secrets = true` — that path needs a `github_token` with
-  Actions:Secrets write on the repo, which the current AgenticOS Infra token
-  lacks, so it defaults **off**. AgenticOS runs no Terraform in CI today, so the
+  Actions:Secrets write on the repo: an `agenticos-developer` App token from
+  `tools/gh-app-token.sh` (GOL-4335 retired the PAT), so it defaults **off**. AgenticOS runs no Terraform in CI today, so the
   GH secrets are a forward-looking convenience, not a dependency of the state
   migration.
 
@@ -56,6 +56,9 @@ vault, plus `terraform >= 1.6`.
 cd infra/terraform/state-backend
 op run --env-file=.env.op -- terraform init
 op run --env-file=.env.op -- terraform apply
+# to also push the GH Actions secrets, hand it an App token:
+TF_VAR_github_token=$(../../../tools/gh-app-token.sh Goldberry-Playground/AgenticOS) \
+  op run --env-file=.env.op -- terraform apply -var manage_github_secrets=true
 ```
 
 This creates the bucket (versioning + lifecycle), the bucket-scoped key, and the

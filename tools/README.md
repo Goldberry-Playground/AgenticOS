@@ -23,7 +23,7 @@ not a per-secret copy-paste that pulls in the org owner ([GOL-252], [GOL-145]).
    ```
 2. Rerun the sync (idempotent — safe any number of times):
    ```bash
-   GH_TOKEN=<write-scoped token for that repo> tools/sync-ci-secrets.sh --repo owner/name
+   tools/sync-ci-secrets.sh --repo owner/name   # mints an App token per repo
    # preview first with --dry-run
    ```
    For **AgenticOS**, prefer Terraform (drift detection):
@@ -36,27 +36,27 @@ not a per-secret copy-paste that pulls in the org owner ([GOL-252], [GOL-145]).
 prints the reason (used for rows whose target repo has no write token, or whose
 `op_ref` isn't confirmed). Remove `gate:` to activate.
 
-## Write-capability matrix (verified by real PUT tests, 2026-07-13)
+## Write path (GOL-4335, 2026-12-19)
 
-| Repo | Write path | Status |
-|------|-----------|--------|
-| `Goldberry-Playground/grove-sites` | Grove Infra PAT (`op://…/Grove Infra/github_token`) | ✅ **self-serve now** — unblocks [GOL-145] |
-| `Goldberry-Playground/AgenticOS` | — | ⛔ App token = **read-only** (`public-key`=200 but `PUT`=403); no write PAT. Gate stays off. |
-| `Goldberry-Playground/odoocker` | — | ⛔ App not installed (401); no PAT access (404). |
+All three repos (`AgenticOS`, `grove-sites`, `odoocker-goldberrygrove`) are written
+with an **`agenticos-developer` App installation token** (`tools/gh-app-token.sh`).
+The App was granted `Secrets: write` and `Actions: write` on the org installation.
+The Grove Infra / AgenticOS Infra fine-grained PATs are retired (401) and are no
+longer read by anything here.
 
-> **`public-key = 200` proves READ scope only — it does NOT imply write.** The GOL-342
-> premise ("public-key=200 ⇒ can set secrets") was disproven by an actual `PUT`
-> returning `403 Resource not accessible by integration` on both AgenticOS and grove-sites
-> App tokens. The one proven write path is the Grove Infra PAT on grove-sites.
+> **`public-key = 200` proves READ scope only — it does NOT imply write.** Confirm a
+> new repo with a real `PUT` the first time (the July 2026 App token returned 403 on
+> `PUT` while `public-key` was 200; that was before the Secrets: write grant).
 
 ## Token resolution (per repo)
 
 `sync-ci-secrets.sh` resolves a token in this order, then pre-flights each repo
 (GET `public-key`) and marks repos it can't even read `no-access`:
 
-1. `$GH_TOKEN` — used for all repos (CI: the one bootstrap secret / OIDC token).
-2. `op read $GH_TOKEN_OP_REF` — default `op://Goldberry Grove - Admin/Grove Infra/github_token`.
-3. `$GH_TOKEN_BROKER_URL/token?owner&repo` — shared GitHub App token (sandbox).
+1. `$GH_TOKEN` — if set, used for all repos.
+2. `tools/gh-app-token.sh owner/repo` — App installation token: from the broker when
+   `$GH_TOKEN_BROKER_URL` is set (agent sandbox), else minted locally from the App key
+   in 1Password (`AgenticOS Infra / github_app_private_key`, needs `op` + `node`).
 
 ## Safety
 

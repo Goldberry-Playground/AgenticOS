@@ -15,11 +15,12 @@
 #
 # TOKENS (write-scoped github token, per target repo)
 #   Resolution order per repo:
-#     1. $GH_TOKEN                         — if set, used for every repo (CI: the
-#                                            one bootstrap secret / OIDC-minted token)
-#     2. op read $GH_TOKEN_OP_REF          — 1Password ref for a PAT (local runs)
-#                                            default: op://Goldberry Grove - Admin/Grove Infra/github_token
-#     3. $GH_TOKEN_BROKER_URL/token?owner&repo — shared GitHub App token (sandbox)
+#     1. $GH_TOKEN                         — if set, used for every repo
+#     2. tools/gh-app-token.sh owner/repo  — agenticos-developer App installation
+#                                            token (Secrets: write). Via the broker
+#                                            in the sandbox, else minted from the App
+#                                            key in 1Password (op). GOL-4335: the
+#                                            Grove Infra PAT is retired, not a fallback.
 #   The script does NOT assume any token can write everywhere: it pre-flights each
 #   distinct repo (GET public-key) and, if the token cannot even read secrets,
 #   marks every row for that repo `no-access` and moves on. Rows carrying a
@@ -30,7 +31,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MANIFEST="${SCRIPT_DIR}/../infra/ci-secrets.yaml"
-GH_TOKEN_OP_REF="${GH_TOKEN_OP_REF:-op://Goldberry Grove - Admin/Grove Infra/github_token}"
 DRY=0
 REPO_FILTER=""
 
@@ -59,10 +59,8 @@ resolve_token() {
   local tok=""
   if [ -n "${GH_TOKEN:-}" ]; then
     tok="$GH_TOKEN"
-  elif command -v op >/dev/null && tok=$(op read "$GH_TOKEN_OP_REF" 2>/dev/null) && [ -n "$tok" ]; then
-    :
-  elif [ -n "${GH_TOKEN_BROKER_URL:-}" ]; then
-    tok=$(curl -s -m 5 "${GH_TOKEN_BROKER_URL}/token?owner=${repo%%/*}&repo=${repo##*/}" | sed 's/.*"token":"//;s/".*//')
+  else
+    tok=$("${SCRIPT_DIR}/gh-app-token.sh" "$repo" </dev/null 2>/dev/null) || tok=""
   fi
   REPO_TOKEN[$repo]="$tok"
   [ -n "$tok" ]
