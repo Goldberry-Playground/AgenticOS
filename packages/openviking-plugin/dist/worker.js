@@ -20424,7 +20424,7 @@ var init_zod = __esm({
 // node_modules/@paperclipai/shared/dist/types/chat-channels.js
 var CHAT_PROVIDERS, CHAT_ENDPOINT_STATUSES, CHAT_CONCURRENCY_POLICIES, CHAT_EVENT_KINDS, CHAT_DELIVERY_STATES, CHAT_PUBLICATION_STATES, CHAT_FILE_TRANSFER_PHASES, CHAT_PRINCIPAL_KINDS, CHAT_IDENTITY_LINK_STATUSES, CHAT_RESOURCE_AVAILABILITIES;
 var init_chat_channels = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/types/chat-channels.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/types/chat-channels.js"() {
     CHAT_PROVIDERS = [
       "slack",
       "github",
@@ -20522,7 +20522,7 @@ var init_chat_channels = __esm({
 // node_modules/@paperclipai/shared/dist/validators/task-workspace.js
 var listTaskWorkspacesSchema, executionWorkspaceSummaryPageQuerySchema, EXECUTION_WORKSPACE_SUMMARY_IDS_MAX, executionWorkspaceSummaryIdsQuerySchema, taskWorkspaceSelectionSchema, taskWorkspaceIntentSchema, selectTaskWorkspaceSchema;
 var init_task_workspace = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/task-workspace.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/task-workspace.js"() {
     init_zod();
     listTaskWorkspacesSchema = external_exports.object({
       limit: external_exports.number().int().min(1).max(100).default(50),
@@ -20564,7 +20564,7 @@ function maxStringLength(schema, max) {
 }
 var multilineTextSchema;
 var init_text = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/text.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/text.js"() {
     init_zod();
     multilineTextSchema = external_exports.string().transform(normalizeEscapedLineBreaks);
   }
@@ -20578,7 +20578,7 @@ function clampIssueRequestDepth(value) {
 }
 var ISSUE_SUMMARIES_MAX_IDS, ISSUE_CHAT_BOOTSTRAP_MAX_IDS, ISSUE_DOCUMENT_BATCH_MAX_IDS, AGENT_ADAPTER_TYPES, AGENT_ROLES, AGENT_ICON_NAMES, ISSUE_STATUSES, ISSUE_DISPLAY_STATUSES, INBOX_MINE_ISSUE_STATUSES, INBOX_MINE_ISSUE_STATUS_FILTER, ISSUE_PRIORITIES, ISSUE_REVIEW_POLICIES, ISSUE_WORK_MODES, ISSUE_SCOPES, ISSUE_HARNESS_KINDS, MAX_ISSUE_REQUEST_DEPTH, ISSUE_COMMENT_AUTHOR_TYPES, ISSUE_COMMENT_PRESENTATION_KINDS, ISSUE_COMMENT_PRESENTATION_TONES, ISSUE_COMMENT_PRESENTATION_DENSITIES, ISSUE_COMMENT_METADATA_ROW_TYPES, ISSUE_THREAD_INTERACTION_KINDS, ISSUE_THREAD_INTERACTION_CANONICAL_RESOLVER_POLICIES, ISSUE_THREAD_INTERACTION_LEGACY_RESOLVER_POLICY_ALIASES, ISSUE_THREAD_INTERACTION_RESOLVER_POLICIES, ISSUE_THREAD_INTERACTION_RESOLVER_POLICY_PROVENANCES, ISSUE_THREAD_INTERACTION_EFFECTIVE_RESOLVER_POLICY_SOURCES, REQUEST_CHECKBOX_CONFIRMATION_OPTION_LIMIT, REQUEST_ITEM_VERDICTS_ITEM_LIMIT, ISSUE_THREAD_INTERACTION_STATUSES, ISSUE_THREAD_INTERACTION_CONTINUATION_POLICIES, ISSUE_WATCHDOG_DISCOVERY_KINDS, ISSUE_RECOVERY_ACTION_KINDS, ISSUE_RECOVERY_ACTION_STATUSES, ISSUE_RECOVERY_ACTION_OWNER_TYPES, ISSUE_RECOVERY_ACTION_OUTCOMES, ISSUE_CONTINUATION_SUMMARY_DOCUMENT_KEY, SYSTEM_ISSUE_DOCUMENT_KEYS, SYSTEM_ISSUE_DOCUMENT_KEY_SET, ISSUE_EXECUTION_POLICY_MODES, ISSUE_EXECUTION_STAGE_TYPES, ISSUE_MONITOR_SCHEDULED_BY, ISSUE_EXECUTION_MONITOR_KINDS, ISSUE_EXECUTION_MONITOR_RECOVERY_POLICIES, ISSUE_EXECUTION_STATE_STATUSES, ISSUE_EXECUTION_MONITOR_STATE_STATUSES, ISSUE_EXECUTION_MONITOR_CLEAR_REASONS, ISSUE_EXECUTION_DECISION_OUTCOMES, RESPONSIBILITY_HEALTH, RESPONSIBILITY_METRIC_DIRECTIONS, SECRET_PROVIDERS, SECRET_PROVIDER_CONFIG_STATUSES, SECRET_STATUSES, SECRET_MANAGED_MODES, SECRET_BINDING_TARGET_TYPES, SECRET_PROJECTION_CLASSES, TOOL_APPLICATION_TYPES, TOOL_APPLICATION_STATUSES, TOOL_CONNECTION_KINDS, TOOL_CONNECTION_HEALTH_STATUSES, TOOL_CATALOG_ENTRY_KINDS, TOOL_CATALOG_ENTRY_STATUSES, TOOL_RISK_LEVELS, TOOL_PROFILE_STATUSES, TOOL_PROFILE_DEFAULT_ACTIONS, TOOL_PROFILE_ENTRY_SELECTOR_TYPES, TOOL_PROFILE_ENTRY_EFFECTS, TOOL_PROFILE_BINDING_TARGET_TYPES, TOOL_MCP_GATEWAY_STATUSES, TOOL_MCP_GATEWAY_DEFAULT_PROFILE_MODES, TOOL_MCP_GATEWAY_CONTEXT_SCOPE_TYPES, TOOL_MCP_GATEWAY_TOKEN_SUBJECT_TYPES, TOOL_MCP_GATEWAY_TOKEN_ACTIONS, CONNECTION_TOKEN_ISSUANCE_PATHS, TOOL_POLICY_TYPES, TOOL_POLICY_DECISIONS, TOOL_INVOCATION_STATUSES, TOOL_INVOCATION_APPROVAL_STATES, TOOL_ACTION_REQUEST_STATUSES, TOOL_AUDIT_EVENT_TYPES, TOOL_AUDIT_OUTCOMES, TOOL_RUNTIME_KINDS, TOOL_RUNTIME_SLOT_STATUSES, TOOL_RATE_LIMIT_WINDOW_KINDS;
 var init_constants = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/constants.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/constants.js"() {
     ISSUE_SUMMARIES_MAX_IDS = 50;
     ISSUE_CHAT_BOOTSTRAP_MAX_IDS = 10;
     ISSUE_DOCUMENT_BATCH_MAX_IDS = 200;
@@ -20978,7 +20978,7 @@ function normalizeIssueIdentifier(value) {
 }
 var ISSUE_REFERENCE_IDENTIFIER_RE;
 var init_issue_references = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/issue-references.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/issue-references.js"() {
     ISSUE_REFERENCE_IDENTIFIER_RE = /^[A-Z][A-Z0-9]*-\d+$/;
   }
 });
@@ -20986,7 +20986,7 @@ var init_issue_references = __esm({
 // node_modules/@paperclipai/shared/dist/trust-policy.js
 var TRUST_PRESETS, LOW_TRUST_REVIEW_PRESET, LOW_TRUST_REVIEW_PRESET_VERSION, LOW_TRUST_REVIEW_RAW_OUTPUT_DISPOSITION;
 var init_trust_policy = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/trust-policy.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/trust-policy.js"() {
     TRUST_PRESETS = ["standard", "low_trust_review"];
     LOW_TRUST_REVIEW_PRESET = "low_trust_review";
     LOW_TRUST_REVIEW_PRESET_VERSION = 1;
@@ -20997,7 +20997,7 @@ var init_trust_policy = __esm({
 // node_modules/@paperclipai/shared/dist/validators/trust-policy.js
 var trustPresetSchema, lowTrustOutputPromotionTargetSchema, lowTrustBoundarySchema, lowTrustReviewPresetPolicySchema, assignmentAuthorizationPolicySchema, protectedAgentAuthorizationPolicySchema, trustAuthorizationPolicySchema, sourceTrustArtifactKindSchema, sourceTrustMetadataSchema;
 var init_trust_policy2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/trust-policy.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/trust-policy.js"() {
     init_zod();
     init_trust_policy();
     trustPresetSchema = external_exports.enum(TRUST_PRESETS);
@@ -21082,7 +21082,7 @@ function objectWithoutDefaults(schema) {
   return external_exports.object(shapeWithoutDefaults(schema.shape));
 }
 var init_partial = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/partial.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/partial.js"() {
     init_zod();
   }
 });
@@ -21131,7 +21131,7 @@ function questionSetToAskUserQuestionsPayload(questionSet) {
   };
 }
 var init_question_set = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/question-set.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/question-set.js"() {
   }
 });
 
@@ -21144,7 +21144,7 @@ function isValidKvLabelKey(key) {
 }
 var KV_LABEL_KEY_REGEX, RESERVED_KV_LABEL_PREFIX, KV_LABEL_VALUE_MAX_BYTES, CONTROL_CHAR_REGEX, utf8Encoder, kvLabelKeySchema, writableKvLabelKeySchema, kvLabelValueSchema, writableKvLabelsRecordSchema, KvLabelMutationSchema;
 var init_labels = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/labels.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/labels.js"() {
     init_zod();
     KV_LABEL_KEY_REGEX = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
     RESERVED_KV_LABEL_PREFIX = "paperclip.";
@@ -21213,7 +21213,7 @@ function parseDurationMs(input2) {
 }
 var CHANNEL_PATH_REGEX, CLAIMABLE_TASK_STATUSES, TASK_CLAIM_ASSIGNEE_MODES, SCHEMA_NAME_REGEX, SCHEMA_REF_REGEX, DURATION_RE, UNIT_MULTIPLIERS_MS;
 var init_pure = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/pure.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/pure.js"() {
     CHANNEL_PATH_REGEX = /^[a-z0-9][a-z0-9_-]*(\/[a-z0-9][a-z0-9_-]*)*$/;
     CLAIMABLE_TASK_STATUSES = ["todo", "backlog", "in_review"];
     TASK_CLAIM_ASSIGNEE_MODES = ["unassigned", "me", "any"];
@@ -21233,7 +21233,7 @@ var init_pure = __esm({
 // node_modules/@paperclipai/shared/dist/headless/schemas.js
 var schemaBlockSchema, createCompanySchemaInputSchema;
 var init_schemas3 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/schemas.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/schemas.js"() {
     init_zod();
     init_pure();
     schemaBlockSchema = external_exports.object({
@@ -21356,7 +21356,7 @@ function requireTitleOrDescription(value, ctx) {
 }
 var issueSummariesQuerySchema, UUID_RE, MAX_ISSUE_KV_LABELS, MAX_ISSUE_SCHEMA_BLOCKS, issueKvLabelsSchema, issueKvLabelsPatchSchema, issueResultSchemaRefSchema, issueChannelInputSchema, issueSchemaBlocksSchema, issueChatBootstrapQuerySchema, issueBlockedInboxStateSchema, issueBlockedInboxSeveritySchema, issueBlockedInboxReasonSchema, issueBlockedInboxIssueRefSchema, issueBlockedInboxAttentionSchema, ISSUE_EXECUTION_WORKSPACE_PREFERENCES, executionWorkspaceStrategySchema, ipv4CidrPattern, protectedTaskEgressCidrs, issueExecutionWorkspaceSettingsSchema, issueAssigneeAdapterOverridesSchema, issueExecutionStagePrincipalBaseSchema, issueExecutionStagePrincipalSchema, issueExecutionStageParticipantSchema, issueExecutionStageSchema, issueExecutionMonitorPolicySchema, requiredQualityReviewSchema, issueExecutionPolicySchema, issueExecutionMonitorStateSchema, issueReviewRequestSchema, issueExecutionStateSchema, issueRecoveryActionReadModelSchema, RESOLVE_ISSUE_RECOVERY_ACTION_OUTCOMES, resumeWorkspaceFinalizationSchema, confirmNativeControllerStoppedSchema, confirmRunStoppedSchema, confirmOwnerGoneSchema, retryWorkspaceExportSchema, taskRetrySchema, recoverWorkspaceSchema, reconstructWorkspaceSchema, resolveIssueRecoveryActionSchema, issueRequestDepthInputSchema, createIssueBaseSchema, createIssueDuplicateGuardSchema, onboardingFirstTaskMarkerSchema, createIssueInputSchema, createIssueSchema, setIssueTitleSchema, upsertIssueWatchdogSchema, createChildIssueSchema, createAcceptedPlanDecompositionSchema, createIssueLabelSchema, issueCommentAttachmentIdsSchema, updateIssueSchema, stalledReviewDecisionSchema, checkoutIssueSchema, commentMetadataLabelSchema, commentMetadataTextSchema, issueCommentAuthorTypeSchema, issueCommentPresentationSchema, issueCommentMetadataBaseRowSchema, issueCommentMetadataTextRowSchema, issueCommentMetadataCodeRowSchema, issueCommentMetadataKeyValueRowSchema, issueCommentMetadataIssueLinkRowSchema, issueCommentMetadataAgentLinkRowSchema, issueCommentMetadataRunLinkRowSchema, issueCommentMetadataRowSchema, issueCommentMetadataSectionSchema, issueCommentMetadataSchema, sendChatMessageSchema, markIssueReadSchema, addIssueCommentSchema, addIssueSwarmCommentSchema, issueThreadInteractionStatusSchema, issueThreadInteractionKindSchema, issueThreadInteractionCanonicalResolverPolicySchema, issueThreadInteractionResolverPolicySchema, issueThreadInteractionResolverPolicyProvenanceSchema, issueThreadInteractionEffectiveResolverPolicySourceSchema, issueThreadInteractionContinuationPolicySchema, connectionIntentPhaseSchema, connectionIntentBrandAssetSchema, connectionIntentPayloadSchema, connectionIntentResultSchema, issueDocumentKeySchema, issueDocumentBatchQuerySchema, suggestedTaskDraftSchema, suggestTasksPayloadSchema, suggestTasksResultCreatedTaskSchema, suggestTasksResultSchema, askUserQuestionsQuestionOptionSchema, askUserQuestionsQuestionSchema, paperclipQuestionOptionSchema, paperclipQuestionSchema, paperclipQuestionSetPayloadSchema, askUserQuestionsPayloadFields, askUserQuestionsPayloadSchema, askUserQuestionsAnswerSchema, askUserQuestionsResultSchema, requestConfirmationHrefSchema, requestConfirmationTargetBaseSchema, requestConfirmationIssueDocumentTargetSchema, requestConfirmationCustomTargetSchema, requestConfirmationIssueAttachmentTargetSchema, requestConfirmationTargetSchema, requestConfirmationToolActionPayloadSchema, requestConfirmationSecretProposalPayloadSchema, qualityReviewBindingSchema, requestConfirmationPayloadSchema, requestCheckboxConfirmationOptionSchema, requestCheckboxConfirmationPayloadSchema, requestConfirmationResumeFailureSchema, requestConfirmationToolActionResultSchema, requestConfirmationSecretProposalResultSchema, requestConfirmationResultSchema, requestCheckboxConfirmationResultSchema, requestItemVerdictValueSchema, requestItemVerdictsItemSchema, requestItemVerdictsPayloadSchema, requestItemVerdictsResultItemSchema, requestItemVerdictsResultSchema, createIssueThreadInteractionCommon, createLegacyAskUserQuestionsPayloadSchema, createAskUserQuestionsPayloadSchema, createIssueThreadInteractionSchema, acceptIssueThreadInteractionSchema, resolveConfirmationFromCommentSchema, rejectIssueThreadInteractionSchema, cancelIssueThreadInteractionSchema, skipIssueThreadInteractionSchema, withdrawIssueThreadInteractionSchema, respondIssueThreadInteractionSchema, submitIssueThreadInteractionVerdictsSchema, linkIssueApprovalSchema, createIssueAttachmentMetadataSchema, ISSUE_DOCUMENT_FORMATS, issueDocumentFormatSchema, upsertIssueDocumentSchema, restoreIssueDocumentRevisionSchema;
 var init_issue = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/issue.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/issue.js"() {
     init_chat_channels();
     init_task_workspace();
     init_zod();
@@ -23004,7 +23004,10 @@ var init_issue = __esm({
       approvalId: external_exports.string().guid()
     });
     createIssueAttachmentMetadataSchema = external_exports.object({
-      issueCommentId: external_exports.string().guid().optional().nullable()
+      issueCommentId: external_exports.string().guid().optional().nullable(),
+      // A file attached to the task itself, not a comment-composer upload. Sent as
+      // a multipart field, so the string forms are accepted.
+      issueLevel: external_exports.union([external_exports.boolean(), external_exports.enum(["true", "false"]).transform((value) => value === "true")]).optional()
     });
     ISSUE_DOCUMENT_FORMATS = ["markdown"];
     issueDocumentFormatSchema = external_exports.enum(ISSUE_DOCUMENT_FORMATS);
@@ -23022,7 +23025,7 @@ var init_issue = __esm({
 // node_modules/@paperclipai/shared/dist/case-handoffs.js
 var caseWorkflowDocumentTextSchema, caseInitialDocumentSchema, caseInitialDocumentsSchema, agentCaseHandoffSchema, doneCaseHandoffSchema, handoffCaseSchema;
 var init_case_handoffs = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/case-handoffs.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/case-handoffs.js"() {
     init_zod();
     init_issue();
     caseWorkflowDocumentTextSchema = external_exports.string().min(1).max(2e5).regex(/\S/, "Workflow document text must not be blank").describe("Workflow Markdown. Recommend both a fenced Mermaid stateDiagram-v2 map and prose explaining every transition: its trigger or condition, required evidence or outputs, destination agent, human wait/resume rules, and bounded correction or escalation behavior. Match diagram state IDs to phase names and define named transition outcomes in prose. Stored verbatim as the task's workflow document; diagram labels are advisory, not executable guards.");
@@ -23120,7 +23123,7 @@ function tool(name, method, scopes, risk, description, shape2) {
 }
 var slackSearchConfigSchema, channel, user, timestamp, text, cursor, page, channelPage, message, write, file2, document, SLACK_TOOLS, slackToolCallSchema;
 var init_slack_tools = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/slack-tools.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/slack-tools.js"() {
     init_zod();
     slackSearchConfigSchema = external_exports.object({
       clientId: external_exports.string().regex(/^\d+\.\d+$/),
@@ -23237,7 +23240,7 @@ var init_slack_tools = __esm({
 // node_modules/@paperclipai/shared/dist/slack-app-manifest.js
 var slackRegistrationSchema, slackRegistrationStatusSchema, slackRegistrationStateSchema, slackAvatarStateSchema, slackAccountStateSchema, slackInstallAuthorizationSchema, slackManagerAuthorizationSchema, slackSetupActionSchema, slackTestMessageSchema, slackTestMessageResultSchema, slackSetupOptionsSchema, slackManagedProvisionSchema, slackManagedResultSchema;
 var init_slack_app_manifest = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/slack-app-manifest.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/slack-app-manifest.js"() {
     init_zod();
     slackRegistrationSchema = external_exports.object({
       requestId: external_exports.string().uuid(),
@@ -23299,7 +23302,7 @@ var init_slack_app_manifest = __esm({
 // node_modules/@paperclipai/shared/dist/analytics-consent.js
 var ISO_COUNTRY_CODES;
 var init_analytics_consent = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/analytics-consent.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/analytics-consent.js"() {
     ISO_COUNTRY_CODES = new Set(`
   AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE
   BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD
@@ -23321,7 +23324,7 @@ var init_analytics_consent = __esm({
 // node_modules/@paperclipai/shared/dist/routine-suggestions.js
 var ROUTINE_SUGGESTION_FREQUENCIES, ROUTINE_SUGGESTION_WEEKDAYS, ROUTINE_SUGGESTION_MAX_DAY_OF_MONTH, SUGGEST_ROUTINE_OUTCOMES, HH_MM, routineSuggestionCadenceSchema, NO_PLACEHOLDERS, NO_PLACEHOLDERS_MESSAGE, createRoutineSuggestionSchema, acceptRoutineSuggestionSchema, declineRoutineSuggestionSchema, suggestRoutinePayloadSchema, suggestRoutineResultSchema;
 var init_routine_suggestions = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/routine-suggestions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/routine-suggestions.js"() {
     init_zod();
     ROUTINE_SUGGESTION_FREQUENCIES = ["daily", "weekdays", "weekly", "monthly"];
     ROUTINE_SUGGESTION_WEEKDAYS = [
@@ -23405,7 +23408,7 @@ function normalizeWord(word) {
 }
 var SUFFIXES, AUTOMATION_HINT_TIME_WORDS, EVERY_UNITS, AUTOMATION_HINT_PRODUCTION_WORDS, AUTOMATION_HINT_ARRIVAL_WORDS, AUTOMATION_HINT_WATCH_WORDS, SEND_OBJECTS, stems, TIME_STEMS, EVERY_UNIT_STEMS, PRODUCTION_STEMS, ARRIVAL_STEMS, WATCH_STEMS, SEND_OBJECT_STEMS, SEND_STEM, DEFAULT_ROUTINE_CADENCE, DEFAULT_TIME, WEEKDAY_STEMS, NO_PLACEHOLDERS2, NO_PLACEHOLDERS_MESSAGE2, createRoutineFromTaskSchema, automationProposalTriggerSchema, createAutomationProposalSchema, acceptAutomationProposalSchema, declineAutomationProposalSchema, startAutomationConversationSchema, PROPOSE_AUTOMATION_OUTCOMES, proposedCadencePayloadSchema, proposeAutomationPayloadSchema, proposeAutomationResultSchema;
 var init_responsibility_automation = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/responsibility-automation.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/responsibility-automation.js"() {
     init_zod();
     init_routine_suggestions();
     SUFFIXES = ["ing", "ed", "es", "s"];
@@ -23568,7 +23571,7 @@ var init_responsibility_automation = __esm({
 // node_modules/@paperclipai/shared/dist/standing-checks.js
 var STANDING_CHECK_OUTCOMES, reportStandingCheckSchema;
 var init_standing_checks = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/standing-checks.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/standing-checks.js"() {
     init_zod();
     STANDING_CHECK_OUTCOMES = ["nothing_needed", "acted"];
     reportStandingCheckSchema = external_exports.object({
@@ -23602,7 +23605,7 @@ function primaryDisplaysFor(kind) {
 }
 var RESPONSIBILITY_METRIC_DISPLAYS, RESPONSIBILITY_METRIC_SET_LIMIT, RESPONSIBILITY_SUPPORTING_METRIC_LIMIT, RESPONSIBILITY_METRIC_STARTING_READINGS_LIMIT, metricValue, FUTURE_GRACE_MS, responsibilityMetricStartingReadingSchema, responsibilityMetricDefinitionSchema, responsibilityMetricDefinitionPayloadSchema, setResponsibilityMetricsSchema, recordResponsibilityMetricReadingSchema, setResponsibilityMetricDisplaySchema;
 var init_responsibility_metrics = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/responsibility-metrics.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/responsibility-metrics.js"() {
     init_zod();
     init_constants();
     RESPONSIBILITY_METRIC_DISPLAYS = ["number", "percent", "line", "bar"];
@@ -23730,7 +23733,7 @@ function responsibilityBarIssues(input2, options) {
 }
 var RESPONSIBILITY_METRIC_KINDS, RESPONSIBILITY_BAR_FIELDS, RESPONSIBILITY_BAR_TEMPLATES, numberFormat, responsibilityMetricValueSchema, responsibilityMetricReadingSchema, responsibilityMetricUnitSchema, responsibilityMetricNameSchema, FIELD_WORDS, UNUSED_FIELD_MESSAGE, PROPOSE_RESPONSIBILITY_BAR_OUTCOMES, proposalStandard, createResponsibilityBarProposalSchema, acceptResponsibilityBarProposalSchema, declineResponsibilityBarProposalSchema, startResponsibilityBarConversationSchema, proposeResponsibilityBarPayloadSchema, proposeResponsibilityBarResultSchema;
 var init_responsibility_bars = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/responsibility-bars.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/responsibility-bars.js"() {
     init_zod();
     init_constants();
     init_responsibility_metrics();
@@ -24001,7 +24004,7 @@ function responsibilityDashboardChangeSetIssues(changes) {
 }
 var RESPONSIBILITY_DASHBOARD_MODES, RESPONSIBILITY_DASHBOARD_CHANGE_LIMIT, RESPONSIBILITY_DASHBOARD_SENTENCE_MAX, RESPONSIBILITY_DASHBOARD_CHANGE_OPS, areaName, sentence, optionalReason, requiredReason, areaRef, id, addArea, renameArea, removeArea, addResponsibility, rewordResponsibility, moveResponsibility, removeResponsibility, responsibilityDashboardChangeInputSchema, createDashboardChangeSetSchema, acceptDashboardChangeSetSchema, declineDashboardChangeSetSchema, startDashboardConversationSchema, restoreDashboardVersionSchema, responsibilityDashboardQuerySchema, PROPOSE_DASHBOARD_CHANGES_OUTCOMES, changePayloadSchema, proposeDashboardChangesPayloadSchema, proposeDashboardChangesResultSchema, responsibilityDashboardSnapshotSchema;
 var init_responsibility_dashboard = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/responsibility-dashboard.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/responsibility-dashboard.js"() {
     init_zod();
     RESPONSIBILITY_DASHBOARD_MODES = ["create", "edit"];
     RESPONSIBILITY_DASHBOARD_CHANGE_LIMIT = 60;
@@ -24160,7 +24163,7 @@ var init_responsibility_dashboard = __esm({
 
 // node_modules/@paperclipai/shared/dist/responsibility-runs.js
 var init_responsibility_runs = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/responsibility-runs.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/responsibility-runs.js"() {
   }
 });
 
@@ -24171,7 +24174,7 @@ function statusWordsOnly(text3) {
 }
 var RESPONSIBILITY_STATUS_REPORT_STATUSES, RESPONSIBILITY_STATUS_REPORT_MESSAGE_MAX, RESPONSIBILITY_STATUS_REPORT_DETAIL_MAX, MARKUP, writeResponsibilityStatusReportSchema, requestResponsibilityStatusUpdateSchema;
 var init_responsibility_status_reports = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/responsibility-status-reports.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/responsibility-status-reports.js"() {
     init_zod();
     RESPONSIBILITY_STATUS_REPORT_STATUSES = ["behind", "at_risk", "on_track", "unknown"];
     RESPONSIBILITY_STATUS_REPORT_MESSAGE_MAX = 200;
@@ -24204,7 +24207,7 @@ var init_responsibility_status_reports = __esm({
 // node_modules/@paperclipai/shared/dist/adapter-type.js
 var agentAdapterTypeSchema, optionalAgentAdapterTypeSchema;
 var init_adapter_type = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/adapter-type.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/adapter-type.js"() {
     init_zod();
     init_constants();
     agentAdapterTypeSchema = external_exports.string().trim().min(1).default("process").describe(`Known built-in adapters: ${AGENT_ADAPTER_TYPES.join(", ")}. External adapters may register additional non-empty string types at runtime.`);
@@ -24215,7 +24218,7 @@ var init_adapter_type = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/agentmail.json
 var agentmail_default;
 var init_agentmail = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/agentmail.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/agentmail.json"() {
     agentmail_default = {
       schemaVersion: 1,
       slug: "agentmail",
@@ -24271,7 +24274,7 @@ var init_agentmail = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/zapier.json
 var zapier_default;
 var init_zapier = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/zapier.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/zapier.json"() {
     zapier_default = {
       schemaVersion: 1,
       slug: "zapier",
@@ -24310,7 +24313,7 @@ var init_zapier = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/arcade.json
 var arcade_default;
 var init_arcade = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/arcade.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/arcade.json"() {
     arcade_default = {
       schemaVersion: 1,
       slug: "arcade",
@@ -24353,7 +24356,7 @@ var init_arcade = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/executor.json
 var executor_default;
 var init_executor = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/executor.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/executor.json"() {
     executor_default = {
       schemaVersion: 1,
       slug: "executor",
@@ -24396,7 +24399,7 @@ var init_executor = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/railway.json
 var railway_default;
 var init_railway = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/railway.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/railway.json"() {
     railway_default = {
       schemaVersion: 1,
       slug: "railway",
@@ -24465,7 +24468,7 @@ var init_railway = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/github.json
 var github_default;
 var init_github = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/github.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/github.json"() {
     github_default = {
       schemaVersion: 1,
       slug: "github",
@@ -24557,7 +24560,7 @@ var init_github = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/github-code-review-bot.json
 var github_code_review_bot_default;
 var init_github_code_review_bot = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/github-code-review-bot.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/github-code-review-bot.json"() {
     github_code_review_bot_default = {
       schemaVersion: 1,
       slug: "github-code-review-bot",
@@ -24621,7 +24624,7 @@ var init_github_code_review_bot = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/slack.json
 var slack_default;
 var init_slack = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/slack.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/slack.json"() {
     slack_default = {
       schemaVersion: 1,
       slug: "slack",
@@ -24744,7 +24747,7 @@ var init_slack = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/microsoft-teams.json
 var microsoft_teams_default;
 var init_microsoft_teams = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/microsoft-teams.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/microsoft-teams.json"() {
     microsoft_teams_default = {
       schemaVersion: 1,
       slug: "microsoft-teams",
@@ -24818,7 +24821,7 @@ var init_microsoft_teams = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/imessage-photon.json
 var imessage_photon_default;
 var init_imessage_photon = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/imessage-photon.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/imessage-photon.json"() {
     imessage_photon_default = {
       schemaVersion: 1,
       slug: "imessage-photon",
@@ -24875,7 +24878,7 @@ var init_imessage_photon = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/telegram.json
 var telegram_default;
 var init_telegram = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/telegram.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/telegram.json"() {
     telegram_default = {
       schemaVersion: 1,
       slug: "telegram",
@@ -24935,7 +24938,7 @@ var init_telegram = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/discord.json
 var discord_default;
 var init_discord = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/discord.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/discord.json"() {
     discord_default = {
       schemaVersion: 1,
       slug: "discord",
@@ -25008,7 +25011,7 @@ var init_discord = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/notion.json
 var notion_default;
 var init_notion = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/notion.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/notion.json"() {
     notion_default = {
       schemaVersion: 1,
       slug: "notion",
@@ -25075,7 +25078,7 @@ var init_notion = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/posthog.json
 var posthog_default;
 var init_posthog = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/posthog.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/posthog.json"() {
     posthog_default = {
       schemaVersion: 1,
       slug: "posthog",
@@ -25361,7 +25364,7 @@ var init_posthog = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/linear.json
 var linear_default;
 var init_linear = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/linear.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/linear.json"() {
     linear_default = {
       schemaVersion: 1,
       slug: "linear",
@@ -25474,7 +25477,7 @@ var init_linear = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/context7.json
 var context7_default;
 var init_context7 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/context7.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/context7.json"() {
     context7_default = {
       schemaVersion: 1,
       slug: "context7",
@@ -25522,7 +25525,7 @@ var init_context7 = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/shopify.json
 var shopify_default;
 var init_shopify = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/shopify.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/shopify.json"() {
     shopify_default = {
       schemaVersion: 1,
       slug: "shopify",
@@ -25646,7 +25649,7 @@ var init_shopify = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/composio.json
 var composio_default;
 var init_composio = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/composio.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/composio.json"() {
     composio_default = {
       schemaVersion: 1,
       slug: "composio",
@@ -25692,7 +25695,7 @@ var init_composio = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/oauth-generic.json
 var oauth_generic_default;
 var init_oauth_generic = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/oauth-generic.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/oauth-generic.json"() {
     oauth_generic_default = {
       schemaVersion: 1,
       slug: "oauth-generic",
@@ -25746,7 +25749,7 @@ var init_oauth_generic = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/api-key-generic.json
 var api_key_generic_default;
 var init_api_key_generic = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/api-key-generic.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/api-key-generic.json"() {
     api_key_generic_default = {
       schemaVersion: 1,
       slug: "api-key-generic",
@@ -25797,7 +25800,7 @@ var init_api_key_generic = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/sentry.json
 var sentry_default;
 var init_sentry = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/sentry.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/sentry.json"() {
     sentry_default = {
       schemaVersion: 1,
       slug: "sentry",
@@ -25893,7 +25896,7 @@ var init_sentry = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/vercel.json
 var vercel_default;
 var init_vercel = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/vercel.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/vercel.json"() {
     vercel_default = {
       schemaVersion: 1,
       slug: "vercel",
@@ -25979,7 +25982,7 @@ var init_vercel = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/enterpret.json
 var enterpret_default;
 var init_enterpret = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/enterpret.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/enterpret.json"() {
     enterpret_default = {
       schemaVersion: 1,
       slug: "enterpret",
@@ -26078,7 +26081,7 @@ var init_enterpret = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/anthropic.json
 var anthropic_default;
 var init_anthropic = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/anthropic.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/anthropic.json"() {
     anthropic_default = {
       schemaVersion: 1,
       slug: "anthropic",
@@ -26163,7 +26166,7 @@ var init_anthropic = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/browser-use-cloud.json
 var browser_use_cloud_default;
 var init_browser_use_cloud = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/browser-use-cloud.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/browser-use-cloud.json"() {
     browser_use_cloud_default = {
       schemaVersion: 1,
       slug: "browser-use-cloud",
@@ -26223,7 +26226,7 @@ var init_browser_use_cloud = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/cognee.json
 var cognee_default;
 var init_cognee = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/cognee.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/cognee.json"() {
     cognee_default = {
       schemaVersion: 1,
       slug: "cognee",
@@ -26306,7 +26309,7 @@ var init_cognee = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/jira.json
 var jira_default;
 var init_jira = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/jira.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/jira.json"() {
     jira_default = {
       schemaVersion: 1,
       slug: "jira",
@@ -26378,7 +26381,7 @@ var init_jira = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/airtable.json
 var airtable_default;
 var init_airtable = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/airtable.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/airtable.json"() {
     airtable_default = {
       schemaVersion: 1,
       slug: "airtable",
@@ -26474,7 +26477,7 @@ var init_airtable = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/beehiiv.json
 var beehiiv_default;
 var init_beehiiv = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/beehiiv.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/beehiiv.json"() {
     beehiiv_default = {
       schemaVersion: 1,
       slug: "beehiiv",
@@ -26526,7 +26529,7 @@ var init_beehiiv = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/bitly.json
 var bitly_default;
 var init_bitly = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/bitly.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/bitly.json"() {
     bitly_default = {
       schemaVersion: 1,
       slug: "bitly",
@@ -26617,7 +26620,7 @@ var init_bitly = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/candid.json
 var candid_default;
 var init_candid = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/candid.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/candid.json"() {
     candid_default = {
       schemaVersion: 1,
       slug: "candid",
@@ -26670,7 +26673,7 @@ var init_candid = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/cloudflare.json
 var cloudflare_default;
 var init_cloudflare = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/cloudflare.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/cloudflare.json"() {
     cloudflare_default = {
       schemaVersion: 1,
       slug: "cloudflare",
@@ -26760,7 +26763,7 @@ var init_cloudflare = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/cloudinary.json
 var cloudinary_default;
 var init_cloudinary = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/cloudinary.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/cloudinary.json"() {
     cloudinary_default = {
       schemaVersion: 1,
       slug: "cloudinary",
@@ -26818,7 +26821,7 @@ var init_cloudinary = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/coda.json
 var coda_default;
 var init_coda = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/coda.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/coda.json"() {
     coda_default = {
       schemaVersion: 1,
       slug: "coda",
@@ -26909,7 +26912,7 @@ var init_coda = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/hugging-face.json
 var hugging_face_default;
 var init_hugging_face = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/hugging-face.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/hugging-face.json"() {
     hugging_face_default = {
       schemaVersion: 1,
       slug: "hugging-face",
@@ -26985,7 +26988,7 @@ var init_hugging_face = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/kernel.json
 var kernel_default;
 var init_kernel = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/kernel.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/kernel.json"() {
     kernel_default = {
       schemaVersion: 1,
       slug: "kernel",
@@ -27074,7 +27077,7 @@ var init_kernel = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/local-falcon.json
 var local_falcon_default;
 var init_local_falcon = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/local-falcon.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/local-falcon.json"() {
     local_falcon_default = {
       schemaVersion: 1,
       slug: "local-falcon",
@@ -27126,7 +27129,7 @@ var init_local_falcon = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/make.json
 var make_default;
 var init_make = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/make.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/make.json"() {
     make_default = {
       schemaVersion: 1,
       slug: "make",
@@ -27227,7 +27230,7 @@ var init_make = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/manufact.json
 var manufact_default;
 var init_manufact = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/manufact.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/manufact.json"() {
     manufact_default = {
       schemaVersion: 1,
       slug: "manufact",
@@ -27282,7 +27285,7 @@ var init_manufact = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/miro.json
 var miro_default;
 var init_miro = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/miro.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/miro.json"() {
     miro_default = {
       schemaVersion: 1,
       slug: "miro",
@@ -27336,7 +27339,7 @@ var init_miro = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/netlify.json
 var netlify_default;
 var init_netlify = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/netlify.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/netlify.json"() {
     netlify_default = {
       schemaVersion: 1,
       slug: "netlify",
@@ -27390,7 +27393,7 @@ var init_netlify = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/oreilly.json
 var oreilly_default;
 var init_oreilly = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/oreilly.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/oreilly.json"() {
     oreilly_default = {
       schemaVersion: 1,
       slug: "oreilly",
@@ -27480,7 +27483,7 @@ var init_oreilly = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/planetscale.json
 var planetscale_default;
 var init_planetscale = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/planetscale.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/planetscale.json"() {
     planetscale_default = {
       schemaVersion: 1,
       slug: "planetscale",
@@ -27588,7 +27591,7 @@ var init_planetscale = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/resend.json
 var resend_default;
 var init_resend = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/resend.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/resend.json"() {
     resend_default = {
       schemaVersion: 1,
       slug: "resend",
@@ -27640,7 +27643,7 @@ var init_resend = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/ticktick.json
 var ticktick_default;
 var init_ticktick = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/ticktick.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/ticktick.json"() {
     ticktick_default = {
       schemaVersion: 1,
       slug: "ticktick",
@@ -27692,7 +27695,7 @@ var init_ticktick = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/todoist.json
 var todoist_default;
 var init_todoist = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/todoist.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/todoist.json"() {
     todoist_default = {
       schemaVersion: 1,
       slug: "todoist",
@@ -27743,7 +27746,7 @@ var init_todoist = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/webflow.json
 var webflow_default;
 var init_webflow = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/webflow.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/webflow.json"() {
     webflow_default = {
       schemaVersion: 1,
       slug: "webflow",
@@ -27791,7 +27794,7 @@ var init_webflow = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/wix.json
 var wix_default;
 var init_wix = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/wix.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/wix.json"() {
     wix_default = {
       schemaVersion: 1,
       slug: "wix",
@@ -27843,7 +27846,7 @@ var init_wix = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/brex.json
 var brex_default;
 var init_brex = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/brex.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/brex.json"() {
     brex_default = {
       schemaVersion: 1,
       slug: "brex",
@@ -27915,7 +27918,7 @@ var init_brex = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/clickhouse.json
 var clickhouse_default;
 var init_clickhouse = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/clickhouse.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/clickhouse.json"() {
     clickhouse_default = {
       schemaVersion: 1,
       slug: "clickhouse",
@@ -27988,7 +27991,7 @@ var init_clickhouse = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/egnyte.json
 var egnyte_default;
 var init_egnyte = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/egnyte.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/egnyte.json"() {
     egnyte_default = {
       schemaVersion: 1,
       slug: "egnyte",
@@ -28036,7 +28039,7 @@ var init_egnyte = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/embat.json
 var embat_default;
 var init_embat = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/embat.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/embat.json"() {
     embat_default = {
       schemaVersion: 1,
       slug: "embat",
@@ -28090,7 +28093,7 @@ var init_embat = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/mixpanel.json
 var mixpanel_default;
 var init_mixpanel = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/mixpanel.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/mixpanel.json"() {
     mixpanel_default = {
       schemaVersion: 1,
       slug: "mixpanel",
@@ -28166,7 +28169,7 @@ var init_mixpanel = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/postman.json
 var postman_default;
 var init_postman = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/postman.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/postman.json"() {
     postman_default = {
       schemaVersion: 1,
       slug: "postman",
@@ -28400,7 +28403,7 @@ var init_postman = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/razorpay.json
 var razorpay_default;
 var init_razorpay = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/razorpay.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/razorpay.json"() {
     razorpay_default = {
       schemaVersion: 1,
       slug: "razorpay",
@@ -28489,7 +28492,7 @@ var init_razorpay = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/sanity.json
 var sanity_default;
 var init_sanity = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/sanity.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/sanity.json"() {
     sanity_default = {
       schemaVersion: 1,
       slug: "sanity",
@@ -28579,7 +28582,7 @@ var init_sanity = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/stripe.json
 var stripe_default;
 var init_stripe = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/stripe.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/stripe.json"() {
     stripe_default = {
       schemaVersion: 1,
       slug: "stripe",
@@ -28670,7 +28673,7 @@ var init_stripe = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/supabase.json
 var supabase_default;
 var init_supabase = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/supabase.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/supabase.json"() {
     supabase_default = {
       schemaVersion: 1,
       slug: "supabase",
@@ -28926,7 +28929,7 @@ var init_supabase = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/ticket-tailor.json
 var ticket_tailor_default;
 var init_ticket_tailor = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/ticket-tailor.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/ticket-tailor.json"() {
     ticket_tailor_default = {
       schemaVersion: 1,
       slug: "ticket-tailor",
@@ -28975,7 +28978,7 @@ var init_ticket_tailor = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/asana.json
 var asana_default;
 var init_asana = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/asana.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/asana.json"() {
     asana_default = {
       schemaVersion: 1,
       slug: "asana",
@@ -29056,7 +29059,7 @@ var init_asana = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/box.json
 var box_default;
 var init_box = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/box.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/box.json"() {
     box_default = {
       schemaVersion: 1,
       slug: "box",
@@ -29105,7 +29108,7 @@ var init_box = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/mem0.json
 var mem0_default;
 var init_mem0 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/mem0.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/mem0.json"() {
     mem0_default = {
       schemaVersion: 1,
       slug: "mem0",
@@ -29174,7 +29177,7 @@ var init_mem0 = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/pagerduty.json
 var pagerduty_default;
 var init_pagerduty = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/pagerduty.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/pagerduty.json"() {
     pagerduty_default = {
       schemaVersion: 1,
       slug: "pagerduty",
@@ -29276,7 +29279,7 @@ var init_pagerduty = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/similarweb.json
 var similarweb_default;
 var init_similarweb = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/similarweb.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/similarweb.json"() {
     similarweb_default = {
       schemaVersion: 1,
       slug: "similarweb",
@@ -29341,7 +29344,7 @@ var init_similarweb = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/xero.json
 var xero_default;
 var init_xero = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/xero.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/xero.json"() {
     xero_default = {
       schemaVersion: 1,
       slug: "xero",
@@ -29401,7 +29404,7 @@ var init_xero = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/youcom.json
 var youcom_default;
 var init_youcom = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/youcom.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/youcom.json"() {
     youcom_default = {
       schemaVersion: 1,
       slug: "youcom",
@@ -29513,7 +29516,7 @@ var init_youcom = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/fireflies.json
 var fireflies_default;
 var init_fireflies = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/fireflies.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/fireflies.json"() {
     fireflies_default = {
       schemaVersion: 1,
       slug: "fireflies",
@@ -29603,7 +29606,7 @@ var init_fireflies = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/zep.json
 var zep_default;
 var init_zep = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/zep.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/zep.json"() {
     zep_default = {
       schemaVersion: 1,
       slug: "zep",
@@ -29664,7 +29667,7 @@ var init_zep = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/supermemory.json
 var supermemory_default;
 var init_supermemory = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/supermemory.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/supermemory.json"() {
     supermemory_default = {
       schemaVersion: 1,
       slug: "supermemory",
@@ -29726,7 +29729,7 @@ var init_supermemory = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/honcho.json
 var honcho_default;
 var init_honcho = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/honcho.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/honcho.json"() {
     honcho_default = {
       schemaVersion: 1,
       slug: "honcho",
@@ -29806,7 +29809,7 @@ var init_honcho = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/neon.json
 var neon_default;
 var init_neon = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/neon.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/neon.json"() {
     neon_default = {
       schemaVersion: 1,
       slug: "neon",
@@ -29968,7 +29971,7 @@ var init_neon = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/superagent.json
 var superagent_default;
 var init_superagent = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/superagent.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/superagent.json"() {
     superagent_default = {
       schemaVersion: 1,
       slug: "superagent",
@@ -30032,7 +30035,7 @@ var init_superagent = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/telem.json
 var telem_default;
 var init_telem = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/telem.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/telem.json"() {
     telem_default = {
       schemaVersion: 1,
       slug: "telem",
@@ -30183,7 +30186,7 @@ var init_telem = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/gauge.json
 var gauge_default;
 var init_gauge = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/gauge.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/gauge.json"() {
     gauge_default = {
       schemaVersion: 1,
       slug: "gauge",
@@ -30284,7 +30287,7 @@ var init_gauge = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/tavily.json
 var tavily_default;
 var init_tavily = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/tavily.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/tavily.json"() {
     tavily_default = {
       schemaVersion: 1,
       slug: "tavily",
@@ -30338,7 +30341,7 @@ var init_tavily = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/calendly.json
 var calendly_default;
 var init_calendly = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/calendly.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/calendly.json"() {
     calendly_default = {
       schemaVersion: 1,
       slug: "calendly",
@@ -30391,7 +30394,7 @@ var init_calendly = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/exa.json
 var exa_default;
 var init_exa = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/exa.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/exa.json"() {
     exa_default = {
       schemaVersion: 1,
       slug: "exa",
@@ -30432,7 +30435,7 @@ var init_exa = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/firecrawl.json
 var firecrawl_default;
 var init_firecrawl = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/firecrawl.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/firecrawl.json"() {
     firecrawl_default = {
       schemaVersion: 1,
       slug: "firecrawl",
@@ -30532,7 +30535,7 @@ var init_firecrawl = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/parallel-search.json
 var parallel_search_default;
 var init_parallel_search = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/parallel-search.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/parallel-search.json"() {
     parallel_search_default = {
       schemaVersion: 1,
       slug: "parallel-search",
@@ -30574,7 +30577,7 @@ var init_parallel_search = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/windsor-ai.json
 var windsor_ai_default;
 var init_windsor_ai = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/windsor-ai.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/windsor-ai.json"() {
     windsor_ai_default = {
       schemaVersion: 1,
       slug: "windsor-ai",
@@ -30661,7 +30664,7 @@ var init_windsor_ai = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/gsc-wizard.json
 var gsc_wizard_default;
 var init_gsc_wizard = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/gsc-wizard.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/gsc-wizard.json"() {
     gsc_wizard_default = {
       schemaVersion: 1,
       slug: "gsc-wizard",
@@ -30746,7 +30749,7 @@ var init_gsc_wizard = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/clickup.json
 var clickup_default;
 var init_clickup = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/clickup.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/clickup.json"() {
     clickup_default = {
       schemaVersion: 1,
       slug: "clickup",
@@ -30806,7 +30809,7 @@ var init_clickup = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/klaviyo.json
 var klaviyo_default;
 var init_klaviyo = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/klaviyo.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/klaviyo.json"() {
     klaviyo_default = {
       schemaVersion: 1,
       slug: "klaviyo",
@@ -30872,7 +30875,7 @@ var init_klaviyo = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/ditto.json
 var ditto_default;
 var init_ditto = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/ditto.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/ditto.json"() {
     ditto_default = {
       schemaVersion: 1,
       slug: "ditto",
@@ -30976,7 +30979,7 @@ var init_ditto = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/braintrust.json
 var braintrust_default;
 var init_braintrust = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/braintrust.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/braintrust.json"() {
     braintrust_default = {
       schemaVersion: 1,
       slug: "braintrust",
@@ -31160,7 +31163,7 @@ var init_braintrust = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/circleback.json
 var circleback_default;
 var init_circleback = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/circleback.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/circleback.json"() {
     circleback_default = {
       schemaVersion: 1,
       slug: "circleback",
@@ -31249,7 +31252,7 @@ var init_circleback = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-workspace.json
 var google_workspace_default;
 var init_google_workspace = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-workspace.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-workspace.json"() {
     google_workspace_default = {
       experimentalFeatureKey: "enableGoogleWorkspaceConnector",
       schemaVersion: 1,
@@ -31377,7 +31380,7 @@ var init_google_workspace = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/gmail.json
 var gmail_default;
 var init_gmail = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/gmail.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/gmail.json"() {
     gmail_default = {
       schemaVersion: 1,
       slug: "gmail",
@@ -31643,7 +31646,7 @@ var init_gmail = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-drive.json
 var google_drive_default;
 var init_google_drive = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-drive.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-drive.json"() {
     google_drive_default = {
       schemaVersion: 1,
       slug: "google-drive",
@@ -31833,7 +31836,7 @@ var init_google_drive = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-docs.json
 var google_docs_default;
 var init_google_docs = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-docs.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-docs.json"() {
     google_docs_default = {
       schemaVersion: 1,
       slug: "google-docs",
@@ -32021,7 +32024,7 @@ var init_google_docs = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-sheets.json
 var google_sheets_default;
 var init_google_sheets = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-sheets.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-sheets.json"() {
     google_sheets_default = {
       schemaVersion: 1,
       slug: "google-sheets",
@@ -32233,7 +32236,7 @@ var init_google_sheets = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-slides.json
 var google_slides_default;
 var init_google_slides = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-slides.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-slides.json"() {
     google_slides_default = {
       schemaVersion: 1,
       slug: "google-slides",
@@ -32421,7 +32424,7 @@ var init_google_slides = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-calendar.json
 var google_calendar_default;
 var init_google_calendar = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-calendar.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-calendar.json"() {
     google_calendar_default = {
       schemaVersion: 1,
       slug: "google-calendar",
@@ -32614,7 +32617,7 @@ var init_google_calendar = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-chat.json
 var google_chat_default;
 var init_google_chat = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-chat.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-chat.json"() {
     google_chat_default = {
       schemaVersion: 1,
       slug: "google-chat",
@@ -32810,7 +32813,7 @@ var init_google_chat = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-people.json
 var google_people_default;
 var init_google_people = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-people.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-people.json"() {
     google_people_default = {
       schemaVersion: 1,
       slug: "google-people",
@@ -32927,7 +32930,7 @@ var init_google_people = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/google-workspace-search.json
 var google_workspace_search_default;
 var init_google_workspace_search = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/google-workspace-search.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/google-workspace-search.json"() {
     google_workspace_search_default = {
       schemaVersion: 1,
       slug: "google-workspace-search",
@@ -33047,7 +33050,7 @@ var init_google_workspace_search = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/openai.json
 var openai_default;
 var init_openai = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/openai.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/openai.json"() {
     openai_default = {
       schemaVersion: 1,
       slug: "openai",
@@ -33131,7 +33134,7 @@ var init_openai = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/openrouter.json
 var openrouter_default;
 var init_openrouter = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/openrouter.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/openrouter.json"() {
     openrouter_default = {
       schemaVersion: 1,
       slug: "openrouter",
@@ -33194,7 +33197,7 @@ var init_openrouter = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/xai.json
 var xai_default;
 var init_xai = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/xai.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/xai.json"() {
     xai_default = {
       schemaVersion: 1,
       slug: "xai",
@@ -33275,10 +33278,378 @@ var init_xai = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/app-definitions/bedrock.json
+var bedrock_default;
+var init_bedrock = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/bedrock.json"() {
+    bedrock_default = {
+      schemaVersion: 1,
+      slug: "bedrock",
+      name: "Amazon Bedrock",
+      description: "Use Claude through Amazon Bedrock with a Bedrock API key and AWS region.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/bedrock.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Amazon Bedrock API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "anthropic",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use Claude through Amazon Bedrock with a Bedrock API key and AWS region.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "AWS_BEARER_TOKEN_BEDROCK"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/responses-api.json
+var responses_api_default;
+var init_responses_api = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/responses-api.json"() {
+    responses_api_default = {
+      schemaVersion: 1,
+      slug: "responses-api",
+      name: "Responses API",
+      description: "Connect any compatible harness to an OpenAI Responses-compatible provider or gateway, including Emissary.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Responses API API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "openai",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect any compatible harness to an OpenAI Responses-compatible provider or gateway, including Emissary.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "OPENAI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/messages-api.json
+var messages_api_default;
+var init_messages_api = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/messages-api.json"() {
+    messages_api_default = {
+      schemaVersion: 1,
+      slug: "messages-api",
+      name: "Messages API",
+      description: "Connect any compatible harness to an Anthropic Messages-compatible provider or gateway.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Messages API API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "anthropic",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect any compatible harness to an Anthropic Messages-compatible provider or gateway.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "ANTHROPIC_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/chat-completions-api.json
+var chat_completions_api_default;
+var init_chat_completions_api = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/chat-completions-api.json"() {
+    chat_completions_api_default = {
+      schemaVersion: 1,
+      slug: "chat-completions-api",
+      name: "Chat Completions API",
+      description: "Connect any compatible harness to a Chat Completions-compatible provider or gateway.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Chat Completions API API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "openai",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Connect any compatible harness to a Chat Completions-compatible provider or gateway.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "OPENAI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/local.json
+var local_default;
+var init_local = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/local.json"() {
+    local_default = {
+      schemaVersion: 1,
+      slug: "local",
+      name: "Local endpoint",
+      description: "Use a local model server in the agent\u2019s execution environment.",
+      categories: [
+        "ai"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/api-key-generic.svg"
+      },
+      urlPatterns: [],
+      methods: [
+        {
+          key: "ai-api_key",
+          label: "Local endpoint API key",
+          purpose: "ai",
+          transport: "runtime_auth",
+          auth: "api_key",
+          ai: {
+            provider: "openai",
+            method: "api_key"
+          },
+          grantKinds: [
+            "user",
+            "organization"
+          ],
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a local model server in the agent\u2019s execution environment.",
+          guidanceMd: "Use your personal account or an explicitly shared company account.",
+          riskTier: "S3",
+          credentialFields: [
+            {
+              key: "apiKey",
+              label: "API key",
+              type: "password",
+              required: true,
+              placeholder: "Enter API key",
+              secret: true
+            }
+          ],
+          keyPlacement: {
+            location: "env",
+            name: "OPENAI_API_KEY"
+          }
+        }
+      ],
+      tags: [
+        "model-provider"
+      ]
+    };
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/app-definitions/1password.json
+var password_default;
+var init_password = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/1password.json"() {
+    password_default = {
+      schemaVersion: 1,
+      slug: "1password",
+      name: "1Password",
+      description: "Read and manage items and secrets in the vaults you authorize.",
+      categories: [
+        "developer"
+      ],
+      branding: {
+        logoUrl: "/brands/apps/1password.svg",
+        darkLogoUrl: "/brands/apps/1password-dark.svg"
+      },
+      urlPatterns: [
+        "https://*.1password.com/*",
+        "https://*.1password.ca/*",
+        "https://*.1password.eu/*"
+      ],
+      docsUrl: "https://www.1password.dev/service-accounts/get-started",
+      methods: [
+        {
+          key: "service-account",
+          label: "Connect 1Password",
+          transport: "rest_api",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a service account scoped to the vaults your agents need.",
+          defaults: {
+            serverUrl: "https://my.1password.com/"
+          },
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "Paste your 1Password Service Account token",
+              type: "password",
+              required: true,
+              secret: true,
+              placeholder: "ops_\u2026",
+              helperMd: "Create a service account with access only to the required vaults. Grant Read Items and Write Items for reading and managing items. Service-account vault access and permissions are fixed at creation; create a new token and reconnect to change them. Read-only tokens can connect, but writes will be denied by 1Password."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          guidanceMd: "[Create a 1Password service account](https://www.1password.dev/service-accounts/get-started#create-a-service-account), choose its vaults and permissions, then paste its token below.",
+          consoleLinks: {
+            docs: "https://www.1password.dev/service-accounts/get-started#create-a-service-account"
+          },
+          warnings: [
+            "Authorized agents can read secret values and change or delete items in the selected vaults. Grant access only to trusted agents."
+          ],
+          riskTier: "S4",
+          requiredResourceFilters: [
+            "vault"
+          ]
+        }
+      ]
+    };
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/app-definitions/antigravity.json
 var antigravity_default;
 var init_antigravity = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/antigravity.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/antigravity.json"() {
     antigravity_default = {
       schemaVersion: 1,
       slug: "antigravity",
@@ -33358,378 +33729,10 @@ var init_antigravity = __esm({
   }
 });
 
-// node_modules/@paperclipai/shared/dist/app-definitions/bedrock.json
-var bedrock_default;
-var init_bedrock = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/bedrock.json"() {
-    bedrock_default = {
-      schemaVersion: 1,
-      slug: "bedrock",
-      name: "Amazon Bedrock",
-      description: "Use Claude through Amazon Bedrock with a Bedrock API key and AWS region.",
-      categories: [
-        "ai"
-      ],
-      branding: {
-        logoUrl: "/brands/apps/bedrock.svg"
-      },
-      urlPatterns: [],
-      methods: [
-        {
-          key: "ai-api_key",
-          label: "Amazon Bedrock API key",
-          purpose: "ai",
-          transport: "runtime_auth",
-          auth: "api_key",
-          ai: {
-            provider: "anthropic",
-            method: "api_key"
-          },
-          grantKinds: [
-            "user",
-            "organization"
-          ],
-          ownershipModes: [
-            "customer"
-          ],
-          whenToUse: "Use Claude through Amazon Bedrock with a Bedrock API key and AWS region.",
-          guidanceMd: "Use your personal account or an explicitly shared company account.",
-          riskTier: "S3",
-          credentialFields: [
-            {
-              key: "apiKey",
-              label: "API key",
-              type: "password",
-              required: true,
-              placeholder: "Enter API key",
-              secret: true
-            }
-          ],
-          keyPlacement: {
-            location: "env",
-            name: "AWS_BEARER_TOKEN_BEDROCK"
-          }
-        }
-      ],
-      tags: [
-        "model-provider"
-      ]
-    };
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/app-definitions/responses-api.json
-var responses_api_default;
-var init_responses_api = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/responses-api.json"() {
-    responses_api_default = {
-      schemaVersion: 1,
-      slug: "responses-api",
-      name: "Responses API",
-      description: "Connect any compatible harness to an OpenAI Responses-compatible provider or gateway, including Emissary.",
-      categories: [
-        "ai"
-      ],
-      branding: {
-        logoUrl: "/brands/apps/api-key-generic.svg"
-      },
-      urlPatterns: [],
-      methods: [
-        {
-          key: "ai-api_key",
-          label: "Responses API API key",
-          purpose: "ai",
-          transport: "runtime_auth",
-          auth: "api_key",
-          ai: {
-            provider: "openai",
-            method: "api_key"
-          },
-          grantKinds: [
-            "user",
-            "organization"
-          ],
-          ownershipModes: [
-            "customer"
-          ],
-          whenToUse: "Connect any compatible harness to an OpenAI Responses-compatible provider or gateway, including Emissary.",
-          guidanceMd: "Use your personal account or an explicitly shared company account.",
-          riskTier: "S3",
-          credentialFields: [
-            {
-              key: "apiKey",
-              label: "API key",
-              type: "password",
-              required: true,
-              placeholder: "Enter API key",
-              secret: true
-            }
-          ],
-          keyPlacement: {
-            location: "env",
-            name: "OPENAI_API_KEY"
-          }
-        }
-      ],
-      tags: [
-        "model-provider"
-      ]
-    };
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/app-definitions/messages-api.json
-var messages_api_default;
-var init_messages_api = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/messages-api.json"() {
-    messages_api_default = {
-      schemaVersion: 1,
-      slug: "messages-api",
-      name: "Messages API",
-      description: "Connect any compatible harness to an Anthropic Messages-compatible provider or gateway.",
-      categories: [
-        "ai"
-      ],
-      branding: {
-        logoUrl: "/brands/apps/api-key-generic.svg"
-      },
-      urlPatterns: [],
-      methods: [
-        {
-          key: "ai-api_key",
-          label: "Messages API API key",
-          purpose: "ai",
-          transport: "runtime_auth",
-          auth: "api_key",
-          ai: {
-            provider: "anthropic",
-            method: "api_key"
-          },
-          grantKinds: [
-            "user",
-            "organization"
-          ],
-          ownershipModes: [
-            "customer"
-          ],
-          whenToUse: "Connect any compatible harness to an Anthropic Messages-compatible provider or gateway.",
-          guidanceMd: "Use your personal account or an explicitly shared company account.",
-          riskTier: "S3",
-          credentialFields: [
-            {
-              key: "apiKey",
-              label: "API key",
-              type: "password",
-              required: true,
-              placeholder: "Enter API key",
-              secret: true
-            }
-          ],
-          keyPlacement: {
-            location: "env",
-            name: "ANTHROPIC_API_KEY"
-          }
-        }
-      ],
-      tags: [
-        "model-provider"
-      ]
-    };
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/app-definitions/chat-completions-api.json
-var chat_completions_api_default;
-var init_chat_completions_api = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/chat-completions-api.json"() {
-    chat_completions_api_default = {
-      schemaVersion: 1,
-      slug: "chat-completions-api",
-      name: "Chat Completions API",
-      description: "Connect any compatible harness to a Chat Completions-compatible provider or gateway.",
-      categories: [
-        "ai"
-      ],
-      branding: {
-        logoUrl: "/brands/apps/api-key-generic.svg"
-      },
-      urlPatterns: [],
-      methods: [
-        {
-          key: "ai-api_key",
-          label: "Chat Completions API API key",
-          purpose: "ai",
-          transport: "runtime_auth",
-          auth: "api_key",
-          ai: {
-            provider: "openai",
-            method: "api_key"
-          },
-          grantKinds: [
-            "user",
-            "organization"
-          ],
-          ownershipModes: [
-            "customer"
-          ],
-          whenToUse: "Connect any compatible harness to a Chat Completions-compatible provider or gateway.",
-          guidanceMd: "Use your personal account or an explicitly shared company account.",
-          riskTier: "S3",
-          credentialFields: [
-            {
-              key: "apiKey",
-              label: "API key",
-              type: "password",
-              required: true,
-              placeholder: "Enter API key",
-              secret: true
-            }
-          ],
-          keyPlacement: {
-            location: "env",
-            name: "OPENAI_API_KEY"
-          }
-        }
-      ],
-      tags: [
-        "model-provider"
-      ]
-    };
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/app-definitions/local.json
-var local_default;
-var init_local = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/local.json"() {
-    local_default = {
-      schemaVersion: 1,
-      slug: "local",
-      name: "Local endpoint",
-      description: "Use a local model server in the agent\u2019s execution environment.",
-      categories: [
-        "ai"
-      ],
-      branding: {
-        logoUrl: "/brands/apps/api-key-generic.svg"
-      },
-      urlPatterns: [],
-      methods: [
-        {
-          key: "ai-api_key",
-          label: "Local endpoint API key",
-          purpose: "ai",
-          transport: "runtime_auth",
-          auth: "api_key",
-          ai: {
-            provider: "openai",
-            method: "api_key"
-          },
-          grantKinds: [
-            "user",
-            "organization"
-          ],
-          ownershipModes: [
-            "customer"
-          ],
-          whenToUse: "Use a local model server in the agent\u2019s execution environment.",
-          guidanceMd: "Use your personal account or an explicitly shared company account.",
-          riskTier: "S3",
-          credentialFields: [
-            {
-              key: "apiKey",
-              label: "API key",
-              type: "password",
-              required: true,
-              placeholder: "Enter API key",
-              secret: true
-            }
-          ],
-          keyPlacement: {
-            location: "env",
-            name: "OPENAI_API_KEY"
-          }
-        }
-      ],
-      tags: [
-        "model-provider"
-      ]
-    };
-  }
-});
-
-// node_modules/@paperclipai/shared/dist/app-definitions/1password.json
-var password_default;
-var init_password = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/1password.json"() {
-    password_default = {
-      schemaVersion: 1,
-      slug: "1password",
-      name: "1Password",
-      description: "Read and manage items and secrets in the vaults you authorize.",
-      categories: [
-        "developer"
-      ],
-      branding: {
-        logoUrl: "/brands/apps/1password.svg",
-        darkLogoUrl: "/brands/apps/1password-dark.svg"
-      },
-      urlPatterns: [
-        "https://*.1password.com/*",
-        "https://*.1password.ca/*",
-        "https://*.1password.eu/*"
-      ],
-      docsUrl: "https://www.1password.dev/service-accounts/get-started",
-      methods: [
-        {
-          key: "service-account",
-          label: "Connect 1Password",
-          transport: "rest_api",
-          auth: "api_key",
-          ownershipModes: [
-            "customer"
-          ],
-          whenToUse: "Use a service account scoped to the vaults your agents need.",
-          defaults: {
-            serverUrl: "https://my.1password.com/"
-          },
-          credentialFields: [
-            {
-              key: "authorization",
-              label: "Paste your 1Password Service Account token",
-              type: "password",
-              required: true,
-              secret: true,
-              placeholder: "ops_\u2026",
-              helperMd: "Create a service account with access only to the required vaults. Grant Read Items and Write Items for reading and managing items. Service-account vault access and permissions are fixed at creation; create a new token and reconnect to change them. Read-only tokens can connect, but writes will be denied by 1Password."
-            }
-          ],
-          keyPlacement: {
-            location: "header",
-            name: "Authorization",
-            prefix: "Bearer "
-          },
-          guidanceMd: "[Create a 1Password service account](https://www.1password.dev/service-accounts/get-started#create-a-service-account), choose its vaults and permissions, then paste its token below.",
-          consoleLinks: {
-            docs: "https://www.1password.dev/service-accounts/get-started#create-a-service-account"
-          },
-          warnings: [
-            "Authorized agents can read secret values and change or delete items in the selected vaults. Grant access only to trusted agents."
-          ],
-          riskTier: "S4",
-          requiredResourceFilters: [
-            "vault"
-          ]
-        }
-      ]
-    };
-  }
-});
-
 // node_modules/@paperclipai/shared/dist/app-definitions/aws.json
 var aws_default;
 var init_aws = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/aws.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/aws.json"() {
     aws_default = {
       schemaVersion: 1,
       slug: "aws",
@@ -33990,7 +33993,7 @@ var init_aws = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/daytona.json
 var daytona_default;
 var init_daytona = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/daytona.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/daytona.json"() {
     daytona_default = {
       schemaVersion: 1,
       slug: "daytona",
@@ -34072,7 +34075,7 @@ var init_daytona = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/github-copilot.json
 var github_copilot_default;
 var init_github_copilot = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/github-copilot.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/github-copilot.json"() {
     github_copilot_default = {
       schemaVersion: 1,
       slug: "github-copilot",
@@ -34132,10 +34135,109 @@ var init_github_copilot = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/app-definitions/linkedin.json
+var linkedin_default;
+var init_linkedin = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/linkedin.json"() {
+    linkedin_default = {
+      schemaVersion: 1,
+      slug: "linkedin",
+      name: "LinkedIn",
+      description: "Verify your LinkedIn profile and publish or delete personal LinkedIn posts with explicit governance.",
+      categories: [
+        "communication"
+      ],
+      featured: false,
+      availability: {
+        available: true
+      },
+      branding: {
+        logoUrl: "/brands/apps/linkedin.svg"
+      },
+      urlPatterns: [
+        "https://www.linkedin.com/*",
+        "https://api.linkedin.com/*"
+      ],
+      docsUrl: "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "managed",
+          label: "Sign in with LinkedIn",
+          transport: "rest_api",
+          auth: "oauth",
+          ownershipModes: [
+            "platform_shared"
+          ],
+          oauthStrategy: "paperclip_cloud_connector",
+          connectorProfile: "linkedin.share",
+          grantKinds: [
+            "user"
+          ],
+          whenToUse: "Connect your personal LinkedIn account with Paperclip's managed LinkedIn app.",
+          defaults: {
+            serverUrl: "https://api.linkedin.com",
+            scopesHint: [
+              "openid",
+              "profile",
+              "email",
+              "w_member_social"
+            ]
+          },
+          guidanceMd: "Sign in to LinkedIn to verify your profile and allow agents to publish or delete personal posts under your account. Standard self-serve LinkedIn tokens expire every 60 days and require reconnecting. Company Page management, post reading, and DMs are not included in v1.",
+          warnings: [
+            "LinkedIn posts are public external broadcasts under your personal profile. Keep publish and delete actions governed.",
+            "Standard self-serve LinkedIn OAuth access tokens expire after 60 days without a refresh token; reconnect when expired."
+          ],
+          consoleLinks: {
+            docs: "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin"
+          },
+          riskTier: "S4"
+        },
+        {
+          key: "oauth-own-app",
+          label: "Use your own OAuth app",
+          transport: "rest_api",
+          auth: "oauth",
+          ownershipModes: [
+            "customer"
+          ],
+          oauthClientSecretRequired: true,
+          grantKinds: [
+            "user"
+          ],
+          whenToUse: "Register your own LinkedIn Developer App with Sign In with LinkedIn (OIDC) and Share on LinkedIn enabled, then enter its client ID and secret.",
+          defaults: {
+            serverUrl: "https://api.linkedin.com",
+            authorizationEndpoint: "https://www.linkedin.com/oauth/v2/authorization",
+            tokenEndpoint: "https://www.linkedin.com/oauth/v2/accessToken",
+            scopesHint: [
+              "openid",
+              "profile",
+              "email",
+              "w_member_social"
+            ]
+          },
+          guidanceMd: "Create an app in the LinkedIn Developer Portal, enable the 'Sign In with LinkedIn using OpenID Connect' and 'Share on LinkedIn' products, and register Paperclip's exact callback URL under Auth \u2192 OAuth 2.0 settings.",
+          warnings: [
+            "LinkedIn posts are public external broadcasts under your personal profile. Keep publish and delete actions governed.",
+            "Standard self-serve LinkedIn OAuth access tokens expire after 60 days without a refresh token; reconnect when expired."
+          ],
+          consoleLinks: {
+            register: "https://www.linkedin.com/developers/apps",
+            docs: "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin"
+          },
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/app-definitions/monday.json
 var monday_default;
 var init_monday = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/monday.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/monday.json"() {
     monday_default = {
       schemaVersion: 1,
       slug: "monday",
@@ -34185,10 +34287,71 @@ var init_monday = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/app-definitions/okara.json
+var okara_default;
+var init_okara = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/okara.json"() {
+    okara_default = {
+      schemaVersion: 1,
+      slug: "okara",
+      name: "Okara",
+      description: "Run SEO and AI visibility audits, find Reddit threads, and draft marketing posts and campaigns with Okara AI CMO.",
+      categories: [
+        "analytics",
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/okara.svg",
+        darkLogoUrl: "/brands/apps/okara-dark.svg"
+      },
+      urlPatterns: [
+        "https://okara.ai/api/mcp*",
+        "https://okara.ai/*"
+      ],
+      docsUrl: "https://okara.ai/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with Okara",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for Okara's hosted MCP server.",
+          defaults: {
+            serverUrl: "https://okara.ai/api/mcp",
+            scopesHint: [
+              "mcp:read",
+              "mcp:write"
+            ]
+          },
+          guidanceMd: "Sign in to Okara and approve read and draft access for your projects. Paperclip requests mcp:read and mcp:write by default so agents can run audits and prepare drafts without external publishing or paid ad spend.",
+          warnings: [
+            "The connection reaches every Okara project owned by or shared with the signed-in user.",
+            "External publishing (mcp:publish) and paid ad spend (mcp:spend) are omitted from the default OAuth request. New connections start write and destructive actions on Ask first, and newly added tools are quarantined on refresh until reviewed."
+          ],
+          consoleLinks: {
+            docs: "https://okara.ai/mcp"
+          },
+          riskTier: "S3",
+          capabilityProfile: {
+            key: "write",
+            label: "Read and draft",
+            description: "Inspect SEO, GEO, and Reddit opportunities and draft content or paused campaigns without requesting external publishing or paid ad spend scopes."
+          }
+        }
+      ]
+    };
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/app-definitions/paperclip-notebook.json
 var paperclip_notebook_default;
 var init_paperclip_notebook = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/paperclip-notebook.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/paperclip-notebook.json"() {
     paperclip_notebook_default = {
       schemaVersion: 1,
       slug: "paperclip-notebook",
@@ -34242,10 +34405,221 @@ var init_paperclip_notebook = __esm({
   }
 });
 
+// node_modules/@paperclipai/shared/dist/app-definitions/spreadjam.json
+var spreadjam_default;
+var init_spreadjam = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/spreadjam.json"() {
+    spreadjam_default = {
+      schemaVersion: 1,
+      slug: "spreadjam",
+      name: "SpreadJam",
+      description: "Track AI search visibility across ChatGPT, Gemini, and Perplexity, inspect prompts and citations, and run AEO actions in Jam.",
+      categories: [
+        "analytics",
+        "content"
+      ],
+      featured: false,
+      branding: {
+        logoUrl: "/brands/apps/spreadjam.svg"
+      },
+      urlPatterns: [
+        "https://api.spreadjam.com/*",
+        "https://www.spreadjam.com/*",
+        "https://app.spreadjam.com/*"
+      ],
+      docsUrl: "https://docs.spreadjam.com/api-reference/mcp",
+      redirectConstraints: "https-or-loopback-http",
+      reviewedTools: {
+        reviewedAt: "2026-12-05",
+        sourceUrl: "https://api.spreadjam.com/openapi.json",
+        read: [
+          "get_action",
+          "get_analytics_overview",
+          "get_billing",
+          "get_brand",
+          "get_content",
+          "get_content_revision",
+          "get_credits",
+          "get_me",
+          "get_opportunity",
+          "get_opportunity_brief",
+          "get_pricing",
+          "get_project",
+          "get_prompt",
+          "get_prompt_cap",
+          "get_prompt_suggestion",
+          "get_research",
+          "get_research_report",
+          "get_site_change",
+          "get_support_request",
+          "get_visibility_run",
+          "list_actions",
+          "list_analytics_metrics",
+          "list_answers",
+          "list_api_keys",
+          "list_brand_competitors",
+          "list_content",
+          "list_content_deliveries",
+          "list_content_destinations",
+          "list_content_publications",
+          "list_content_revisions",
+          "list_destinations",
+          "list_keywords",
+          "list_notification_rules",
+          "list_opportunities",
+          "list_projects",
+          "list_prompt_analytics",
+          "list_prompt_answers",
+          "list_prompt_topics",
+          "list_prompts",
+          "list_support_requests",
+          "list_visibility_runs",
+          "list_webhooks"
+        ],
+        destructive: [
+          "cancel_content_publishing",
+          "cancel_prompt_suggestion",
+          "configure_destination_github",
+          "create_action_execution",
+          "create_plan_batch",
+          "create_research_request",
+          "create_site_change_pull_request",
+          "delete_webhook",
+          "discard_content",
+          "discard_site_change",
+          "edit_prompts_bulk",
+          "publish_content",
+          "recalibrate_brand",
+          "regenerate_content",
+          "release_opportunity_claim",
+          "remove_brand_competitor",
+          "remove_destination",
+          "remove_prompt",
+          "remove_prompt_topic",
+          "replace_prompt",
+          "request_content_edit",
+          "request_opportunity_plan",
+          "revoke_api_key",
+          "set_billing_allocations",
+          "unpin_competitors",
+          "update_destination"
+        ],
+        unlisted: "write",
+        quarantineNewEntries: true
+      },
+      agentInstructions: {
+        id: "spreadjam-default-v1",
+        version: 1,
+        text: "Start a SpreadJam session with get_me to confirm the active workspace and projects, then inspect get_analytics_overview, list_prompts (always pass a bounded limit), or list_actions before making changes. Tools that spend credits, publish content, delete records, or change billing allocations are destructive \u2014 verify target projectId and confirm before running them."
+      },
+      methods: [
+        {
+          key: "mcp-oauth",
+          label: "Sign in with SpreadJam",
+          transport: "mcp_remote",
+          auth: "oauth",
+          ownershipModes: [
+            "dcr"
+          ],
+          whenToUse: "Use browser sign-in for SpreadJam's hosted MCP server.",
+          defaults: {
+            serverUrl: "https://api.spreadjam.com/mcp"
+          },
+          tenantFields: [
+            {
+              key: "projectId",
+              label: "Pin to project ID",
+              type: "text",
+              advanced: true,
+              placeholder: "Optional Jam project ID",
+              helperMd: "Optional. Pin every tool call on this connection to one Jam project via X-Jam-Project. Leave blank to pass projectId per call or use the newest active project.",
+              validation: {
+                pattern: "^[A-Za-z0-9_-]+$",
+                maxLength: 128
+              },
+              transport: {
+                location: "header",
+                name: "X-Jam-Project"
+              }
+            }
+          ],
+          guidanceMd: "Sign in to SpreadJam and approve access. The connection inherits the signed-in user's workspace role. Leave Pin to project ID blank to target projects per call, or enter a Jam project ID under Advanced to pin every request.",
+          warnings: [
+            "SpreadJam OAuth does not define narrow scopes: the connection acts with the signed-in user's workspace role.",
+            "Research, publishing, billing allocation, and delete tools can spend workspace credits or modify live content. New connections start write and destructive actions on Ask first, and newly added tools are quarantined on refresh until reviewed."
+          ],
+          consoleLinks: {
+            docs: "https://docs.spreadjam.com/api-reference/mcp",
+            settings: "https://app.spreadjam.com"
+          },
+          riskTier: "S4"
+        },
+        {
+          key: "mcp-api-key",
+          label: "Use a SpreadJam API key",
+          transport: "mcp_remote",
+          auth: "api_key",
+          ownershipModes: [
+            "customer"
+          ],
+          whenToUse: "Use a workspace API key from SpreadJam Settings \u2192 Developer for unattended access.",
+          defaults: {
+            serverUrl: "https://api.spreadjam.com/mcp"
+          },
+          tenantFields: [
+            {
+              key: "projectId",
+              label: "Pin to project ID",
+              type: "text",
+              advanced: true,
+              placeholder: "Optional Jam project ID",
+              helperMd: "Optional. Pin every tool call on this connection to one Jam project via X-Jam-Project. Leave blank to pass projectId per call or use the newest active project.",
+              validation: {
+                pattern: "^[A-Za-z0-9_-]+$",
+                maxLength: 128
+              },
+              transport: {
+                location: "header",
+                name: "X-Jam-Project"
+              }
+            }
+          ],
+          credentialFields: [
+            {
+              key: "authorization",
+              label: "SpreadJam API key",
+              type: "password",
+              required: true,
+              placeholder: "sk_...",
+              secret: true,
+              helperMd: "Create a workspace API key in SpreadJam under Settings \u2192 Developer \u2192 Create API key (keys start with sk_ and are shown once). Keys act with their creator's workspace role on live data; Paperclip cannot narrow an existing key. Keep publishing, deleting, and credit-spending tools on Ask first before agents run unattended."
+            }
+          ],
+          keyPlacement: {
+            location: "header",
+            name: "Authorization",
+            prefix: "Bearer "
+          },
+          guidanceMd: "Create an API key in SpreadJam under Settings \u2192 Developer \u2192 Create API key, then paste the sk_... key here. Keys act with their creator's workspace role and are shown once.",
+          warnings: [
+            "SpreadJam API keys reach live workspace data under their creator's role; there are no test keys.",
+            "Research, publishing, billing allocation, and delete tools can spend workspace credits or modify live content. New connections start write and destructive actions on Ask first, and newly added tools are quarantined on refresh until reviewed."
+          ],
+          consoleLinks: {
+            docs: "https://docs.spreadjam.com/onboard-with-your-agent/other-clients",
+            keys: "https://app.spreadjam.com"
+          },
+          riskTier: "S4"
+        }
+      ]
+    };
+  }
+});
+
 // node_modules/@paperclipai/shared/dist/app-definitions/unikraft.json
 var unikraft_default;
 var init_unikraft = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/unikraft.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/unikraft.json"() {
     unikraft_default = {
       schemaVersion: 1,
       slug: "unikraft",
@@ -34347,7 +34721,7 @@ var init_unikraft = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions/speko.json
 var speko_default;
 var init_speko = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions/speko.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions/speko.json"() {
     speko_default = {
       schemaVersion: 1,
       slug: "speko",
@@ -34410,7 +34784,7 @@ var init_speko = __esm({
 // node_modules/@paperclipai/shared/dist/app-definitions.generated.js
 var APP_DEFINITIONS;
 var init_app_definitions_generated = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/app-definitions.generated.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/app-definitions.generated.js"() {
     init_agentmail();
     init_zapier();
     init_arcade();
@@ -34510,21 +34884,24 @@ var init_app_definitions_generated = __esm({
     init_openai();
     init_openrouter();
     init_xai();
-    init_antigravity();
     init_bedrock();
     init_responses_api();
     init_messages_api();
     init_chat_completions_api();
     init_local();
     init_password();
+    init_antigravity();
     init_aws();
     init_daytona();
     init_github_copilot();
+    init_linkedin();
     init_monday();
+    init_okara();
     init_paperclip_notebook();
+    init_spreadjam();
     init_unikraft();
     init_speko();
-    APP_DEFINITIONS = [agentmail_default, zapier_default, arcade_default, executor_default, railway_default, github_default, github_code_review_bot_default, slack_default, microsoft_teams_default, imessage_photon_default, telegram_default, discord_default, notion_default, posthog_default, linear_default, context7_default, shopify_default, composio_default, oauth_generic_default, api_key_generic_default, sentry_default, vercel_default, enterpret_default, anthropic_default, browser_use_cloud_default, cognee_default, jira_default, airtable_default, beehiiv_default, bitly_default, candid_default, cloudflare_default, cloudinary_default, coda_default, hugging_face_default, kernel_default, local_falcon_default, make_default, manufact_default, miro_default, netlify_default, oreilly_default, planetscale_default, resend_default, ticktick_default, todoist_default, webflow_default, wix_default, brex_default, clickhouse_default, egnyte_default, embat_default, mixpanel_default, postman_default, razorpay_default, sanity_default, stripe_default, supabase_default, ticket_tailor_default, asana_default, box_default, mem0_default, pagerduty_default, similarweb_default, xero_default, youcom_default, fireflies_default, zep_default, supermemory_default, honcho_default, neon_default, superagent_default, telem_default, gauge_default, tavily_default, calendly_default, exa_default, firecrawl_default, parallel_search_default, windsor_ai_default, gsc_wizard_default, clickup_default, klaviyo_default, ditto_default, braintrust_default, circleback_default, google_workspace_default, gmail_default, google_drive_default, google_docs_default, google_sheets_default, google_slides_default, google_calendar_default, google_chat_default, google_people_default, google_workspace_search_default, openai_default, openrouter_default, xai_default, antigravity_default, bedrock_default, responses_api_default, messages_api_default, chat_completions_api_default, local_default, password_default, aws_default, daytona_default, github_copilot_default, monday_default, paperclip_notebook_default, unikraft_default, speko_default];
+    APP_DEFINITIONS = [agentmail_default, zapier_default, arcade_default, executor_default, railway_default, github_default, github_code_review_bot_default, slack_default, microsoft_teams_default, imessage_photon_default, telegram_default, discord_default, notion_default, posthog_default, linear_default, context7_default, shopify_default, composio_default, oauth_generic_default, api_key_generic_default, sentry_default, vercel_default, enterpret_default, anthropic_default, browser_use_cloud_default, cognee_default, jira_default, airtable_default, beehiiv_default, bitly_default, candid_default, cloudflare_default, cloudinary_default, coda_default, hugging_face_default, kernel_default, local_falcon_default, make_default, manufact_default, miro_default, netlify_default, oreilly_default, planetscale_default, resend_default, ticktick_default, todoist_default, webflow_default, wix_default, brex_default, clickhouse_default, egnyte_default, embat_default, mixpanel_default, postman_default, razorpay_default, sanity_default, stripe_default, supabase_default, ticket_tailor_default, asana_default, box_default, mem0_default, pagerduty_default, similarweb_default, xero_default, youcom_default, fireflies_default, zep_default, supermemory_default, honcho_default, neon_default, superagent_default, telem_default, gauge_default, tavily_default, calendly_default, exa_default, firecrawl_default, parallel_search_default, windsor_ai_default, gsc_wizard_default, clickup_default, klaviyo_default, ditto_default, braintrust_default, circleback_default, google_workspace_default, gmail_default, google_drive_default, google_docs_default, google_sheets_default, google_slides_default, google_calendar_default, google_chat_default, google_people_default, google_workspace_search_default, openai_default, openrouter_default, xai_default, bedrock_default, responses_api_default, messages_api_default, chat_completions_api_default, local_default, password_default, antigravity_default, aws_default, daytona_default, github_copilot_default, linkedin_default, monday_default, okara_default, paperclip_notebook_default, spreadjam_default, unikraft_default, speko_default];
   }
 });
 
@@ -34534,7 +34911,7 @@ function def(appSlug, serverUrl, scopes, writeTools = []) {
 }
 var auth, SELECTION_ADDED_SCOPES, SERVICE_PROFILES, GOOGLE_WORKSPACE_SUBMITTED_SCOPES, GOOGLE_WORKSPACE_CONNECTOR_PROFILES, one, toolScopes, GOOGLE_WORKSPACE_APP_SLUGS;
 var init_google_workspace_connectors = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/google-workspace-connectors.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/google-workspace-connectors.js"() {
     auth = (scope) => `https://www.googleapis.com/auth/${scope}`;
     SELECTION_ADDED_SCOPES = {
       calendar: { write: [auth("calendar.events.freebusy")] }
@@ -34621,19 +34998,25 @@ var init_google_workspace_connectors = __esm({
 
 // node_modules/@paperclipai/shared/dist/google-sign-in-deployment.js
 var init_google_sign_in_deployment = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/google-sign-in-deployment.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/google-sign-in-deployment.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/github-connectors.js
 var init_github_connectors = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/github-connectors.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/github-connectors.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/asana-connectors.js
 var init_asana_connectors = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/asana-connectors.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/asana-connectors.js"() {
+  }
+});
+
+// node_modules/@paperclipai/shared/dist/linkedin-connectors.js
+var init_linkedin_connectors = __esm({
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/linkedin-connectors.js"() {
   }
 });
 
@@ -34645,7 +35028,7 @@ function isUuidLike(value) {
 }
 var UUID_RE2;
 var init_agent_url_key = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/agent-url-key.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/agent-url-key.js"() {
     UUID_RE2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   }
 });
@@ -34653,7 +35036,7 @@ var init_agent_url_key = __esm({
 // node_modules/@paperclipai/shared/dist/types/search.js
 var COMPANY_SEARCH_SCOPES, COMPANY_SEARCH_SORTS, COMPANY_SEARCH_EXTRACT_SCOPES, COMPANY_SEARCH_EXTRACT_KINDS;
 var init_search = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/types/search.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/types/search.js"() {
     COMPANY_SEARCH_SCOPES = ["all", "issues", "comments", "documents", "artifacts", "agents", "projects"];
     COMPANY_SEARCH_SORTS = ["relevance", "updated", "created", "priority"];
     COMPANY_SEARCH_EXTRACT_SCOPES = ["all", "issues", "comments", "documents"];
@@ -34765,7 +35148,7 @@ function parseUpdatedWithin(value, ctx) {
 }
 var COMPANY_SEARCH_MAX_QUERY_LENGTH, COMPANY_SEARCH_DEFAULT_LIMIT, COMPANY_SEARCH_MAX_LIMIT, COMPANY_SEARCH_MAX_OFFSET, COMPANY_SEARCH_EXTRACT_DEFAULT_LIMIT, COMPANY_SEARCH_EXTRACT_MAX_LIMIT, COMPANY_SEARCH_EXTRACT_MAX_OFFSET, COMPANY_SEARCH_EXTRACT_DEFAULT_MATCHES_PER_ISSUE, COMPANY_SEARCH_EXTRACT_MAX_MATCHES_PER_ISSUE, UPDATED_WITHIN_RE, companySearchQuerySchema, companySearchExtractQuerySchema;
 var init_search2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/search.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/search.js"() {
     init_zod();
     init_constants();
     init_agent_url_key();
@@ -34869,7 +35252,7 @@ function isValidTimeZone(timezone) {
 }
 var statusCardStateSchema, statusCardUpdateKindSchema, statusCardUpdateTriggerSchema, statusCardUpdateStatusSchema, statusCardRefreshTriggersSchema, statusCardRefreshPolicySchema, defaultStatusCardRefreshPolicy, statusCardFingerprintSchema, statusCardSchema, statusCardUpdateChangeSchema, statusCardUpdateSchema, statusCardSummaryRevisionSchema, listStatusCardsQuerySchema, createStatusCardSchema, patchStatusCardSchema, refreshStatusCardSchema, writeStatusCardQuerySchema, writeStatusCardSummarySchema;
 var init_status_card = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/status-card.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/status-card.js"() {
     init_zod();
     init_search2();
     statusCardStateSchema = external_exports.enum(["compiling", "active", "error", "paused_budget", "paused_hours"]);
@@ -35026,7 +35409,7 @@ var init_status_card = __esm({
 // node_modules/@paperclipai/shared/dist/validators/json-schema.js
 var jsonSchemaSchema;
 var init_json_schema2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/json-schema.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/json-schema.js"() {
     init_zod();
     jsonSchemaSchema = external_exports.record(external_exports.string(), external_exports.unknown()).refine((val) => {
       if (Object.keys(val).length === 0)
@@ -35039,7 +35422,7 @@ var init_json_schema2 = __esm({
 // node_modules/@paperclipai/shared/dist/connection-instructions.js
 var CONNECTION_INSTRUCTIONS_MAX_LENGTH, connectionInstructionTemplateSchema, connectionAgentInstructionsSchema;
 var init_connection_instructions = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/connection-instructions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/connection-instructions.js"() {
     init_zod();
     CONNECTION_INSTRUCTIONS_MAX_LENGTH = 2e3;
     connectionInstructionTemplateSchema = external_exports.object({
@@ -35061,7 +35444,7 @@ var init_connection_instructions = __esm({
 // node_modules/@paperclipai/shared/dist/ai-provider-routing.js
 var aiProviderRoutingSchema;
 var init_ai_provider_routing = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/ai-provider-routing.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/ai-provider-routing.js"() {
     init_zod();
     aiProviderRoutingSchema = external_exports.object({
       kind: external_exports.enum(["openrouter", "bedrock", "gateway", "local"]),
@@ -35101,9 +35484,9 @@ var init_ai_provider_routing = __esm({
 });
 
 // node_modules/@paperclipai/shared/dist/ai-connections.js
-var connectionPurposeTransportSchema, AI_PROVIDERS, aiProviderSchema, aiAuthMethodSchema, requirement, aiConnectionBindingSchema, aiConnectionMetadataSchema, AI_CONNECTION_CAPABILITIES, createAiConnectionSchema, aiConnectionLoginIntentSchema, localAiConnectionSchema, localAiLoginStartSchema, LOCAL_AI_LOGIN_CODE_MAX_LENGTH, LOCAL_AI_LOGIN_CODE_DISALLOWED_CHAR, localAiLoginCodeSchema, submitLocalAiLoginCodeSchema;
+var connectionPurposeTransportSchema, AI_PROVIDERS, aiProviderSchema, aiAuthMethodSchema, requirement, aiConnectionBindingSchema, aiConnectionMetadataSchema, OPENCODE_PROVIDER_CREDENTIAL_ENV_KEYS, OPENCODE_CREDENTIAL_ENV_KEYS, AI_CONNECTION_CAPABILITIES, createAiConnectionSchema, aiConnectionLoginIntentSchema, localAiConnectionSchema, localAiLoginStartSchema, LOCAL_AI_LOGIN_CODE_MAX_LENGTH, LOCAL_AI_LOGIN_CODE_DISALLOWED_CHAR, localAiLoginCodeSchema, submitLocalAiLoginCodeSchema;
 var init_ai_connections = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/ai-connections.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/ai-connections.js"() {
     init_zod();
     init_ai_provider_routing();
     connectionPurposeTransportSchema = external_exports.discriminatedUnion("connectionPurpose", [
@@ -35155,13 +35538,23 @@ var init_ai_connections = __esm({
       }).strict()
     ]);
     aiConnectionMetadataSchema = external_exports.object({ ...requirement, routing: aiProviderRoutingSchema.optional() }).strict();
+    OPENCODE_PROVIDER_CREDENTIAL_ENV_KEYS = {
+      openrouter: ["OPENROUTER_API_KEY"],
+      google: ["GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_API_KEY"],
+      anthropic: ["ANTHROPIC_API_KEY"],
+      openai: ["OPENAI_API_KEY"],
+      xai: ["XAI_API_KEY"],
+      groq: ["GROQ_API_KEY"],
+      opencode: ["OPENCODE_API_KEY"]
+    };
+    OPENCODE_CREDENTIAL_ENV_KEYS = Object.values(OPENCODE_PROVIDER_CREDENTIAL_ENV_KEYS).flat();
     AI_CONNECTION_CAPABILITIES = {
       github: {
         name: "GitHub Copilot",
         methods: { api_key: { adapters: ["copilot_runtime"], envKey: "COPILOT_GITHUB_TOKEN" } }
       },
       google: { name: "Google", methods: {
-        api_key: { adapters: ["gemini_local", "pi_local", "antigravity_runtime"], envKey: "GEMINI_API_KEY" },
+        api_key: { adapters: ["gemini_local", "pi_local", "opencode_local", "antigravity_runtime"], envKey: "GEMINI_API_KEY" },
         subscription: { adapters: ["antigravity_runtime"], envKey: "GEMINI_HOME" }
       } },
       anthropic: {
@@ -35171,14 +35564,14 @@ var init_ai_connections = __esm({
             adapters: ["claude_local"],
             envKey: "CLAUDE_CODE_OAUTH_TOKEN"
           },
-          api_key: { adapters: ["claude_local", "pi_local"], envKey: "ANTHROPIC_API_KEY" }
+          api_key: { adapters: ["claude_local", "pi_local", "opencode_local"], envKey: "ANTHROPIC_API_KEY" }
         }
       },
       openai: {
         name: "OpenAI",
         methods: {
           subscription: { adapters: ["codex_local"], envKey: "CODEX_HOME" },
-          api_key: { adapters: ["codex_local", "pi_local"], envKey: "OPENAI_API_KEY" }
+          api_key: { adapters: ["codex_local", "pi_local", "opencode_local"], envKey: "OPENAI_API_KEY" }
         }
       },
       openrouter: {
@@ -35191,7 +35584,7 @@ var init_ai_connections = __esm({
         name: "Grok",
         methods: {
           subscription: { adapters: ["grok_local"], envKey: "GROK_HOME" },
-          api_key: { adapters: ["grok_local"], envKey: "XAI_API_KEY" }
+          api_key: { adapters: ["grok_local", "opencode_local"], envKey: "XAI_API_KEY" }
         }
       }
     };
@@ -35258,7 +35651,7 @@ function isRemoteMcpConnectorMethod(provider, method) {
 }
 var REMOTE_MCP_CONNECTOR_METHODS;
 var init_remote_mcp_connectors = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/remote-mcp-connectors.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/remote-mcp-connectors.js"() {
     REMOTE_MCP_CONNECTOR_METHODS = {
       zapier: "generated-url",
       arcade: "mcp",
@@ -35317,7 +35710,7 @@ function mcpRemoteHeaderNameFromConfigPath(configPath) {
 }
 var HTTP_TOKEN_PATTERN, MAX_HEADER_NAME_LENGTH, MAX_HEADER_VALUE_LENGTH, FORBIDDEN_HEADER_NAMES, FORBIDDEN_HEADER_PREFIXES, OK;
 var init_mcp_remote_headers = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/mcp-remote-headers.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/mcp-remote-headers.js"() {
     HTTP_TOKEN_PATTERN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
     MAX_HEADER_NAME_LENGTH = 128;
     MAX_HEADER_VALUE_LENGTH = 8192;
@@ -35401,9 +35794,9 @@ function rejectUnsafeHeaderCredentials(credentialValues, ctx, path2) {
     }
   }
 }
-var toolApplicationTypeSchema, toolApplicationStatusSchema, toolConnectionTransportSchema, toolConnectionPurposeSchema, toolConnectionAuthKindSchema, toolConnectionOwnershipSchema, toolConnectionCredentialSourceSchema, vercelConnectCredentialSummarySchema, vercelConnectGrantSummarySchema, connectionGrantKindSchema, connectionGrantStatusSchema, createConnectionGrantDelegationSchema, DEDICATED_ACCOUNT_SHARE_LIMIT, replaceDedicatedAccountAgentsSchema, toolConnectionCredentialPolicySchema, toolConnectionStatusSchema, toolConnectionInstallTargetTypeSchema, toolCredentialPlacementSchema, toolConnectionKindSchema, toolConnectionHealthStatusSchema, toolCatalogEntryKindSchema, toolCatalogEntryStatusSchema, toolRiskLevelSchema, toolProfileStatusSchema, toolProfileDefaultActionSchema, toolProfileEntrySelectorTypeSchema, toolProfileEntryEffectSchema, toolProfileBindingTargetTypeSchema, toolPolicyTypeSchema, toolPolicyDecisionSchema, toolInvocationStatusSchema, toolInvocationApprovalStateSchema, toolMcpGatewayStatusSchema, toolMcpGatewayDefaultProfileModeSchema, toolMcpGatewayContextScopeTypeSchema, toolMcpGatewayTokenSubjectTypeSchema, toolMcpGatewayTokenActionSchema, toolActionRequestStatusSchema, toolAuditEventTypeSchema, toolAuditOutcomeSchema, toolRuntimeKindSchema, toolRuntimeSlotStatusSchema, toolRateLimitWindowKindSchema, safeKeyPattern, sensitiveConfigKeyPattern, toolCredentialSecretRefSchema, mcpConnectionCredentialRefSchema, toolTransportConfigSchema, toolRedactedValueSummarySchema, createToolApplicationSchema, updateToolApplicationSchema, createToolConnectionSchema, updateToolConnectionSchema, connectionGrantSchema, putToolConnectionInstallsSchema, replaceConnectionGrantMembersSchema, connectionTokenIssuancePathSchema, connectionTokenScopeSchema, connectionTokenSubjectSchema, connectionTokenRequestSchema, startConnectionAuthorizationSchema, envKeyPattern, toolStdioTemplateToolSchema, createToolStdioCommandTemplateSchema, disableToolStdioCommandTemplateSchema, GENERIC_MCP_AUTH_MODES, genericMcpAuthModeSchema, genericMcpOAuthClientSchema, MACHINE_SIGN_IN_METHODS, machineSignInMethodSchema, machineSignInScopesSchema, createMachineSignInSchema, testMachineSignInSchema, rotateMachineSignInSchema, googleWorkspaceServiceSelectionSchema, connectToolAppSchema, reconnectToolAppSchema, finishToolAppSchema, finalizeOAuthAccessSchema, startToolOAuthSchema, upsertToolCatalogEntrySchema, createToolProfileSchema, updateToolProfileSchema, createToolProfileEntrySchema, createToolProfileEntryForProfileSchema, updateToolProfileEntrySchema, createToolProfileWithEntriesSchema, duplicateToolProfileSchema, updateToolProfileWithEntriesSchema, reviewToolProfileNewToolsSchema, deleteToolProfileSchema, createToolProfileBindingSchema, createToolProfileBindingForProfileSchema, unbindToolProfileBindingSchema, headerNameSchema, toolMcpGatewayAuthConfigSchema, toolMcpGatewayHeaderPolicySchema, toolMcpGatewayMetadataPolicySchema, toolMcpGatewayOnDemandToolsConfigSchema, createToolMcpGatewaySchema, updateToolMcpGatewaySchema, createToolMcpGatewayTokenSchema, argumentConditionSchema, timeWindowConditionSchema, actorConditionSchema, contextConditionSchema, credentialScopeConditionSchema, toolPolicyConditionsSchema, createToolPolicySchema, updateToolPolicySchema, reorderToolPoliciesSchema, duplicateToolPolicySchema, createToolInvocationSchema, createToolActionRequestSchema, toolConnectionTestCallSchema, importMcpJsonSchema, toolAccessSelectorSchema, toolRateLimitRuleSchema, toolTrustRuleArgumentFiltersSchema, toolTrustRuleScopeSchema, toolTrustRuleBatchApprovalSchema, createToolTrustRuleFromActionRequestSchema, revokeToolTrustRuleSchema, toolPolicyTestRequestSchema;
+var toolApplicationTypeSchema, toolApplicationStatusSchema, toolConnectionTransportSchema, toolConnectionPurposeSchema, toolConnectionAuthKindSchema, toolConnectionOwnershipSchema, toolConnectionCredentialSourceSchema, vercelConnectCredentialSummarySchema, vercelConnectGrantSummarySchema, connectionGrantKindSchema, connectionGrantStatusSchema, createConnectionGrantDelegationSchema, DEDICATED_ACCOUNT_SHARE_LIMIT, replaceDedicatedAccountAgentsSchema, toolConnectionCredentialPolicySchema, toolConnectionStatusSchema, toolConnectionInstallTargetTypeSchema, toolCredentialPlacementSchema, toolConnectionKindSchema, toolConnectionHealthStatusSchema, toolCatalogEntryKindSchema, toolCatalogEntryStatusSchema, toolRiskLevelSchema, toolProfileStatusSchema, toolProfileDefaultActionSchema, toolProfileEntrySelectorTypeSchema, toolProfileEntryEffectSchema, toolProfileBindingTargetTypeSchema, toolPolicyTypeSchema, toolPolicyDecisionSchema, toolInvocationStatusSchema, toolInvocationApprovalStateSchema, toolMcpGatewayStatusSchema, toolMcpGatewayDefaultProfileModeSchema, toolMcpGatewayContextScopeTypeSchema, toolMcpGatewayTokenSubjectTypeSchema, toolMcpGatewayTokenActionSchema, toolActionRequestStatusSchema, toolAuditEventTypeSchema, toolAuditOutcomeSchema, toolRuntimeKindSchema, toolRuntimeSlotStatusSchema, toolRateLimitWindowKindSchema, safeKeyPattern, sensitiveConfigKeyPattern, toolCredentialSecretRefSchema, mcpConnectionCredentialRefSchema, toolTransportConfigSchema, toolRedactedValueSummarySchema, createToolApplicationSchema, updateToolApplicationSchema, createToolConnectionSchema, updateToolConnectionSchema, connectionGrantSchema, putToolConnectionInstallsSchema, replaceConnectionGrantMembersSchema, connectionTokenIssuancePathSchema, connectionTokenScopeSchema, connectionTokenSubjectSchema, connectionTokenRequestSchema, startConnectionAuthorizationSchema, envKeyPattern, toolStdioTemplateToolSchema, createToolStdioCommandTemplateSchema, disableToolStdioCommandTemplateSchema, GENERIC_MCP_AUTH_MODES, genericMcpAuthModeSchema, genericMcpOAuthClientSchema, MACHINE_SIGN_IN_METHODS, machineSignInMethodSchema, machineSignInScopesSchema, createMachineSignInSchema, testMachineSignInSchema, rotateMachineSignInSchema, googleWorkspaceServiceSelectionSchema, connectToolAppSchema, probeGenericMcpSchema, reconnectToolAppSchema, finishToolAppSchema, finalizeOAuthAccessSchema, startToolOAuthSchema, upsertToolCatalogEntrySchema, createToolProfileSchema, updateToolProfileSchema, createToolProfileEntrySchema, createToolProfileEntryForProfileSchema, updateToolProfileEntrySchema, createToolProfileWithEntriesSchema, duplicateToolProfileSchema, updateToolProfileWithEntriesSchema, reviewToolProfileNewToolsSchema, deleteToolProfileSchema, createToolProfileBindingSchema, createToolProfileBindingForProfileSchema, unbindToolProfileBindingSchema, headerNameSchema, toolMcpGatewayAuthConfigSchema, toolMcpGatewayHeaderPolicySchema, toolMcpGatewayMetadataPolicySchema, toolMcpGatewayOnDemandToolsConfigSchema, createToolMcpGatewaySchema, updateToolMcpGatewaySchema, createToolMcpGatewayTokenSchema, argumentConditionSchema, timeWindowConditionSchema, actorConditionSchema, contextConditionSchema, credentialScopeConditionSchema, toolPolicyConditionsSchema, createToolPolicySchema, updateToolPolicySchema, reorderToolPoliciesSchema, duplicateToolPolicySchema, createToolInvocationSchema, createToolActionRequestSchema, toolConnectionTestCallSchema, importMcpJsonSchema, toolAccessSelectorSchema, toolRateLimitRuleSchema, toolTrustRuleArgumentFiltersSchema, toolTrustRuleScopeSchema, toolTrustRuleBatchApprovalSchema, createToolTrustRuleFromActionRequestSchema, revokeToolTrustRuleSchema, toolPolicyTestRequestSchema;
 var init_tool_access = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/tool-access.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/tool-access.js"() {
     init_connection_instructions();
     init_remote_mcp_connectors();
     init_app_definitions_generated();
@@ -35754,6 +36147,9 @@ var init_tool_access = __esm({
         ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["vercelConnect"], message: "Vercel connector metadata requires the vercel_connect credential source" });
       }
     }).refine((value) => Boolean(value.galleryKey) || Boolean(value.link), { message: "Provide a galleryKey or link" });
+    probeGenericMcpSchema = external_exports.object({
+      link: external_exports.string().trim().url().max(2e3)
+    });
     reconnectToolAppSchema = external_exports.object({
       credentialValues: external_exports.record(external_exports.string().trim().min(1).max(200), external_exports.string().min(1))
     });
@@ -36179,7 +36575,7 @@ var init_tool_access = __esm({
 // node_modules/@paperclipai/shared/dist/types/chat-github.js
 var GITHUB_REVIEW_EVENTS;
 var init_chat_github = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/types/chat-github.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/types/chat-github.js"() {
     GITHUB_REVIEW_EVENTS = [
       "opened",
       "synchronize",
@@ -36194,7 +36590,7 @@ var init_chat_github = __esm({
 // node_modules/@paperclipai/shared/dist/validators/chat-github.js
 var githubIdSchema, githubCommitSchema, shortList, prompts, githubReviewPolicySchema, person, githubAllowedPersonSchema, githubChatConfigurationSchema, updateGitHubChatConfigurationSchema, githubReviewAssessmentSchema;
 var init_chat_github2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/chat-github.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/chat-github.js"() {
     init_zod();
     init_chat_github();
     githubIdSchema = external_exports.string().regex(/^[1-9][0-9]{0,19}$/);
@@ -36322,7 +36718,7 @@ var init_chat_github2 = __esm({
 // node_modules/@paperclipai/shared/dist/validators/chat-channels.js
 var chatExecutionDefaultsSchema, chatProviderSchema, chatEndpointStatusSchema, chatConcurrencyPolicySchema, chatEventKindSchema, chatDeliveryStateSchema, chatPublicationStateSchema, chatPrincipalKindSchema, chatIdentityLinkStatusSchema, chatResourceAvailabilitySchema, microsoftTeamsCredentialIdSchema, chatEndpointCredentialsSchema, slackAppConfigurationSchema, createChatEndpointSchema, updateChatEndpointSchema, photonProjectIdSchema, photonLineIdSchema, photonChannelConfigurationSchema, inspectPhotonProjectSchema, configureChatEndpointSchema, replaceChatEndpointResourcesSchema, gitHubRepositoryPageQuerySchema, toggleAllGitHubRepositoriesSchema, publishChatCommentSchema, publishChatBoardMessageSchema, publishChatPublicationSchema, resolveChatPublicationSchema, resolveChatActionSchema, createChatIdentityLinkIntentSchema, confirmChatIdentityLinkSchema, replayChatDeliverySchema, chatPublicEndpointIdSchema;
 var init_chat_channels2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/chat-channels.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/chat-channels.js"() {
     init_zod();
     init_text();
     init_task_workspace();
@@ -36477,19 +36873,19 @@ var init_chat_channels2 = __esm({
 
 // node_modules/@paperclipai/shared/dist/types/email.js
 var init_email = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/types/email.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/types/email.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/types/skill-source.js
 var init_skill_source = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/types/skill-source.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/types/skill-source.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/types/task-workspace.js
 var init_task_workspace2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/types/task-workspace.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/types/task-workspace.js"() {
   }
 });
 
@@ -36530,7 +36926,7 @@ function normalizeCents(value) {
 }
 var MONEY_SCALE, MAX_MONEY_UNITS;
 var init_money = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/money.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/money.js"() {
     MONEY_SCALE = 10000000n;
     MAX_MONEY_UNITS = 10n ** 24n - 1n;
   }
@@ -36539,7 +36935,7 @@ var init_money = __esm({
 // node_modules/@paperclipai/shared/dist/accounting.js
 var exactCentsSchema, pricingProvenanceSchema, importBillingInvoiceSchema, adjustCostSchema, repairAccountingSchema, retryAccountingSchema, importProviderCostsSchema;
 var init_accounting = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/accounting.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/accounting.js"() {
     init_zod();
     init_money();
     exactCentsSchema = external_exports.union([external_exports.string().max(160), external_exports.number().finite()]).transform((value, ctx) => {
@@ -36647,7 +37043,7 @@ function rejectUnsafeVaultAddress(value, ctx) {
 }
 var secretKeySchema, secretVersionSelectorSchema, creatableSecretStatusSchema, envBindingPlainSchema, envBindingSecretRefSchema, envBindingUserSecretRefSchema, envBindingSchema, envConfigSchema, createSecretSchema, rotateSecretSchema, updateSecretSchema, secretBindingTargetSchema, createSecretBindingSchema, createUserSecretDefinitionSchema, updateUserSecretDefinitionSchema, createUserSecretValueSchema, updateUserSecretValueSchema, rotateUserSecretValueSchema, createUserSecretDeclarationSchema, safeShortText, optionalSafeShortText, deniedProviderConfigKeyPattern, localEncryptedProviderConfigSchema, awsSecretsManagerProviderConfigSchema, gcpSecretManagerProviderConfigSchema, vaultAddressSchema, vaultProviderConfigSchema, secretProviderConfigPayloadSchema, createSecretProviderConfigSchema, updateSecretProviderConfigSchema, remoteSecretImportPreviewSchema, secretProviderConfigDiscoveryPreviewSchema, remoteSecretImportSelectionSchema, remoteSecretImportSchema;
 var init_secret = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/secret.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/secret.js"() {
     init_zod();
     init_constants();
     secretKeySchema = external_exports.string().trim().min(1).max(120).regex(/^[a-zA-Z0-9_.-]+$/);
@@ -36952,7 +37348,7 @@ var init_secret = __esm({
 // node_modules/@paperclipai/shared/dist/agent-appearance.js
 var AGENT_PALETTE_IDS, agentAppearanceSchema;
 var init_agent_appearance = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/agent-appearance.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/agent-appearance.js"() {
     init_zod();
     AGENT_PALETTE_IDS = ["bubblegum-sky", "pink-lemonade", "orchid-peach", "coral-mint", "lime-lagoon", "arctic-blue", "solar-flare", "violet-ember", "deep-tide", "coral-current", "golden-hour", "tangerine-cobalt", "electric-grove", "flamingo-jade", "cherry-pop", "turquoise-cherry", "ultraviolet-tide"];
     agentAppearanceSchema = external_exports.object({
@@ -36968,7 +37364,7 @@ var init_agent_appearance = __esm({
 // node_modules/@paperclipai/shared/dist/validators/adapter-skills.js
 var agentSkillStateSchema, agentSkillOriginSchema, agentSkillSyncModeSchema, agentSkillAssignmentModeSchema, agentDesiredSkillEntrySchema, agentDesiredSkillSelectionSchema, agentSkillEntrySchema, agentSkillSnapshotSchema, agentSkillSyncSchema;
 var init_adapter_skills = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/adapter-skills.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/adapter-skills.js"() {
     init_zod();
     agentSkillStateSchema = external_exports.enum([
       "available",
@@ -37036,7 +37432,7 @@ var init_adapter_skills = __esm({
 // node_modules/@paperclipai/shared/dist/ai-connection-router.js
 var aiConnectionRouterBindingSchema, aiRuntimeConnectionBindingSchema, aiConnectionPoolMemberSchema, aiConnectionPoolConfigSchema;
 var init_ai_connection_router = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/ai-connection-router.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/ai-connection-router.js"() {
     init_zod();
     init_ai_connections();
     aiConnectionRouterBindingSchema = external_exports.object({
@@ -37081,7 +37477,7 @@ var init_ai_connection_router = __esm({
 // node_modules/@paperclipai/shared/dist/agent-interaction-permissions.js
 var AGENT_INTERACTION_PERMISSION_KEYS, shape, patchShape, agentInteractionPermissionsSchema, updateAgentInteractionPermissionsSchema;
 var init_agent_interaction_permissions = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/agent-interaction-permissions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/agent-interaction-permissions.js"() {
     init_zod();
     AGENT_INTERACTION_PERMISSION_KEYS = [
       "canAssignTasksToAgents",
@@ -37106,7 +37502,7 @@ var init_agent_interaction_permissions = __esm({
 // node_modules/@paperclipai/shared/dist/validators/agent.js
 var agentPermissionsSchema, agentInstructionsBundleModeSchema, updateAgentInstructionsBundleSchema, upsertAgentInstructionsFileSchema, restoreAgentInstructionSchema, adapterConfigSchema, createAgentInstructionsBundleSchema, agentRuntimeConfigSchema, createAgentSchema, builtInAgentProvisionSchema, builtInAgentEmptyMutationSchema, builtInAgentResetSchema, createAgentHireSchema, agentRuntimeSettingsPatchSchema, updateAgentSchema, qualifyAgentRunnerSchema, updateAgentInstructionsPathSchema, taskBridgeAgentKeyScopeSchema, standardAgentKeyScopeSchema, skillTestAgentKeyScopeSchema, agentApiKeyScopeSchema, createAgentKeySchema, agentMineInboxQuerySchema, wakeAgentSchema, resetAgentSessionSchema, testAdapterEnvironmentSchema, updateAgentPermissionsSchema, addAgentProjectAccessSchema, resolveAgentInstructionCandidateSchema;
 var init_agent = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/agent.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/agent.js"() {
     init_agent_appearance();
     init_ai_connection_router();
     init_zod();
@@ -37325,6 +37721,7 @@ var init_agent = __esm({
         OPENAI_API_KEY: external_exports.string().max(16384),
         OPENROUTER_API_KEY: external_exports.string().max(16384),
         GEMINI_API_KEY: external_exports.string().max(16384),
+        GOOGLE_GENERATIVE_AI_API_KEY: external_exports.string().max(16384),
         XAI_API_KEY: external_exports.string().max(16384),
         GROQ_API_KEY: external_exports.string().max(16384),
         OPENCODE_API_KEY: external_exports.string().max(16384),
@@ -37401,7 +37798,7 @@ function normalizeSkillPolicySourceLocator(value) {
 }
 var SKILL_POLICY_ACTIONS, SKILL_POLICY_SOURCE_TYPES, skillPolicyActionSchema, skillPolicySourceTypeSchema, skillPolicyEffectSchema, nonEmptyUniqueStrings, skillPolicySourceLocatorSchema, skillPolicySubjectSchema, skillPolicyResourceSelectorSchema, skillPolicyRuleSchema, skillPolicyDocumentSchema, replaceSkillPolicySchema, skillPolicyEvaluationResourceSchema, evaluateSkillPolicySchema;
 var init_skill_policy = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/skill-policy.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/skill-policy.js"() {
     init_zod();
     SKILL_POLICY_ACTIONS = [
       "skills.create",
@@ -37473,7 +37870,7 @@ var init_skill_policy = __esm({
 // node_modules/@paperclipai/shared/dist/validators/provider-trace.js
 var providerTraceDirectionSchema, providerTraceDispositionSchema, providerTraceFieldMappingSchema, providerTraceStatusSchema, sha256DigestSchema, dateValueSchema, providerTraceFrameSchema, providerTraceInterpretationSchema, providerTraceMetadataSchema, runPresentationSourceSchema, runPresentationDecisionSchema;
 var init_provider_trace = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/provider-trace.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/provider-trace.js"() {
     init_zod();
     providerTraceDirectionSchema = external_exports.enum([
       "client_to_provider",
@@ -37577,7 +37974,7 @@ var init_provider_trace = __esm({
 // node_modules/@paperclipai/shared/dist/validators/email.js
 var address, addresses, emailAddressCheckSchema, emailEndpointSetupSchema, emailSendSchema, emailConnectionSchema;
 var init_email2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/email.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/email.js"() {
     init_zod();
     address = external_exports.string().trim().email().max(320);
     addresses = external_exports.array(address).max(50);
@@ -37660,14 +38057,14 @@ function parseGitHubSkillRepositoryUrl(value) {
   }
 }
 var init_github_skill_repository = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/github-skill-repository.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/github-skill-repository.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/validators/skill-source.js
 var repositoryUrl, repoPath, skillSourceDiscoverySchema, skillSourcePreviewSchema, skillSourceCreateSchema, skillSourceSelectionSchema, skillSourceSettingsSchema, skillSourceBranchesQuerySchema, projectSkillSourceAdoptSchema, skillSourceDisconnectSchema;
 var init_skill_source2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/skill-source.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/skill-source.js"() {
     init_zod();
     init_github_skill_repository();
     repositoryUrl = external_exports.string().trim().max(2048).refine((value) => parseGitHubSkillRepositoryUrl(value) !== null, "Enter an HTTPS GitHub repository or branch URL.");
@@ -37716,7 +38113,7 @@ var init_skill_source2 = __esm({
 // node_modules/@paperclipai/shared/dist/validators/agent-commentary.js
 var AGENT_COMMENTARY_MAX_LENGTH, AGENT_COMMENTARY_KINDS, agentCommentaryToolInputSchema, submitAgentCommentarySchema, agentCommentaryQuerySchema;
 var init_agent_commentary = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/agent-commentary.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/agent-commentary.js"() {
     init_zod();
     init_text();
     AGENT_COMMENTARY_MAX_LENGTH = 524288;
@@ -37741,14 +38138,14 @@ var init_agent_commentary = __esm({
 
 // node_modules/@paperclipai/shared/dist/types/voice-sessions.js
 var init_voice_sessions = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/types/voice-sessions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/types/voice-sessions.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/validators/voice-sessions.js
 var startVoiceSessionSchema, voiceCallbackPreferenceSchema, voiceSessionCursorSchema, voicePhoneConfigurationSchema, voiceInboundDecisionSchema;
 var init_voice_sessions2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/validators/voice-sessions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/validators/voice-sessions.js"() {
     init_zod();
     startVoiceSessionSchema = external_exports.object({
       endpointId: external_exports.string().uuid(),
@@ -37769,20 +38166,20 @@ var init_voice_sessions2 = __esm({
 
 // node_modules/@paperclipai/shared/dist/attention-audience.js
 var init_attention_audience = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/attention-audience.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/attention-audience.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/ai-connection-usage.js
 var init_ai_connection_usage = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/ai-connection-usage.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/ai-connection-usage.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/subscriptions.js
 var SUBSCRIPTION_CURRENCIES, subscriptionPriceSchema, mergeSubscriptionsSchema, SUBSCRIPTION_PLANS;
 var init_subscriptions = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/subscriptions.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/subscriptions.js"() {
     init_zod();
     init_accounting();
     SUBSCRIPTION_CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "CHF"];
@@ -37823,7 +38220,7 @@ var init_subscriptions = __esm({
 // node_modules/@paperclipai/shared/dist/announcements.js
 var ANNOUNCEMENT_MANIFEST_MAX_BYTES, ANNOUNCEMENT_IMAGE_MAX_BYTES, ANNOUNCEMENT_ANIMATION_MAX_BYTES, ANNOUNCEMENT_APP_ROUTES, announcementIdSchema, label, httpsUrl, announcementActionSchema, announcementSchema, announcementManifestSchema, dismissAnnouncementSchema;
 var init_announcements = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/announcements.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/announcements.js"() {
     init_zod();
     ANNOUNCEMENT_MANIFEST_MAX_BYTES = 64 * 1024;
     ANNOUNCEMENT_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
@@ -37886,7 +38283,7 @@ var init_announcements = __esm({
 // node_modules/@paperclipai/shared/dist/composio-search-catalog.json
 var composio_search_catalog_default;
 var init_composio_search_catalog = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/composio-search-catalog.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/composio-search-catalog.json"() {
     composio_search_catalog_default = {
       source: "https://docs.composio.dev/toolkits",
       verifiedAt: "2026-09-30",
@@ -39482,7 +39879,7 @@ var init_composio_search_catalog = __esm({
 // node_modules/@paperclipai/shared/dist/arcade-app-catalog.json
 var arcade_app_catalog_default;
 var init_arcade_app_catalog = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/arcade-app-catalog.json"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/arcade-app-catalog.json"() {
     arcade_app_catalog_default = {
       source: "https://docs.arcade.dev/en/resources/integrations",
       verifiedAt: "2026-10-02",
@@ -41108,7 +41505,7 @@ function add(name, slug, aliases, route, category) {
 }
 var SERVICE_IDENTITY_ALIASES, entries, AGGREGATOR_APP_CATALOG, COMPOSIO_APP_TOOLKITS;
 var init_aggregator_app_catalog = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/aggregator-app-catalog.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/aggregator-app-catalog.js"() {
     init_composio_search_catalog();
     init_arcade_app_catalog();
     SERVICE_IDENTITY_ALIASES = /* @__PURE__ */ new Map([
@@ -41144,7 +41541,7 @@ var init_aggregator_app_catalog = __esm({
 // node_modules/@paperclipai/shared/dist/connection-search.js
 var STOP_WORDS, GENERIC_NAMES;
 var init_connection_search = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/connection-search.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/connection-search.js"() {
     STOP_WORDS = new Set("a an and are as at be by can connect connection connections do find for from get help i in is it me my need not of on or our please real service services so some that the their them there this to tool tools use want we with would you your".split(" "));
     GENERIC_NAMES = /* @__PURE__ */ new Set([...STOP_WORDS, "contacts", "email"]);
   }
@@ -41161,7 +41558,7 @@ function supportIdentity(entry) {
 }
 var REVIEWED_AGGREGATOR_SUPPORT, AGGREGATOR_SUPPORT_INDEX, supportIdentities;
 var init_connection_routing = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/connection-routing.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/connection-routing.js"() {
     init_composio_search_catalog();
     init_arcade_app_catalog();
     init_aggregator_app_catalog();
@@ -41385,7 +41782,7 @@ function tool2(name, description, properties, required2, read = false) {
 }
 var BROWSER_USE_IDLE_MS, browserUseViewportPresetSchema, browserUseViewerSchema, browserUseViewportSchema, browserUseSettingsSchema, browserUseControlSchema, session, task, BROWSER_USE_TOOLS;
 var init_browser_use = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/browser-use.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/browser-use.js"() {
     init_zod();
     BROWSER_USE_IDLE_MS = 10 * 60 * 1e3;
     browserUseViewportPresetSchema = external_exports.enum([
@@ -41451,7 +41848,7 @@ var init_browser_use = __esm({
 // node_modules/@paperclipai/shared/dist/public-mcp.js
 var mcpConsentSchema;
 var init_public_mcp = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/public-mcp.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/public-mcp.js"() {
     init_zod();
     mcpConsentSchema = external_exports.object({
       decision: external_exports.enum(["approve", "deny"]),
@@ -41464,14 +41861,14 @@ var init_public_mcp = __esm({
 
 // node_modules/@paperclipai/shared/dist/mcp-setup.js
 var init_mcp_setup = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/mcp-setup.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/mcp-setup.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/customer-success.js
 var MAX_INSPECTION_BYTES;
 var init_customer_success = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/customer-success.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/customer-success.js"() {
     MAX_INSPECTION_BYTES = 1024 * 1024;
   }
 });
@@ -41479,7 +41876,7 @@ var init_customer_success = __esm({
 // node_modules/@paperclipai/shared/dist/decision-models.js
 var updateDecisionModelSchema, instructions, decisionQuestionSchema, decisionRequestSchema;
 var init_decision_models = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/decision-models.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/decision-models.js"() {
     init_zod();
     updateDecisionModelSchema = external_exports.object({
       enabled: external_exports.boolean(),
@@ -41505,7 +41902,7 @@ var init_decision_models = __esm({
 // node_modules/@paperclipai/shared/dist/agent-avatar-upload.js
 var MAX_AGENT_AVATAR_BYTES, setAgentAvatarSchema;
 var init_agent_avatar_upload = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/agent-avatar-upload.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/agent-avatar-upload.js"() {
     init_zod();
     MAX_AGENT_AVATAR_BYTES = 512 * 1024;
     setAgentAvatarSchema = external_exports.object({
@@ -41517,7 +41914,7 @@ var init_agent_avatar_upload = __esm({
 // node_modules/@paperclipai/shared/dist/muse-protocol.js
 var MUSE_PROTOCOL_VERSION, MUSE_CLIENT_VERSION, MUSE_MAX_BODY_BYTES, MUSE_TICKET_TTL_MS, MUSE_ACCESS_TTL_MS, MUSE_REFRESH_INACTIVITY_MS, MUSE_CLEANUP_TTL_MS, id2, boundedId, nativeRequestId, utf8Encoder2, nativeQuestionSet, progressText, envelope, operation, museCommandSchema, museQuerySchema, musePairSchema, museRefreshSchema, museStopBoundarySchema, museCleanupSchema, museDetectorCleanupSchema;
 var init_muse_protocol = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/muse-protocol.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/muse-protocol.js"() {
     init_zod();
     init_issue();
     MUSE_PROTOCOL_VERSION = 1;
@@ -41587,7 +41984,7 @@ var init_muse_protocol = __esm({
 // node_modules/@paperclipai/shared/dist/muse-invitations.js
 var museDetectorCleanupAttestationSchema;
 var init_muse_invitations = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/muse-invitations.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/muse-invitations.js"() {
     init_zod();
     museDetectorCleanupAttestationSchema = external_exports.object({
       bindingId: external_exports.uuid(),
@@ -41611,7 +42008,7 @@ var init_muse_invitations = __esm({
 // node_modules/@paperclipai/shared/dist/fast-response.js
 var updateFastResponseSchema;
 var init_fast_response = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/fast-response.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/fast-response.js"() {
     init_zod();
     updateFastResponseSchema = external_exports.object({
       enabled: external_exports.boolean(),
@@ -41628,7 +42025,7 @@ var init_fast_response = __esm({
 // node_modules/@paperclipai/shared/dist/grok-bot.js
 var createGrokInvitationSchema, configureGrokRoutineSchema, verifyGrokRoutineSchema, retryGrokDeliverySchema, pairGrokBindingSchema, stopGrokWorkSchema, recoverGrokRoutineSchema;
 var init_grok_bot = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/grok-bot.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/grok-bot.js"() {
     init_zod();
     init_constants();
     createGrokInvitationSchema = external_exports.object({
@@ -41666,7 +42063,7 @@ function normalizeOtlpBaseUrl(value) {
 }
 var DEFAULT_AGENT_OBSERVABILITY_CAPTURE, agentObservabilityCaptureSchema, baseUrl, agentObservabilityDestinationSchema, forbiddenHeaders, headerName, headerValue, agentObservabilityHeadersSchema, common, keep, updateAgentObservabilitySchema, agentObservabilityRevisionSchema;
 var init_agent_observability = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/agent-observability.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/agent-observability.js"() {
     init_zod();
     DEFAULT_AGENT_OBSERVABILITY_CAPTURE = {
       userPrompts: true,
@@ -41734,7 +42131,7 @@ var init_agent_observability = __esm({
 // node_modules/@paperclipai/shared/dist/prompt-injection-prevention.js
 var PROMPT_INJECTION_MAX_REQUEST_BYTES, promptInjectionFindingSchema, promptInjectionVerdictSchema, updatePromptInjectionPreventionSchema;
 var init_prompt_injection_prevention = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/prompt-injection-prevention.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/prompt-injection-prevention.js"() {
     init_zod();
     PROMPT_INJECTION_MAX_REQUEST_BYTES = 256 * 1024;
     promptInjectionFindingSchema = external_exports.enum([
@@ -41759,7 +42156,7 @@ var init_prompt_injection_prevention = __esm({
 // node_modules/@paperclipai/shared/dist/workspace-provider.js
 var workspaceProviderBindingSchema;
 var init_workspace_provider = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/workspace-provider.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/workspace-provider.js"() {
     init_zod();
     workspaceProviderBindingSchema = external_exports.object({
       pluginId: external_exports.string().uuid(),
@@ -41775,7 +42172,7 @@ var init_workspace_provider = __esm({
 // node_modules/@paperclipai/shared/dist/workflows.js
 var createWorkflowSchema, updateWorkflowSchema, listWorkflowsSchema, readWorkflowQuerySchema;
 var init_workflows = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/workflows.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/workflows.js"() {
     init_zod();
     init_case_handoffs();
     createWorkflowSchema = external_exports.object({
@@ -41796,7 +42193,7 @@ var init_workflows = __esm({
 // node_modules/@paperclipai/shared/dist/agent-configuration-resources.js
 var id3, filePath, agentConfigurationResourceShape, resources, tools, profileReferenceSchema, agentConfigurationInputResourceShape;
 var init_agent_configuration_resources = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/agent-configuration-resources.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/agent-configuration-resources.js"() {
     init_zod();
     init_agent();
     init_adapter_skills();
@@ -41885,7 +42282,7 @@ var init_agent_configuration_resources = __esm({
 // node_modules/@paperclipai/shared/dist/agent-configuration.js
 var agentConfigurationSpecSchema, agentConfigurationDocumentSchema, agentConfigurationInputSchema;
 var init_agent_configuration = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/agent-configuration.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/agent-configuration.js"() {
     init_zod();
     init_agent();
     init_partial();
@@ -41919,20 +42316,20 @@ var init_agent_configuration = __esm({
 
 // node_modules/@paperclipai/shared/dist/provider-rate-limits.js
 var init_provider_rate_limits = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/provider-rate-limits.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/provider-rate-limits.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/run-failure-cause.js
 var init_run_failure_cause = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/run-failure-cause.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/run-failure-cause.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/run-diagnostics.js
 var RUN_PLATFORM_DIAGNOSTIC_CODES, DIAGNOSTIC_CODE_SET;
 var init_run_diagnostics = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/run-diagnostics.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/run-diagnostics.js"() {
     RUN_PLATFORM_DIAGNOSTIC_CODES = [
       "git_storage_guard_unavailable",
       "git_storage_limit",
@@ -41948,7 +42345,7 @@ var init_run_diagnostics = __esm({
 // node_modules/@paperclipai/shared/dist/mcp-apps.js
 var MCP_APPS_EXTENSION_ID, MCP_APP_MIME_TYPE, MCP_APP_MAX_HTML_BYTES, MCP_APPS_CLIENT_CAPABILITY, mcpAppToolCallSchema, mcpAppMessageSentSchema, MCP_APP_MODEL_CONTEXT_MAX_BYTES, mcpAppModelContextUpdateSchema, MCP_ICON_MAX_DATA_URI_LENGTH;
 var init_mcp_apps = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/mcp-apps.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/mcp-apps.js"() {
     init_zod();
     MCP_APPS_EXTENSION_ID = "io.modelcontextprotocol/ui";
     MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
@@ -41975,14 +42372,14 @@ var init_mcp_apps = __esm({
 
 // node_modules/@paperclipai/shared/dist/tool-call-progress.js
 var init_tool_call_progress = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/tool-call-progress.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/tool-call-progress.js"() {
   }
 });
 
 // node_modules/@paperclipai/shared/dist/mcp-skills.js
 var MCP_SKILLS_EXTENSION_ID, MCP_SKILLS_CLIENT_CAPABILITY, MCP_SKILL_MAX_TOTAL_BYTES, approveCompanyMcpSkillSchema, mcpSkillFileQuerySchema;
 var init_mcp_skills = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/mcp-skills.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/mcp-skills.js"() {
     init_zod();
     MCP_SKILLS_EXTENSION_ID = "io.modelcontextprotocol/skills";
     MCP_SKILLS_CLIENT_CAPABILITY = { [MCP_SKILLS_EXTENSION_ID]: {} };
@@ -42000,7 +42397,7 @@ var init_mcp_skills = __esm({
 // node_modules/@paperclipai/shared/dist/agent-setup-progress.js
 var AGENT_SETUP_PROGRESS_ITEM_STATUSES, AGENT_SETUP_PROGRESS_PURPOSES, AGENT_SETUP_PROGRESS_LIMITS, agentSetupItemKeyPattern, itemKey, text2, createAgentSetupProgressSchema, setAgentSetupChecklistSchema, updateAgentSetupItemSchema, finishAgentSetupSchema;
 var init_agent_setup_progress = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/agent-setup-progress.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/agent-setup-progress.js"() {
     init_zod();
     AGENT_SETUP_PROGRESS_ITEM_STATUSES = ["pending", "in_progress", "done", "failed"];
     AGENT_SETUP_PROGRESS_PURPOSES = ["aws_connection"];
@@ -42043,7 +42440,7 @@ var init_agent_setup_progress = __esm({
 // node_modules/@paperclipai/shared/dist/cloud-inference.js
 var CLOUD_TRIAL_AUTH_METHODS, CLOUD_TRIAL_GATE_REASONS, migrateCloudTrialAgentsSchema, cloudTrialTelemetryEventSchema, cloudTrialMigrationTargetOverrideSchema;
 var init_cloud_inference = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/cloud-inference.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/cloud-inference.js"() {
     init_zod();
     init_ai_connections();
     CLOUD_TRIAL_AUTH_METHODS = ["subscription", "api_key"];
@@ -42081,7 +42478,7 @@ var init_cloud_inference = __esm({
 // node_modules/@paperclipai/shared/dist/onboarding-telemetry.js
 var ONBOARDING_TELEMETRY_EVENTS, ONBOARDING_ANALYTICS_STEPS, ONBOARDING_ANALYTICS_OUTCOMES, ONBOARDING_FAILURE_REASONS, AGENT_CHAT_SURFACES, ONBOARDING_CREDENTIAL_MODES, ONBOARDING_OPEN_SOURCES, ONBOARDING_WORKSPACE_SKIP_REASONS, ONBOARDING_DISMISS_METHODS, ONBOARDING_MOBILE_HANDOFF_ACTIONS, ONBOARDING_OAUTH_STAGES, safeSlugSchema, optionalCompanyIdSchema, onboardingTelemetryEventSchema;
 var init_onboarding_telemetry = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/onboarding-telemetry.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/onboarding-telemetry.js"() {
     init_zod();
     ONBOARDING_TELEMETRY_EVENTS = {
       workspaceLoaded: "onboarding_workspace_loaded",
@@ -42287,7 +42684,9 @@ var init_onboarding_telemetry = __esm({
       external_exports.object({
         event: external_exports.literal(ONBOARDING_TELEMETRY_EVENTS.chatMessageSent),
         companyId: optionalCompanyIdSchema,
-        surface: external_exports.enum(AGENT_CHAT_SURFACES)
+        surface: external_exports.enum(AGENT_CHAT_SURFACES),
+        chatId: external_exports.string().uuid().optional(),
+        messageId: external_exports.string().uuid().optional()
       }).strict()
     ]);
   }
@@ -42296,7 +42695,7 @@ var init_onboarding_telemetry = __esm({
 // node_modules/@paperclipai/shared/dist/upstream-failure-codes.js
 var UPSTREAM_MCP_OAUTH_FAILURE_CODES, UPSTREAM_REMOTE_HTTP_FAILURE_CODES, UPSTREAM_BAD_GATEWAY_FAILURE_CODES;
 var init_upstream_failure_codes = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/upstream-failure-codes.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/upstream-failure-codes.js"() {
     UPSTREAM_MCP_OAUTH_FAILURE_CODES = [
       "mcp_remote_http_error",
       "mcp_catalog_error",
@@ -42326,7 +42725,7 @@ var init_upstream_failure_codes = __esm({
 // node_modules/@paperclipai/shared/dist/headless/identity.js
 var AGENT_IDENTITY_POLICIES, agentIdentityPolicySchema, issueScopeSchema, clientScopesSchema;
 var init_identity = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/identity.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/identity.js"() {
     init_zod();
     init_constants();
     AGENT_IDENTITY_POLICIES = [
@@ -42346,7 +42745,7 @@ var init_identity = __esm({
 // node_modules/@paperclipai/shared/dist/headless/channels.js
 var CHANNEL_VISIBILITIES, CHANNEL_ORDERINGS, channelManagedPoolSchema, channelQueueConfigSchema, exactChannelPathSchema, createChannelInputSchema, channelPostInputSchema, updateChannelInputSchema, channelMemberInputSchema;
 var init_channels = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/channels.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/channels.js"() {
     init_zod();
     init_constants();
     init_labels();
@@ -42432,7 +42831,7 @@ var init_channels = __esm({
 // node_modules/@paperclipai/shared/dist/headless/plans.js
 var PLAN_TASK_KEY_RE, planTaskNeedSchema, PlanTaskInputSchema, BatchCreateIssuesSchema;
 var init_plans = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/plans.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/plans.js"() {
     init_zod();
     init_constants();
     init_channels();
@@ -42485,7 +42884,7 @@ var init_plans = __esm({
 // node_modules/@paperclipai/shared/dist/headless/events.js
 var BOARD_EVENT_TYPES, boardEventTypeSchema;
 var init_events = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/events.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/events.js"() {
     init_zod();
     BOARD_EVENT_TYPES = [
       "thread.posted",
@@ -42518,7 +42917,7 @@ var init_events = __esm({
 // node_modules/@paperclipai/shared/dist/headless/leases.js
 var durationValueSchema, TaskClaimRequestSchema, TaskRenewSchema, TaskReleaseSchema, TaskAssignSchema, TaskHandoffSchema, TaskCancelSchema, TaskReopenSchema, TaskDependenciesMutationSchema, TaskCompleteSchema, TaskFailSchema, OneLineAskSchema, OneLineConfirmSchema, ResolveInteractionInputSchema, SchedulePostSchema;
 var init_leases = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/leases.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/leases.js"() {
     init_zod();
     init_constants();
     init_labels();
@@ -42673,7 +43072,7 @@ var init_leases = __esm({
 
 // node_modules/@paperclipai/shared/dist/headless/index.js
 var init_headless = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/headless/index.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/headless/index.js"() {
     init_identity();
     init_channels();
     init_labels();
@@ -42686,7 +43085,7 @@ var init_headless = __esm({
 
 // node_modules/@paperclipai/shared/dist/index.js
 var init_dist = __esm({
-  "../../node_modules/.pnpm/@paperclipai+shared@2026.1207.0/node_modules/@paperclipai/shared/dist/index.js"() {
+  "../../node_modules/.pnpm/@paperclipai+shared@2026.1214.0/node_modules/@paperclipai/shared/dist/index.js"() {
     init_slack_app_manifest();
     init_analytics_consent();
     init_routine_suggestions();
@@ -42701,6 +43100,7 @@ var init_dist = __esm({
     init_google_sign_in_deployment();
     init_github_connectors();
     init_asana_connectors();
+    init_linkedin_connectors();
     init_status_card();
     init_chat_channels();
     init_chat_github();
@@ -42793,7 +43193,7 @@ function parseWorkspaceProviderResult(params, value) {
 }
 var recoveryFile, freshWorkspaceSchema, sha, workspaceRecoveryPullRequestSchema, destinationRef, workspaceProviderOperationSchema, workspaceProviderResultSchema, pluginWorkspaceParamsSchema, pluginWorkspacePrepareParamsSchema;
 var init_workspace_provider2 = __esm({
-  "../../node_modules/.pnpm/@paperclipai+plugin-sdk@2026.1207.0_react@19.3.1/node_modules/@paperclipai/plugin-sdk/dist/workspace-provider.js"() {
+  "../../node_modules/.pnpm/@paperclipai+plugin-sdk@2026.1214.0_react@19.3.1/node_modules/@paperclipai/plugin-sdk/dist/workspace-provider.js"() {
     init_zod();
     init_dist();
     recoveryFile = external_exports.object({
@@ -43133,7 +43533,19 @@ var environmentTaskConfiguredEnvironmentSchema = external_exports.record(externa
 var ENVIRONMENT_TASK_PROVIDER_CREDENTIAL_KEY_SETS = {
   grok: [["XAI_API_KEY"]],
   copilot: [["COPILOT_GITHUB_TOKEN"]],
-  opencode: [["OPENROUTER_API_KEY"], ["PAPERCLIP_AI_PROVIDER_URL", "PAPERCLIP_AI_PROVIDER_KEY"]],
+  opencode: [
+    ["OPENROUTER_API_KEY"],
+    ["PAPERCLIP_AI_PROVIDER_URL", "PAPERCLIP_AI_PROVIDER_KEY"],
+    ["PAPERCLIP_OPENROUTER_PROXY_URL", "PAPERCLIP_OPENROUTER_PROXY_TOKEN"],
+    ["GEMINI_API_KEY"],
+    ["GOOGLE_GENERATIVE_AI_API_KEY"],
+    ["GEMINI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY"],
+    ["OPENAI_API_KEY"],
+    ["ANTHROPIC_API_KEY"],
+    ["XAI_API_KEY"],
+    ["GROQ_API_KEY"],
+    ["OPENCODE_API_KEY"]
+  ],
   antigravity: [["GEMINI_API_KEY"], ["PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET"]]
 };
 var providerNames = Object.keys(ENVIRONMENT_TASK_PROVIDER_CREDENTIAL_KEY_SETS);
@@ -43834,6 +44246,12 @@ var WORKSPACE_OPERATION_FAILURE_REASONS = [
   "storage_pending",
   /** The selected runtime is not ready. */
   "runtime_unavailable",
+  /**
+   * The selected runtime is applying an update and refuses new workspaces until
+   * it finishes. Core holds the run and retries the same workspace for longer
+   * than a transient failure.
+   */
+  "runtime_updating",
   /** The selected runtime's saved connection is invalid. */
   "runtime_connection_invalid",
   /** A remote storage or runtime request failed or returned an unusable result. */
@@ -44054,6 +44472,7 @@ function startWorkerRpcHost(options) {
   let configCompanyId = null;
   let databaseNamespace = null;
   const invocationContextStorage = new AsyncLocalStorage3();
+  const finishedInvocations = /* @__PURE__ */ new WeakSet();
   const canRecordSpans = () => Boolean(invocationContextStorage.getStore()?.traceparent) && (manifest?.capabilities.includes("environment.drivers.register") === true || manifest?.capabilities.includes("workspaces.manage") === true);
   const invocationTracer = createInvocationTracer(canRecordSpans, (span) => {
     void callHostRaw("span.record", span).catch(() => void 0);
@@ -44077,6 +44496,17 @@ function startWorkerRpcHost(options) {
       return;
     const serialized = serializeMessage(message2);
     stdoutStream.write(serialized);
+  }
+  function liveInvocation() {
+    const invocation = invocationContextStorage.getStore();
+    return invocation && !finishedInvocations.has(invocation) ? invocation : void 0;
+  }
+  async function runInInvocationScope(invocation, fn) {
+    try {
+      return await invocationContextStorage.run(invocation, fn);
+    } finally {
+      finishedInvocations.add(invocation);
+    }
   }
   function callHost(method, params, timeoutMs) {
     const operation2 = method === "agents.getRuntimeIdentity" || method === "agents.getRuntime" ? "identity.read" : method === "config.get" ? "config.read" : method === "entities.list" ? "progress.read" : method === "entities.upsert" ? "progress.write" : void 0;
@@ -44122,7 +44552,7 @@ function startWorkerRpcHost(options) {
         timer
       });
       try {
-        const activeInvocation = invocationContextStorage.getStore();
+        const activeInvocation = liveInvocation();
         const request = {
           ...createRequest(method, params, id4),
           ...activeInvocation ? { paperclipInvocationId: activeInvocation.id } : {}
@@ -44137,7 +44567,7 @@ function startWorkerRpcHost(options) {
   }
   function notifyHost(method, params) {
     try {
-      const activeInvocation = invocationContextStorage.getStore();
+      const activeInvocation = liveInvocation();
       sendMessage({
         ...createNotification(method, params),
         ...activeInvocation ? { paperclipInvocationId: activeInvocation.id } : {}
@@ -45084,7 +45514,7 @@ function startWorkerRpcHost(options) {
         done = idleDrain.begin();
       }
       const invoke = () => withSpan("plugin.worker", () => dispatchMethod(method, params));
-      const result = request.paperclipInvocation ? await invocationContextStorage.run(request.paperclipInvocation, invoke) : await invoke();
+      const result = request.paperclipInvocation ? await runInInvocationScope(request.paperclipInvocation, invoke) : await invoke();
       sendMessage(createSuccessResponse(id4, result ?? null));
     } catch (err) {
       const input2 = params;
@@ -45730,7 +46160,7 @@ function startWorkerRpcHost(options) {
       const runNotification = async (fn) => {
         const done = idleDrain.begin();
         try {
-          await (notif.paperclipInvocation ? invocationContextStorage.run(notif.paperclipInvocation, fn) : fn());
+          await (notif.paperclipInvocation ? runInInvocationScope(notif.paperclipInvocation, fn) : fn());
         } finally {
           done();
         }
