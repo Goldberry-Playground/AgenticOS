@@ -14,8 +14,9 @@
 #      isn't visible in the container yet (a newly-added bind mount)
 #   2. delete + reinstall — refreshes the stored manifest (install won't update)
 #   3. id-rotation guard — surface a reinstall-rotated plugin id (extends #506)
-#   4. apply config from 1Password + config round-trip guard — github/openviking/
-#      discord; vault has none; github-sync is configured via its own runbook
+#   4. apply config from 1Password + config round-trip guard — openviking/
+#      discord; github only when GITHUB_PLUGIN_TOKEN is set (its 1Password PAT is
+#      retired, GOL-4335); vault has none; github-sync has its own runbook
 #   5. disable -> enable — forces the worker setup() to re-run with fresh config
 #   6. assert — plugin present and not in an error state; live manifest version
 #      matches the shipped artifact (proves the reinstall actually refreshed it),
@@ -420,7 +421,12 @@ guard_id_rotation() {
 apply_config() {
   local p="$1"
   case "$p" in
-    github-plugin)      configure_github;         config_roundtrip_live "$p" githubToken org ;;
+    github-plugin)
+      configure_github
+      # Skipped when no GITHUB_PLUGIN_TOKEN is supplied (GOL-4335): nothing was
+      # written, so there is nothing to round-trip.
+      if [ "${PC_GITHUB_CONFIGURED}" = "1" ]; then config_roundtrip_live "$p" githubToken org; fi
+      ;;
     openviking-plugin)  configure_openviking;     config_roundtrip_live "$p" apiKey endpoint ;;
     vault-plugin)       echo "    ${p}: no config" ;;
     github-sync-plugin) echo "    ${p}: config deferred -> see docs/runbooks/github-issue-sync.md" ;;

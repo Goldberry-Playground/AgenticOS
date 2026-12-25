@@ -15,7 +15,8 @@
 #      (scripts/plugin-registry.sh) — refreshes their manifests. Plugins listed
 #      in PLUGIN_CONFIG_EXTERNAL are KEPT, not deleted: their config comes from
 #      elsewhere and a DELETE would drop it with nothing here to restore it.
-#   2. set github-plugin + openviking-plugin config (token/key + non-secret opts)
+#   2. set openviking-plugin config (key + non-secret opts), and github-plugin
+#      config when GITHUB_PLUGIN_TOKEN is supplied
 #   3. (optional) trigger the pr-triage job to verify end to end
 #
 # PREREQUISITES
@@ -34,9 +35,11 @@
 #   OP_VAULT         default "Goldberry Grove - Admin"
 # Field names within the item (override if yours differ):
 #   OP_FIELD_BOARD_KEY   default paperclip_board_key
-#   OP_FIELD_GITHUB      default github_token
 #   OP_FIELD_OPENVIKING  default openviking_root_api_key
 #   TRIGGER_TRIAGE   set to "1" to fire pr-triage at the end
+#   GITHUB_PLUGIN_TOKEN  token for github-plugin config. Unset = github-plugin is
+#                        left unconfigured (the 1Password github_token PAT is
+#                        retired, GOL-4335)
 #
 set -euo pipefail
 
