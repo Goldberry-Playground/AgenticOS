@@ -12,7 +12,6 @@ PAPERCLIP_BASE="${PAPERCLIP_BASE:-http://localhost:3100}"
 OP_ITEM="${OP_ITEM:-AgenticOS Infra}"
 OP_VAULT="${OP_VAULT:-Goldberry Grove - Admin}"
 OP_FIELD_BOARD_KEY="${OP_FIELD_BOARD_KEY:-paperclip_board_key}"
-OP_FIELD_GITHUB="${OP_FIELD_GITHUB:-github_token}"
 OP_FIELD_OPENVIKING="${OP_FIELD_OPENVIKING:-openviking_root_api_key}"
 GITHUB_ORG="${GITHUB_ORG:-Goldberry-Playground}"
 
@@ -49,17 +48,27 @@ resolve_plugin_id() {
     '(if type=="object" then .plugins else . end)[] | select(.pluginKey==$k) | .id'
 }
 
-# configure_github — POST github-plugin config (token read from 1Password,
-# supplied inline to jq, never echoed).
+# configure_github — POST github-plugin config. The token comes from
+# $GITHUB_PLUGIN_TOKEN only (supplied inline to jq, never echoed). The 1Password
+# github_token PAT this used to read is retired and will not be re-minted
+# (GOL-4335), so with no token this SKIPS instead of failing the whole sync.
+# github-plugin holds one static token and searches org-wide, so a ~1h App token
+# (tools/gh-app-token.sh) only covers a one-off TRIGGER_TRIAGE run.
+# Sets PC_GITHUB_CONFIGURED=1 when config was written, 0 when skipped.
 configure_github() {
   local id token cfg
-  token="$(op_read "${OP_FIELD_GITHUB}")"
-  [ -n "$token" ] || { echo "FATAL: github token empty" >&2; return 1; }
+  PC_GITHUB_CONFIGURED=0
+  token="${GITHUB_PLUGIN_TOKEN:-}"
+  if [ -z "$token" ]; then
+    echo "    github-plugin: skipped (set GITHUB_PLUGIN_TOKEN to configure; the 1Password PAT is retired)"
+    return 0
+  fi
   id="$(resolve_plugin_id agenticos.github-plugin)"
   [ -n "$id" ] || { echo "FATAL: github-plugin not installed" >&2; return 1; }
   cfg="$(jq -nc --arg t "$token" --arg org "$GITHUB_ORG" \
     '{configJson:{githubToken:$t, org:$org, staleDays:7, vaultPath:"wiki/_meta/dev-pr-digest.md", vaultServerUrl:"http://vault-server:7777"}}')"
   api POST "/api/plugins/${id}/config" "$cfg" >/dev/null
+  PC_GITHUB_CONFIGURED=1
   echo "    github-plugin config set"
 }
 
